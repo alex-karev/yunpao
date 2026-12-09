@@ -196,7 +196,30 @@ Three optional agent skills organize research into paper collection, idea develo
 
 Ask your AI agent to read the linked `SKILL.md` for the stage you need, or install that skill directory using your agent's skill-loading mechanism. Pass the preceding stage's output files as inputs. An experiment report can feed the next idea revision, and missing literature evidence can lead back to paper collection.
 
-The experiment skill uses YunPao's existing server/session configuration and `run`, `logs` / `watch`, and `pull` commands for remote execution. Configure the experiment action and artifact paths in `yunpao.toml` first. Completion requires the planned results and their supporting evidence, including unsuccessful hypotheses; starting a background task alone is not completion. These files provide workflows for external AI agents and do not add CLI commands or automatically load into `yunpao ask` or the dashboard assistant.
+The experiment skill uses YunPao's existing server/session configuration and `run`, `logs` / `watch`, and `pull` commands for remote execution. Configure the experiment action and artifact paths in `yunpao.toml` first. Completion requires the planned results and their supporting evidence, including unsuccessful hypotheses; starting a background task alone is not completion.
+
+#### Research workflow in the dashboard
+
+`yunpao ui` opens on the **🔬 研究** (research) tab, a guided page that runs the three stages from the browser; the server and GPU dashboard is under **🖥 服务器**. YunPao starts an agent CLI installed on your computer for each stage, with the stage's skill built into the prompt, and shows what the agent does as it works. Each stage can use a different agent. For example, one model can develop ideas while another writes and runs the experiment code. Between stages you can read the collected papers and research gaps, choose one of the candidate ideas, and send feedback for the next run.
+
+Built-in agents: `codex` (`codex exec --json`), `claude` (`claude -p --output-format stream-json`), `gemini` (`gemini --output-format stream-json`) and `pi` (`pi --mode json`). Each agent uses its own login and quota. Choose an agent for each stage in the page's settings dialog, or add your own agents in `agents.toml` next to YunPao's `config.toml`:
+
+```toml
+[stages]
+papers = "gemini"
+ideas = "gemini"
+experiments = "codex-o3"
+
+[agents.codex-o3]
+command = ["codex", "exec", "--json", "-m", "o3", "--skip-git-repo-check", "-s", "workspace-write", "-"]
+format = "codex"   # codex | claude | gemini | pi | text
+```
+
+YunPao replaces `{prompt}` in `command` with the stage prompt. If `command` contains no `{prompt}`, YunPao sends the prompt on stdin. Agents run in the project directory and write to `research/<topic>/`. After a stage ends, YunPao checks that its required outputs were written in this run and that JSON outputs parse as objects. Paper collection requires the paper catalog and survey; idea development requires the candidate list, matching idea and comparison notes; experiments require a report, metrics, frozen plan, `idea.snapshot.json` and execution logs under the assigned run ID. Old outputs cannot make an unsuccessful rerun pass. Each run's prompt, raw agent output and event log are kept in `research/<topic>/.yunpao/` so different agents can be compared.
+
+Selecting another candidate first revises `idea.json`; experiments stay disabled until the plan matches your selection. A finished agent run means the expected artifacts passed these checks. Read the artifact's own `status` and report for research completeness: an `incomplete` result can still document missing resources or evidence. The experiment step is checked off only when the latest attempt reports `complete` and its snapshot matches the current idea. Failed reruns, older successful experiments and reports for a different idea do not complete the current step. Partial reports remain readable. After rerunning paper collection, regenerate ideas before proceeding; retrying an idea revision preserves the revision request.
+
+The research dashboard also works in narrow windows, and report tables support keyboard scrolling. To check the workflow without spending agent quota, run `cargo test` and the browser regression script in `tests/research_dashboard.py` against an existing local demo (requires Playwright and Chrome). The script intercepts agent-start requests and does not modify research artifacts.
 
 The general [YunPao agent skill](SKILL.md) documents the CLI and links to these workflows.
 

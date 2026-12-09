@@ -29,6 +29,7 @@ mod gpu_db;
 mod jobs;
 mod login;
 mod queue;
+mod research;
 mod terminal;
 
 pub use jobs::record_cli_run;
@@ -274,12 +275,40 @@ pub fn serve(config: &Global, project: &Project, port: u16, open_browser: bool) 
             .route("/api/results", get(jobs::api_results))
             .route("/api/results/pull", post(jobs::api_pull))
             .route("/api/preview", get(jobs::api_preview))
+            .route("/api/research/agents", get(research::api_agents).post(research::api_agents_save))
+            .route("/api/research/topics", get(research::api_topics))
+            .route("/api/research/new", post(research::api_new))
+            .route("/api/research/state", get(research::api_state))
+            .route("/api/research/start", post(research::api_start))
+            .route("/api/research/stop", post(research::api_stop))
+            .route("/api/research/select", post(research::api_select))
+            .route("/api/research/events", get(research::api_events))
+            .route("/api/research/prompt", get(research::api_prompt))
             .layer(middleware::from_fn_with_state(shared.clone(), host_guard))
             .with_state(shared);
 
         let url = format!("http://localhost:{port}");
         println!("  yunpao UI → {url}");
         println!("  Press Ctrl-C to stop\n");
+
+        // Agents started by the research page run in their own process groups; end them
+        // with the dashboard instead of leaving them running in the background.
+        tokio::spawn(async {
+            #[cfg(unix)]
+            {
+                use tokio::signal::unix::{SignalKind, signal};
+                let (Ok(mut term), Ok(mut hup)) = (signal(SignalKind::terminate()), signal(SignalKind::hangup())) else { return };
+                tokio::select! {
+                    _ = tokio::signal::ctrl_c() => {}
+                    _ = term.recv() => {}
+                    _ = hup.recv() => {}
+                }
+            }
+            #[cfg(not(unix))]
+            let _ = tokio::signal::ctrl_c().await;
+            crate::research::stop_all();
+            std::process::exit(130);
+        });
 
         if open_browser {
             tokio::spawn(async move {
