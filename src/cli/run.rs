@@ -28,12 +28,20 @@ pub fn run() -> Result<()> {
         .map(|()| log::set_max_level(log_level))
         .unwrap();
 
+    // These local commands also work outside an initialized SSH project.
+    let command = match _args.command {
+        Commands::Archive { command } => return super::library::archive(command),
+        Commands::Memory { command } => return super::library::memory(command),
+        other => other,
+    };
+
     // Load data
     let mut config = Global::load()?;
     log::debug!("Config: {:?}", &config);
 
     // Parse args
-    match _args.command {
+    match command {
+        Commands::Archive { .. } | Commands::Memory { .. } => unreachable!(),
         /*
          * Core Features
          */

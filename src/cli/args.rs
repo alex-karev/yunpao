@@ -3,7 +3,7 @@ use clap::{Parser, Subcommand};
 /// Program arguments
 #[derive(Parser, Debug)]
 #[command(name = "Yunpao")]
-#[command(version = "1.0")]
+#[command(version)]
 #[command(about = "Remote Session and Task Manager")]
 #[command(long_about = None)] // TODO: Write long about
 pub struct Args {
@@ -120,6 +120,72 @@ pub enum Commands {
         #[command(subcommand)]
         command: SessionCommands,
     },
+    /// Freeze and search research experiment evidence in this project
+    Archive {
+        #[command(subcommand)]
+        command: ArchiveCommand,
+    },
+    /// Manage your local research notes across projects
+    Memory {
+        #[command(subcommand)]
+        command: MemoryCommand,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum ArchiveCommand {
+    /// Freeze an existing experiment directory and its research memory
+    Save {
+        topic: String,
+        run: String,
+        #[arg(long, default_value = "")]
+        lesson: String,
+        #[arg(long = "tag")]
+        tags: Vec<String>,
+    },
+    /// Find project archives by topic, keyword or tag
+    List {
+        #[arg(long)]
+        topic: Option<String>,
+        #[arg(long, default_value = "")]
+        query: String,
+    },
+    /// Show the saved run record, lesson and evidence manifest
+    Show { topic: String, run: String },
+    /// Recompute evidence checksums in the snapshot
+    Verify { topic: String, run: String },
+    /// Print the experiment archiving skill
+    Guide,
+}
+
+#[derive(Subcommand, Debug)]
+pub enum MemoryCommand {
+    /// Add a standalone personal note
+    Add {
+        title: String,
+        text: String,
+        #[arg(long = "tag")]
+        tags: Vec<String>,
+    },
+    /// Save a lesson from a project archive with its provenance
+    Promote { topic: String, run: String },
+    /// Search personal notes by keyword or tag
+    List {
+        #[arg(long, default_value = "")]
+        query: String,
+    },
+    /// Read one note by ID
+    Show { id: String },
+    /// Replace a note's title, text and tags
+    Edit {
+        id: String,
+        title: String,
+        text: String,
+        #[arg(long = "tag")]
+        tags: Vec<String>,
+    },
+    /// Remove one personal note by ID
+    Remove { id: String },
 }
 
 #[derive(Subcommand, Debug)]

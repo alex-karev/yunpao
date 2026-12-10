@@ -3,6 +3,8 @@ pub mod ai;
 pub mod config;
 pub mod gui;
 pub mod research;
+pub mod archive;
+pub mod memory;
 pub mod ssh;
 pub mod storage;
 pub mod tui;

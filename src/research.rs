@@ -307,16 +307,17 @@ pub fn research_root(project: &Path) -> PathBuf {
     project.join("research")
 }
 
+pub(crate) fn valid_id(id: &str) -> bool {
+    !id.is_empty()
+        && !matches!(id, "." | "..")
+        && id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+}
+
 /// Resolve one topic, including existing symlinks, without leaving the research root.
 pub fn topic_dir(project: &Path, slug: &str) -> Result<PathBuf> {
-    ensure!(
-        !slug.is_empty()
-            && !matches!(slug, "." | "..")
-            && slug
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')),
-        "无效的研究目录"
-    );
+    ensure!(valid_id(slug), "无效的研究目录");
     let root = research_root(project);
     let dir = root.join(slug);
     if dir.exists() {
@@ -477,7 +478,7 @@ pub fn select_candidate(dir: &Path, candidate: &str, note: &str) -> Result<Topic
 
 const MAX_FILE: u64 = 2 * 1024 * 1024;
 
-fn read_text(p: &Path) -> Option<String> {
+pub(crate) fn read_text(p: &Path) -> Option<String> {
     let meta = std::fs::metadata(p).ok()?;
     if !meta.is_file() || meta.len() > MAX_FILE {
         return None;
@@ -485,7 +486,7 @@ fn read_text(p: &Path) -> Option<String> {
     std::fs::read_to_string(p).ok()
 }
 
-fn read_json(p: &Path) -> Option<Value> {
+pub(crate) fn read_json(p: &Path) -> Option<Value> {
     // Agents sometimes wrap JSON files in ``` fences.
     let t = read_text(p)?;
     let t = t.trim();
@@ -524,22 +525,7 @@ pub fn artifacts(dir: &Path) -> Value {
                 let snapshot = read_json(&p.join("idea.snapshot.json"));
                 let matches_idea = snapshot.as_ref().zip(idea.as_ref()).map(|(a, b)| a == b);
                 let run_status = record.map(|(_, r)| r.status.as_str());
-                let outcome = match run_status {
-                    Some("running" | "failed" | "stopped" | "interrupted") => run_status.unwrap(),
-                    Some("done")
-                        if metrics.as_ref().and_then(|v| v["status"].as_str())
-                            == Some("complete") =>
-                    {
-                        "complete"
-                    }
-                    Some("done")
-                        if metrics.as_ref().and_then(|v| v["status"].as_str())
-                            == Some("incomplete") =>
-                    {
-                        "incomplete"
-                    }
-                    _ => "unverified",
-                };
+                let outcome = experiment_outcome(run_status, metrics.as_ref());
                 Some((
                     (record.is_some(), record.map(|(i, _)| i).unwrap_or(0), mtime),
                     json!({
@@ -547,6 +533,7 @@ pub fn artifacts(dir: &Path) -> Value {
                         "status": outcome,
                         "run_status": run_status,
                         "matches_idea": matches_idea,
+                        "memory": crate::archive::draft(&p),
                         "report": read_text(&p.join("report.md")),
                         "metrics": metrics,
                         "plan": read_json(&p.join("experiment-plan.json")),
@@ -564,6 +551,24 @@ pub fn artifacts(dir: &Path) -> Value {
         "ideas_md": read_text(&dir.join("ideas/ideas.md")),
         "experiments": experiments.into_iter().map(|(_, v)| v).collect::<Vec<_>>(),
     })
+}
+
+pub(crate) fn experiment_outcome(
+    run_status: Option<&str>,
+    metrics: Option<&Value>,
+) -> &'static str {
+    match run_status {
+        Some("running") => "running",
+        Some("failed") => "failed",
+        Some("stopped") => "stopped",
+        Some("interrupted") => "interrupted",
+        Some("done") => match metrics.and_then(|m| m["status"].as_str()) {
+            Some("complete") => "complete",
+            Some("incomplete") => "incomplete",
+            _ => "unverified",
+        },
+        _ => "unverified",
+    }
 }
 
 fn require_stage_ready(topic: &Topic, stage: Stage) -> Result<()> {
@@ -737,6 +742,10 @@ pub fn build_prompt(
         }
     }
 
+    if matches!(stage, Stage::Ideas | Stage::Experiments) && dir.join("archives").is_dir() {
+        p.push_str(&format!("\n本课题的历史实验记忆在 {dir_rel}/archives/<run-id>/archive.json。可按需查阅相关经验、运行状态和证据路径，再与当前方案核对。\n"));
+    }
+
     if refine && let Some(sel) = &topic.selected {
         let title = candidate_title(dir, &sel.candidate);
         p.push_str(&format!(
@@ -773,6 +782,7 @@ pub fn build_prompt(
             p.push_str("\n需要在远程服务器上跑实验时使用 yunpao CLI（说明见下）。运行前先看项目根目录的 yunpao.toml 和 `yunpao session list`。");
             p.push_str("长任务用 `yunpao run <action>` 或 `yunpao exec` 放到后台，再用 `yunpao logs` 轮询，不要用 --watch 一直挂着。\n");
             p.push_str(&format!("\n<yunpao-cli>\n{SKILL_YUNPAO}\n</yunpao-cli>\n"));
+            p.push_str(&format!("\n<archive-skill>\n{}\n</archive-skill>\n本轮采用归档技能的「运行中」模式，仅在实验目录写 memory.md 草稿。运行结束后的保存与个人库操作由用户选择。\n", crate::archive::GUIDE));
         }
     }
 
