@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -336,6 +336,236 @@ header{height:48px;background:var(--surface);border-bottom:1px solid var(--borde
 .btn-primary{background:var(--blue);border-color:var(--blue);color:#1a1b26;font-weight:600}
 .btn-primary:hover{background:var(--cyan);border-color:var(--cyan);color:#1a1b26}
 .btn:disabled{opacity:.5;cursor:default}
+
+/* ── Research workflow ── */
+.rs-page{position:fixed;left:0;right:0;top:48px;bottom:24px;background:var(--bg);z-index:40;
+  display:grid;grid-template-columns:220px minmax(0,1fr) 380px}
+.rs-page[hidden]{display:none}
+.rs-side{border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.rs-topics{flex:1;overflow-y:auto}
+.rs-topic{padding:9px 12px;cursor:pointer;border-left:2px solid transparent;display:flex;flex-direction:column;gap:3px}
+.rs-topic:hover{background:var(--surface)}
+.rs-topic.on{background:var(--surface);border-left-color:var(--blue)}
+.rs-topic .t{font-size:12px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rs-topic .m{font-size:10px;color:var(--muted);font-family:var(--mono)}
+.rs-side-foot{border-top:1px solid var(--border);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.rs-main{overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.rs-empty{color:var(--muted);text-align:center;padding:60px 20px;line-height:1.8}
+.rs-title{font-size:17px;font-weight:600;line-height:1.4}
+.rs-sub{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.6}
+.rs-sub code{font-family:var(--mono);font-size:10px}
+.rs-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rs-step{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 12px;display:flex;flex-direction:column;gap:7px;position:relative}
+.rs-step.cur{border-color:var(--blue)}
+.rs-step .n{font-size:10px;color:var(--muted);font-family:var(--mono)}
+.rs-step .h{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.rs-step .ag{font-family:var(--mono);font-size:10px;color:var(--purple);border:1px solid rgba(187,154,247,.35);padding:1px 6px;border-radius:4px}
+.rs-step .info{font-size:11px;color:var(--muted);min-height:15px}
+.rs-step .acts{display:flex;gap:6px;flex-wrap:wrap}
+.rs-fb{display:flex;flex-direction:column;gap:5px}
+.rs-fb textarea,.rs-note{background:#0d0e14;border:1px solid var(--border);color:var(--text);font-family:var(--ui);
+  font-size:12px;padding:7px 9px;border-radius:5px;resize:vertical;outline:none;min-height:38px}
+.rs-fb textarea:focus,.rs-note:focus{border-color:var(--blue)}
+.rs-fb .hint{font-size:11px;color:var(--muted)}
+.rs-tabs{border-bottom:1px solid var(--border);display:flex;gap:2px}
+.rs-tabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-size:12px;padding:6px 10px;cursor:pointer;font-family:var(--ui)}
+.rs-tabs button[aria-pressed="true"]{color:var(--text);border-bottom-color:var(--blue)}
+.rs-tabs .c{font-family:var(--mono);font-size:10px;color:var(--dim);margin-left:3px}
+.rs-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.6}
+.rs-box h3{font-size:12px;font-weight:600;margin-bottom:6px}
+.rs-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rs-bar input{background:#0d0e14;border:1px solid var(--border);color:var(--text);font-size:12px;padding:4px 8px;border-radius:4px;outline:none;width:220px}
+.rs-bar .sp{margin-left:auto}
+.rs-papers{width:100%;border-collapse:collapse;font-size:12px}
+.rs-papers th{text-align:left;font-size:10px;font-weight:600;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+.rs-papers td{padding:7px 8px;border-bottom:1px solid rgba(59,66,97,.5);vertical-align:top}
+.rs-papers tr.p{cursor:pointer}
+.rs-papers tr.p:hover td{background:var(--surface)}
+.rs-papers .ttl{line-height:1.45}
+.rs-papers .ttl a{color:var(--cyan);text-decoration:none}
+.rs-papers .ttl a:hover{text-decoration:underline}
+.rs-papers .au{font-size:10px;color:var(--muted);margin-top:2px}
+.rs-papers .id{font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
+.rs-papers tr.d td{background:#1e2030;padding:10px 14px}
+.rs-kv{display:grid;grid-template-columns:minmax(72px,auto) 1fr;gap:5px 10px;font-size:12px;line-height:1.55}
+.rs-kv>b{color:var(--muted);font-weight:500;font-size:11px;max-width:140px;overflow-wrap:anywhere}
+.rs-tag{font-size:10px;padding:1px 6px;border-radius:4px;white-space:nowrap;font-weight:600}
+.rs-tag.full{background:rgba(158,206,106,.12);color:var(--green)}
+.rs-tag.abs{background:rgba(224,175,104,.12);color:var(--yellow)}
+.rs-tag.none{background:var(--surface2);color:var(--muted)}
+.rs-tag.stated{background:rgba(122,162,247,.14);color:var(--blue)}
+.rs-tag.inferred{background:rgba(187,154,247,.14);color:var(--purple)}
+.rs-tag.rec{background:rgba(224,175,104,.15);color:var(--yellow)}
+.rs-tag.sel{background:rgba(158,206,106,.14);color:var(--green)}
+.rs-gaps{display:flex;flex-direction:column;gap:7px}
+.rs-gap{line-height:1.6}
+.rs-gap .refs{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.rs-cands{border:0;padding:0;min-inline-size:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.rs-cand{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 13px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.55}
+.rs-cand:hover{border-color:var(--dim)}
+.rs-cand:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:3px}
+.rs-cands>legend{font-size:12px;font-weight:600;margin-bottom:8px}
+.rs-page :is(input,textarea,select,button):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.rs-cand.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.rs-cand .hd{display:flex;align-items:flex-start;gap:7px}
+.rs-cand .hd input{margin-top:3px}
+.rs-cand .tt{font-weight:600;font-size:13px;flex:1}
+.rs-cand .lb{font-size:10px;color:var(--muted)}
+.rs-md{font-size:12px;line-height:1.65}
+.rs-md ul,.rs-md ol{padding-left:18px;margin:2px 0}
+.rs-md code{font-family:var(--mono);font-size:11px;background:rgba(0,0,0,.25);padding:0 4px;border-radius:3px}
+.rs-json{font-family:var(--mono);font-size:11px;white-space:pre-wrap;word-break:break-word;color:var(--text);max-height:360px;overflow:auto;background:#0d0e14;border-radius:5px;padding:8px 10px}
+.rs-runs{width:100%;border-collapse:collapse;font-size:12px}
+.rs-runs td,.rs-runs th{padding:6px 8px;border-bottom:1px solid rgba(59,66,97,.5);text-align:left;vertical-align:top}
+.rs-runs th{font-size:10px;color:var(--muted);font-weight:600}
+.rs-runs tr{cursor:pointer}
+.rs-runs tr.on td{background:var(--surface)}
+.rs-runs .mono{font-family:var(--mono);font-size:10px;color:var(--muted)}
+/* activity feed */
+.rs-feed{border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.rs-feed-head{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.rs-feed-head .sub{font-weight:400;color:var(--muted);font-family:var(--mono);font-size:10px}
+.rs-feed-head .sp{margin-left:auto;display:flex;gap:6px}
+.rs-events{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.ev-msg{background:var(--surface2);border-radius:7px;padding:8px 10px;font-size:12px;line-height:1.6;word-break:break-word}
+.ev-tool{font-family:var(--mono);font-size:11px;border-left:2px solid var(--blue);padding:3px 8px;color:var(--text);word-break:break-word;white-space:pre-wrap}
+.ev-tool b{color:var(--blue);font-weight:600;margin-right:6px}
+.ev-tool.bad{border-left-color:var(--red)}
+.ev-tool details{margin-top:3px}
+.ev-tool summary{cursor:pointer;color:var(--muted);font-size:10px}
+.ev-more[open]>summary{display:none}
+.ev-tool pre{white-space:pre-wrap;word-break:break-word;font-size:10px;color:var(--muted);max-height:220px;overflow:auto;margin-top:3px;background:#0d0e14;padding:5px 7px;border-radius:4px}
+.ev-think{font-size:11px;color:var(--muted)}
+.ev-think summary{cursor:pointer}
+.ev-think div{white-space:pre-wrap;margin-top:3px;font-style:italic}
+.ev-status{font-size:10px;color:var(--muted);font-family:var(--mono);white-space:pre-wrap}
+.ev-err{background:rgba(247,118,142,.08);border:1px solid rgba(247,118,142,.3);color:var(--red);border-radius:6px;padding:7px 9px;font-size:11px;white-space:pre-wrap;word-break:break-word}
+.ev-ts{font-family:var(--mono);font-size:9px;color:var(--dim);margin-right:6px}
+.rs-h{font-weight:600;margin:10px 0 4px}
+.rs-h1{font-size:15px}.rs-h2{font-size:13px}.rs-h3,.rs-h4{font-size:12px}
+.rs-tbl{overflow-x:auto;margin:6px 0}
+.rs-tbl table{border-collapse:collapse;font-size:11px}
+.rs-tbl th,.rs-tbl td{border:1px solid var(--border);padding:3px 7px;text-align:left;white-space:nowrap}
+.rs-tbl th{background:var(--surface2);font-weight:600}
+.rs-md a,.ev-msg a{color:var(--cyan)}
+.rs-ul{padding-left:16px;margin:2px 0}
+.rs-ul li{margin:2px 0}
+.rs-kv.sm{grid-template-columns:auto 1fr;font-size:11px;margin-top:3px}
+.rs-kv.sm>b{font-size:10px}
+.rs-refs{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.rs-more{cursor:pointer;color:var(--muted);font-size:11px}
+.rs-agent-row{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center}
+/* ── Research: guided flow ── */
+.viewtabs{display:inline-flex;gap:2px;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:2px;margin-left:6px}
+.viewtabs button{background:none;border:none;color:var(--muted);font-size:12px;padding:4px 12px;border-radius:5px;cursor:pointer;font-family:var(--ui)}
+.viewtabs button[aria-pressed="true"]{background:var(--surface2);color:var(--text);font-weight:600}
+body.view-research .srv-only{display:none}
+.rs-page{grid-template-columns:220px minmax(0,1fr)}
+.rs-page.feed-open{grid-template-columns:220px minmax(0,1fr) 380px}
+.rs-feed[hidden]{display:none}
+.rs-main{padding:22px 32px 0}
+.rs-head{display:flex;align-items:flex-start;gap:12px}
+.rs-head .rs-title{flex:1;font-size:16px}
+.rs-menu-wrap{position:relative}
+.rs-menu{position:absolute;right:0;top:30px;z-index:30;background:var(--surface);border:1px solid var(--border);border-radius:8px;min-width:240px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.rs-menu[hidden]{display:none}
+.rs-menu button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);font-size:12px;padding:7px 10px;border-radius:5px;cursor:pointer;font-family:var(--ui)}
+.rs-menu button:hover{background:var(--surface2)}
+.rs-menu .path{font-family:var(--mono);font-size:10px;color:var(--muted);padding:6px 10px;word-break:break-all;border-top:1px solid var(--border);margin-top:4px}
+.rs-stepper{display:flex;align-items:center;gap:0;margin:4px 0 2px}
+.rs-stepper .s{display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--muted);font-family:var(--ui);font-size:13px;padding:6px 4px;cursor:default}
+.rs-stepper .s.go{cursor:pointer}
+.rs-stepper .s.go:hover .l{color:var(--text)}
+.rs-stepper .c{width:24px;height:24px;border-radius:50%;border:2px solid var(--dim);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.rs-stepper .s.done .c{background:var(--green);border-color:var(--green);color:#1a1b26}
+.rs-stepper .s.cur .c{border-color:var(--blue);color:var(--blue)}
+.rs-stepper .s.run .c{border-color:var(--blue);border-top-color:transparent;animation:spin 1s linear infinite;color:transparent}
+.rs-stepper .s.view .l{color:var(--text);font-weight:600}
+.rs-stepper .s.view .c{box-shadow:0 0 0 3px rgba(122,162,247,.25)}
+.rs-stepper .line{flex:1;height:2px;background:var(--border);margin:0 6px;min-width:16px}
+.rs-stepper .line.done{background:var(--green)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rs-intro{font-size:13px;color:var(--muted);line-height:1.7;max-width:760px}
+.rs-intro b{color:var(--text);font-size:15px;display:block;margin-bottom:2px}
+.rs-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;max-width:760px}
+.rs-card.err{border-color:rgba(247,118,142,.45)}
+.rs-card .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.rs-card select{background:#0d0e14;border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:12px;padding:4px 8px;border-radius:5px}
+.rs-card textarea,.rs-welcome textarea,.rs-welcome input{background:#0d0e14;border:1px solid var(--border);color:var(--text);font-family:var(--ui);font-size:13px;padding:9px 11px;border-radius:7px;outline:none;resize:vertical;width:100%}
+.rs-card textarea:focus,.rs-welcome textarea:focus,.rs-welcome input:focus{border-color:var(--blue)}
+.rs-progress .top{display:flex;align-items:center;gap:10px;font-size:14px}
+.rs-progress .top .el{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rs-spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue);border-top-color:transparent;animation:spin 1s linear infinite;flex-shrink:0}
+.rs-progress .now{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-progress .say{background:var(--surface2);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.65;max-height:220px;overflow-y:auto}
+.rs-progress .say:empty{display:none}
+.rs-actions{position:sticky;bottom:0;background:linear-gradient(to bottom,rgba(26,27,38,0),var(--bg) 18px);padding:22px 0 16px;display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.rs-actions .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rs-actions .row .sp{margin-left:auto}
+.btn-lg{font-size:13px;padding:8px 16px;border-radius:6px}
+.btn-link{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;font-family:var(--ui);padding:4px}
+.btn-link:hover{color:var(--text)}
+.rs-redo{display:flex;flex-direction:column;gap:8px;max-width:760px}
+.rs-redo[hidden]{display:none}
+.rs-welcome{max-width:720px;margin:24px auto 40px;display:flex;flex-direction:column;gap:14px}
+.rs-welcome h1{font-size:24px;font-weight:600}
+.rs-welcome .lead{color:var(--muted);font-size:13px;line-height:1.75}
+.rs-welcome .lead b{color:var(--text);font-weight:500}
+.rs-welcome label{font-size:12px;font-weight:600;margin-top:6px}
+.rs-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rs-chips button{background:var(--surface);border:1px solid var(--border);color:var(--muted);font-size:11px;padding:4px 10px;border-radius:14px;cursor:pointer;font-family:var(--ui)}
+.rs-chips button:hover{border-color:var(--blue);color:var(--text)}
+.rs-agentline{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.rs-agentline .ok{color:var(--green)}
+.rs-agentline .no{color:var(--dim)}
+.rs-howto{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rs-howto div{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.55;color:var(--muted)}
+.rs-howto b{display:block;color:var(--text);font-size:13px;margin-bottom:3px}
+.rs-qa{display:grid;grid-template-columns:90px 1fr;gap:8px 14px;font-size:13px;line-height:1.6}
+.rs-qa>b{color:var(--muted);font-weight:500;font-size:12px}
+.rs-stage{display:flex;flex-direction:column;gap:16px;min-height:calc(100% - 110px)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.statusbar .research-only{display:none}
+body.view-research .statusbar>span{display:none}
+body.view-research .statusbar .research-only{display:block}
+.rs-outcome{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;line-height:1.6;color:var(--text)}
+.rs-tbl{max-inline-size:100%;max-block-size:min(32rem,70dvh);overflow:auto;container-type:inline-size}
+.rs-tbl table{border-collapse:separate;border-spacing:0}
+.rs-tbl thead{position:sticky;inset-block-start:0;z-index:1}
+.rs-tbl caption{text-align:start;font-weight:600;padding:6px 0;color:var(--text)}
+.rs-tbl:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.rs-card,.rs-box{min-inline-size:0;overflow-wrap:anywhere}
+.rs-main{container-type:inline-size}
+.rs-head .rs-title{overflow-wrap:anywhere;min-inline-size:0}
+@container (width < 640px){
+  .rs-qa{grid-template-columns:1fr}
+  .rs-cands,.rs-howto{grid-template-columns:1fr}
+  .rs-actions .row .sp{display:none}
+  .rs-actions .row{align-items:stretch}
+  .rs-actions .btn-lg{flex:1}
+}
+@media (max-width:900px){
+  .rs-page,.rs-page.feed-open{grid-template-columns:160px minmax(0,1fr)}
+  .rs-main{padding:16px 16px 0}
+  .rs-feed:not([hidden]){position:absolute;inset:0 0 0 auto;width:min(420px,100%);background:var(--bg);z-index:50;box-shadow:-8px 0 24px #0006}
+}
+@media (max-width:600px){
+  .rs-page,.rs-page.feed-open{grid-template-columns:minmax(0,1fr)}
+  .rs-side{max-block-size:115px;border-right:0;border-bottom:1px solid var(--border)}
+  .rs-side-foot{display:none}
+  .rs-topics{display:flex;overflow-x:auto;flex:none;max-block-size:64px}
+  .rs-topic{min-inline-size:170px;max-inline-size:250px}
+  .rs-main{padding:12px 12px 0}
+  .rs-stepper{overflow:auto;gap:10px;min-block-size:48px;flex-shrink:0}
+  .rs-stepper .s{flex-shrink:0}
+  .rs-stepper .line{display:none}
+  .viewtabs{margin-left:0}.viewtabs button{padding:5px 7px}
+  body.view-research #proj-chip,body.view-research .clk,body.view-research #pulse{display:none}
+  .rs-qa,.rs-kv{grid-template-columns:1fr}
+  .rs-menu{max-inline-size:calc(100dvw - 24px);min-inline-size:220px}
+}
+@media (prefers-reduced-motion:reduce){.rs-spin,.rs-stepper .s.run .c{animation:none;border-top-color:var(--blue)}}
 </style>
 </head>
 <body>
@@ -343,15 +573,19 @@ header{height:48px;background:var(--surface);border-bottom:1px solid var(--borde
 <header>
   <div class="logo">☁ yun<span>pao</span></div>
   <div class="chip" id="proj-chip">—</div>
+  <span class="viewtabs" role="group" aria-label="页面">
+    <button type="button" id="vt-research" aria-pressed="true" onclick="setView('research')">🔬 研究</button>
+    <button type="button" id="vt-servers" aria-pressed="false" onclick="setView('servers')">🖥 服务器</button>
+  </span>
   <div class="hright">
     <span class="offline-msg" id="offline-msg" hidden>后台已断开 · 请在终端重新运行 yunpao ui</span>
     <div class="pulse" id="pulse" title="已连接"></div>
     <span class="clk" id="clk">—</span>
     <button class="btn" onclick="reload()">↻</button>
-    <button class="btn btn-primary" onclick="openSubmit()">📤 提交任务</button>
-    <button class="btn btn-ai" onclick="injectContext()">✦ Ask AI about workload</button>
-    <button class="btn" onclick="openTerminal()" title="在网页里打开服务器的命令行">⌨ 终端</button>
-    <button class="btn" id="settings-btn" onclick="openSettings()">⚙ 设置</button>
+    <button class="btn btn-primary srv-only" onclick="openSubmit()">📤 提交任务</button>
+    <button class="btn btn-ai srv-only" onclick="injectContext()">✦ Ask AI about workload</button>
+    <button class="btn srv-only" onclick="openTerminal()" title="在网页里打开服务器的命令行">⌨ 终端</button>
+    <button class="btn srv-only" id="settings-btn" onclick="openSettings()">⚙ 设置</button>
   </div>
 </header>
 
@@ -449,6 +683,7 @@ header{height:48px;background:var(--surface);border-bottom:1px solid var(--borde
   <span>·</span>
   <span id="sb-tasks">0 tasks</span>
   <span style="margin-left:auto">localhost only · auto GPU refresh 3s</span>
+  <span class="research-only" style="margin-left:auto">本机研究工作区</span>
 </div>
 
 <div class="overlay" id="submit" hidden onclick="if(event.target===this)closeSubmit()">
@@ -632,6 +867,55 @@ header{height:48px;background:var(--surface);border-bottom:1px solid var(--borde
       <button class="btn" id="st-test" onclick="testSettings()">测试连接</button>
       <button class="btn btn-primary" id="st-save" onclick="saveSettings()">保存</button>
     </div>
+  </div>
+</div>
+
+<!-- ── Research workflow ── -->
+<div class="rs-page" id="research">
+  <aside class="rs-side">
+    <div class="sec-label sec-row">我的研究 <span><button class="sec-btn" onclick="newTopicForm()">+ 新研究</button></span></div>
+    <div class="rs-topics" id="rs-topics"></div>
+  </aside>
+  <section class="rs-main" id="rs-main"></section>
+  <aside class="rs-feed" id="rs-feed" hidden>
+    <div class="rs-feed-head"><span>详细过程</span><span class="sub" id="rs-feed-sub"></span>
+      <span class="sp"><button class="btn" id="rs-prompt-btn" onclick="showPrompt()" hidden title="yunpao 发给智能体的完整指令">提示词</button>
+      <button class="btn log-btn danger" id="rs-stop" onclick="stopStage()" hidden>■ 停止</button>
+      <button class="modal-close" onclick="closeFeed()" aria-label="收起详细过程">×</button></span></div>
+    <div class="rs-events" id="rs-events"><div class="ev-status" data-ph>还没有运行记录</div></div>
+  </aside>
+</div>
+
+<div class="overlay" id="rs-agents" hidden onclick="if(event.target===this)closeAgents()">
+  <div class="modal modal-wide" role="dialog" aria-labelledby="rs-agents-title">
+    <div class="modal-head"><h2 id="rs-agents-title">每一步由哪个智能体来做</h2>
+      <button class="modal-close" onclick="closeAgents()" aria-label="关闭">×</button></div>
+    <div class="modal-body">
+      <div class="field" id="rs-agent-rows"></div>
+      <div class="hint" style="font-size:11px;color:var(--muted);line-height:1.6">
+        智能体是装在你电脑上的 AI 命令行工具（codex、claude、gemini、pi），用它们自己的登录和额度。可以让擅长构思的模型想 idea，让写代码严谨的做实验。<br>
+        想换模型或加参数：在下面的配置文件里加 <code>[agents.名字]</code>，写上 <code>command</code> 和 <code>format</code>（codex / claude / gemini / pi / text）。</div>
+      <div class="callout" id="rs-agents-status" hidden></div>
+    </div>
+    <div class="modal-foot"><span class="path" id="rs-agents-path"></span>
+      <button class="btn" onclick="closeAgents()">取消</button>
+      <button class="btn btn-primary" onclick="saveAgents()">保存</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="rs-runs" hidden onclick="if(event.target===this)this.hidden=true">
+  <div class="modal modal-wide" role="dialog" aria-labelledby="rs-runs-title" style="max-width:860px">
+    <div class="modal-head"><h2 id="rs-runs-title">运行记录</h2>
+      <button class="modal-close" onclick="document.getElementById('rs-runs').hidden=true" aria-label="关闭">×</button></div>
+    <div class="modal-body" id="rs-runs-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="rs-prompt" hidden onclick="if(event.target===this)this.hidden=true">
+  <div class="modal modal-wide" role="dialog" style="max-width:820px">
+    <div class="modal-head"><h2>这次运行发给智能体的提示词</h2>
+      <button class="modal-close" onclick="document.getElementById('rs-prompt').hidden=true" aria-label="关闭">×</button></div>
+    <div class="modal-body"><pre class="rs-json" id="rs-prompt-text" style="max-height:65vh"></pre></div>
   </div>
 </div>
 
@@ -2503,14 +2787,869 @@ async function saveSettings() {
   }
 }
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSettings(); closeImport(); closeLogin(); closeSubmit(); closeResults(); if (document.activeElement?.closest?.('#term-box') == null) closeTerminal(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSettings(); closeImport(); closeLogin(); closeSubmit(); closeResults(); closeAgents(); document.getElementById('rs-prompt').hidden = true; document.getElementById('rs-runs').hidden = true; if (document.activeElement?.closest?.('#term-box') == null) closeTerminal(); } });
 
 // ── Boot ─────────────────────────────────────────────────────────────────────
-loadSettings().then(() => { if (settingsInfo?.key_source === 'none') openSettings(); });
+// Research is the home page; the server dashboard asks for its AI key when first opened.
+loadSettings().then(() => { let v = 'research'; try { v = localStorage.getItem('yunpao.view') || v; } catch {} setView(v); });
 reload().then(() => { restoreChat(); loadStatus(); loadQueue(); });
 loadSshHosts();
 loadProject();
 setInterval(() => reload().then(() => { loadStatus(); loadQueue(); if (tasksView === 'history') loadHistory(); }), 10000);
+
+// ── Research workflow ────────────────────────────────────────────────────────
+// A guided flow: question → papers → idea → experiments → conclusions. Each stage is run by an
+// external agent CLI; stages hand off through files that the pages below show.
+const RS_STAGES = [
+  { key: 'papers', label: '找论文' },
+  { key: 'ideas', label: '选 idea' },
+  { key: 'experiments', label: '做实验' },
+];
+const RS_STEPS = [
+  { key: 'question', label: '研究问题' },
+  { key: 'papers', label: '找论文' },
+  { key: 'ideas', label: '选 idea' },
+  { key: 'experiments', label: '做实验' },
+  { key: 'report', label: '看结论' },
+];
+const RS_INFO = {
+  papers: { verb: '找论文', what: '智能体会检索、下载并阅读相关论文，整理每篇的方法、发现和局限，再总结出还没人解决的「研究空白」。',
+    time: '通常 5–15 分钟', start: '开始找论文', hint: '例如：多找 2024 年以后的工作；只要顶会论文' },
+  ideas: { verb: '想 idea', what: '智能体根据论文和研究空白提出几个候选 idea，比较优缺点并推荐一个。你来选，也可以提意见让它改。',
+    time: '通常 5–10 分钟', start: '开始想 idea', hint: '例如：idea 要能在单卡一天内跑完；候选不超过 3 个' },
+  experiments: { verb: '做实验', what: '智能体按选定的方案写代码、跑对照实验，最后写一份报告：假设成立了吗、证据有多强。需要 GPU 时，它会用 yunpao 把任务提交到你在「服务器」页登录的服务器。',
+    time: '取决于实验规模', start: '开始做实验', hint: '例如：用 NSEC 的空卡跑；每组实验重复 3 次' },
+};
+const RS_STATUS = { running: ['st-run', '运行中'], done: ['st-ok', '完成'], failed: ['st-fail', '失败'],
+  stopped: ['st-stop', '已停止'], interrupted: ['st-stop', '中断'], incomplete: ['st-stop', '结果未完成'] };
+const RS_EXAMPLES = [
+  '小样本文本分类里，简单的数据增强（同义词替换、随机删除）是否稳定有效',
+  'LoRA 微调时，rank 和学习率怎么搭配，能在显存最少的情况下不掉点',
+  '用合成数据预训练，能不能提升小数据集上的图像分类效果',
+];
+const RS_LIMITS = ['只用 CPU，所有实验 10 分钟内', '一张 24G 显卡，一天内出结果', '只用公开数据集'];
+const rs = { slug: null, state: null, sig: '', agents: null, view: null, creating: false, run: null, after: 0, poll: null,
+  ticks: 0, busy: false, openPaper: null, filter: '', pick: null, note: '', fb: {}, msg: null, lastTool: null,
+  live: { run: null, msg: '', now: '', n: 0 }, fail: {} };
+const stageLabel = k => RS_STEPS.find(s => s.key === k)?.label ?? k;
+
+const enc = encodeURIComponent;
+const rsArr = v => Array.isArray(v) ? v : [];
+const rsPick = (o, ...ks) => { for (const k of ks) { const v = o?.[k]; if (v != null && v !== '' && !(Array.isArray(v) && !v.length)) return v; } return null; };
+function rsStr(v) {
+  if (v == null) return '';
+  if (Array.isArray(v)) return v.map(rsStr).filter(Boolean).join('；');
+  if (typeof v === 'object') return v.text ?? v.description ?? v.summary ?? v.name ?? JSON.stringify(v);
+  return String(v);
+}
+const rsUrl = u => (typeof u === 'string' && /^https?:\/\//i.test(u)) ? u : null;
+const RS_KEYS = { authors: '作者', venue: '来源', method: '方法', methods: '方法', findings: '发现', limitations: '局限', datasets: '数据集',
+  models: '模型', metrics: '指标', evidence: '证据位置', identifiers: '标识', read_coverage: '阅读范围', acquisition: '获取', version_used: '版本',
+  description: '说明', basis: '依据', section: '章节', pdf_pages: '页码', table_or_figure: '图表', text_anchor: '原文锚点', reason: '原因',
+  completed: '已完成', not_completed: '未完成', query: '检索', search_scope: '范围', handoff: '交接', focus: '重点' };
+function basisTag(b) {
+  const s = String(b ?? '').toLowerCase();
+  if (/stated|explicit|原文/.test(s)) return '<span class="rs-tag stated">原文指出</span> ';
+  if (/infer|推测|speculat/.test(s)) return '<span class="rs-tag inferred">推测</span> ';
+  return '';
+}
+// Markdown for agent documents (reports, surveys, messages): md() plus headings, pipe tables
+// and links. Only http(s) links become clickable; local paths stay as text.
+function mdInline(s) {
+  return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+}
+function mdLinks(line) {
+  return line.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => /^https?:\/\//i.test(u) ? `\u0000${t}\u0001${u}\u0002` : t);
+}
+function mdLinkHtml(html) {
+  return html.replace(/\u0000([^\u0001]*)\u0001([^\u0002]*)\u0002/g, (m, t, u) => /^https?:\/\//i.test(u) ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : t);
+}
+function mdTable(rows, caption) {
+  const cells = r => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  const body = rows.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r));
+  if (!body.length) return '';
+  const [head, ...rest] = body;
+  return `<div class="rs-tbl" tabindex="0" role="region" aria-label="${esc(caption)}"><table><caption class="sr-only">${esc(caption)}</caption><thead><tr>${cells(head).map(c => `<th scope="col">${mdInline(c)}</th>`).join('')}</tr></thead><tbody>${
+    rest.map(r => `<tr>${cells(r).map(c => `<td>${mdInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function mdDoc(text) {
+  const lines = String(text ?? '').replace(/[\u0000-\u0002]/g, '').split('\n');
+  let out = '', buf = [], inCode = false, heading = '数据表';
+  const flush = () => { if (buf.length) { out += md(buf.join('\n')); buf = []; } };
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^\s*```/.test(l)) { inCode = !inCode; buf.push(l); continue; }
+    if (inCode) { buf.push(l); continue; }
+    if (/^\s*\|.*\|\s*$/.test(l)) {
+      flush();
+      const rows = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(mdLinks(lines[i++]));
+      i--;
+      out += mdTable(rows, heading);
+      continue;
+    }
+    const h = /^(#{1,4})\s+(.*)$/.exec(l);
+    if (h) { flush(); heading = h[2]; const level = Math.min(6, h[1].length + 1); out += `<h${level} class="rs-h rs-h${h[1].length}">${mdInline(mdLinks(h[2]))}</h${level}>`; continue; }
+    buf.push(mdLinks(l));
+  }
+  flush();
+  return mdLinkHtml(out);
+}
+
+// Any JSON an agent wrote, readable: lists for arrays, description-first for findings, key/value for the rest.
+function rsVal(v, depth = 0) {
+  if (v == null || v === '') return '';
+  if (typeof v !== 'object') return esc(String(v));
+  if (depth > 3) return `<code>${esc(JSON.stringify(v))}</code>`;
+  if (Array.isArray(v)) {
+    if (!v.length) return '';
+    if (v.every(x => typeof x !== 'object')) return esc(v.join('、'));
+    return `<ul class="rs-ul">${v.map(x => `<li>${rsVal(x, depth + 1)}</li>`).join('')}</ul>`;
+  }
+  const keys = Object.keys(v).filter(k => v[k] != null && v[k] !== '' && !(typeof v[k] === 'object' && !Object.keys(v[k]).length));
+  const main = v.description ?? v.text ?? v.summary;
+  if (typeof main === 'string') {
+    const rest = keys.filter(k => !['description', 'text', 'summary', 'basis', 'evidence_ids', 'paper_ids', 'id'].includes(k));
+    const refs = [...rsArr(v.paper_ids), ...rsArr(v.evidence_ids)];
+    return `${basisTag(v.basis)}${esc(main)}${refs.length ? ` <span class="rs-refs">${esc(refs.join(', '))}</span>` : ''}${rest.length ? `<div class="rs-kv sm">${rest.map(k => `<b>${esc(RS_KEYS[k] ?? k)}</b><span>${rsVal(v[k], depth + 1)}</span>`).join('')}</div>` : ''}`;
+  }
+  return `<div class="rs-kv sm">${keys.map(k => `<b>${esc(RS_KEYS[k] ?? k)}</b><span>${rsVal(v[k], depth + 1)}</span>`).join('')}</div>`;
+}
+
+
+// ── Views: research (home) / servers ──
+function setView(v) {
+  const research = v === 'research';
+  document.getElementById('research').hidden = !research;
+  document.body.classList.toggle('view-research', research);
+  document.getElementById('vt-research').setAttribute('aria-pressed', research);
+  document.getElementById('vt-servers').setAttribute('aria-pressed', !research);
+  try { localStorage.setItem('yunpao.view', v); } catch {}
+  if (research) {
+    loadAgentsInfo().then(() => rs.state && renderTopic(true));
+    loadTopics();
+    if (rs.slug) refreshState(false);
+  } else {
+    stopPoll();
+    // The AI key is only needed for the server assistant; ask for it there, once per page load.
+    if (!rs.askedKey && settingsInfo?.key_source === 'none') { rs.askedKey = true; openSettings(); }
+  }
+}
+function openResearch() { setView('research'); }
+
+async function loadAgentsInfo() {
+  rs.agents = await fetch('/api/research/agents').then(r => r.json()).catch(() => null);
+}
+
+async function loadTopics() {
+  const r = await fetch('/api/research/topics').then(r => r.json()).catch(() => null);
+  const box = document.getElementById('rs-topics');
+  if (!r) { box.innerHTML = '<div class="empty-row">读取失败</div>'; return; }
+  rs.root = r.root;
+  if (!r.topics.length) {
+    box.innerHTML = '<div class="empty-row">还没有研究</div>';
+    if (!rs.slug && !rs.creating) newTopicForm();
+    return;
+  }
+  box.innerHTML = r.topics.map(t => {
+    const st = RS_STATUS[t.last_outcome === 'incomplete' ? 'incomplete' : t.last_status];
+    const meta = t.last_stage ? `${stageLabel(t.last_stage)} · ${st ? st[1] : ''}` : '还没开始';
+    return `<div class="rs-topic${t.slug === rs.slug && !rs.creating ? ' on' : ''}" data-slug="${esc(t.slug)}" onclick="openTopic(this.dataset.slug)">
+      <span class="t">${esc(t.topic)}</span><span class="m">${esc(meta)}</span></div>`;
+  }).join('');
+  if (!rs.slug && !rs.creating) openTopic(r.topics[0].slug);
+}
+
+function openTopic(slug) {
+  rs.creating = false;
+  if (rs.slug !== slug) {
+    Object.assign(rs, { slug, state: null, sig: '', view: null, run: null, after: 0, openPaper: null, filter: '', pick: null, note: '', fb: {}, msg: null });
+    clearFeed();
+    stopPoll();
+  }
+  document.querySelectorAll('.rs-topic').forEach(el => el.classList.toggle('on', el.dataset.slug === slug));
+  refreshState(true);
+}
+
+async function refreshState(pickRun) {
+  const slug = rs.slug;
+  if (!slug) return;
+  const r = await fetch(`/api/research/state?slug=${enc(slug)}`).then(r => r.json()).catch(() => null);
+  if (slug !== rs.slug || rs.creating) return;
+  if (!r || !r.ok) { rs.msg = { kind: 'err', text: r?.message || '后台连不上，请在终端重新运行 yunpao ui' }; renderTopic(true); return; }
+  const wasRunning = rs.state?.running;
+  rs.state = r;
+  const runs = r.topic.runs || [];
+  if (pickRun || !rs.run || (r.running && r.running !== rs.run)) {
+    const want = r.running || runs[runs.length - 1]?.id || null;
+    if (want && want !== rs.run) selectRun(want);
+  }
+  // Follow the work: open the running stage, or the next step when a stage has just finished.
+  const f = rsFlow(r);
+  if (!rs.view || (r.running && rs.view !== f.current) || (wasRunning && !r.running && rs.view === stageOfRun(wasRunning))) {
+    rs.view = r.running ? f.current : (wasRunning ? stageOfRun(wasRunning) : f.current);
+  }
+  if (r.running && r.running === rs.run) startPoll();
+  renderTopic(false);
+  updateFeedHead();
+}
+function stageOfRun(id) { return rs.state?.topic.runs?.find(r => r.id === id)?.stage; }
+
+// Which steps are done, reachable and current.
+function rsFlow(s) {
+  const t = s.topic, a = s.artifacts, runs = t.runs || [];
+  const last = k => [...runs].reverse().find(r => r.stage === k);
+  const running = s.running ? runs.find(r => r.id === s.running) : null;
+  const latestIndex = k => runs.map(r => r.stage).lastIndexOf(k);
+  const ready = k => (!last(k) || last(k).status === 'done') && (k !== 'ideas' || latestIndex('papers') <= latestIndex('ideas'));
+  const planOk = !!a.idea && ready('ideas') && (!t.selected || t.selected.candidate === a.idea.candidate_id);
+  const latestExperiment = a.experiments[0];
+  const done = {
+    question: true,
+    papers: !!a.papers && ready('papers'),
+    ideas: !!a.papers && ready('papers') && !!t.selected && planOk,
+    experiments: !!latestExperiment && latestExperiment.status === 'complete' && latestExperiment.matches_idea === true && ready('experiments') && planOk && !!t.selected && ready('papers'),
+  };
+  done.report = done.experiments;
+  const hasReport = a.experiments.some(e => e.report);
+  const reachable = { question: true, papers: true, ideas: done.papers, experiments: done.ideas, report: hasReport };
+  const current = running ? running.stage : (['papers', 'ideas', 'experiments'].find(k => !done[k]) || 'report');
+  return { done, reachable, current, running, last, planOk, ready };
+}
+
+function goStep(k) {
+  const f = rs.state && rsFlow(rs.state);
+  if (!f || !f.reachable[k]) return;
+  rs.view = k; rs.msg = null;
+  renderTopic(true);
+  document.getElementById('rs-main').scrollTop = 0;
+}
+
+// ── Page ──
+function renderTopic(force) {
+  const main = document.getElementById('rs-main');
+  if (rs.creating) return;
+  const s = rs.state;
+  if (!s) { if (rs.msg) main.innerHTML = `<div class="callout err">${esc(rs.msg.text)}</div>`; return; }
+  const sig = JSON.stringify([s, rs.view, rs.msg, rs.agents?.stages, rs.pick]);
+  if (!force && sig === rs.sig) return;
+  rs.sig = sig;
+  // Keep focus and cursor in a text box while the page refreshes around it.
+  const act = document.activeElement, actId = act?.id, sel = [act?.selectionStart, act?.selectionEnd];
+  const scroll = main.scrollTop;
+
+  const t = s.topic, f = rsFlow(s);
+  const view = rs.view || f.current;
+  const stepper = RS_STEPS.map((st, i) => {
+    const cls = ['s', f.done[st.key] && st.key !== 'report' ? 'done' : '', st.key === f.current ? 'cur' : '', f.running?.stage === st.key ? 'run' : '',
+      st.key === view ? 'view' : '', f.reachable[st.key] ? 'go' : ''].filter(Boolean).join(' ');
+    const mark = f.done[st.key] && st.key !== 'report' ? '✓' : i + 1;
+    const line = i < RS_STEPS.length - 1 ? `<span class="line${f.done[st.key] ? ' done' : ''}"></span>` : '';
+    return `<button class="${cls}" ${st.key === view ? 'aria-current="step"' : ''} ${f.reachable[st.key] ? `data-k="${st.key}" onclick="goStep(this.dataset.k)"` : 'disabled'}><span class="c">${mark}</span><span class="l">${st.label}</span></button>${line}`;
+  }).join('');
+
+  const page = { question: pageQuestion, papers: pageStage, ideas: pageStage, experiments: pageStage, report: pageReport }[view](view, s, f);
+  main.innerHTML = `
+    <div class="rs-head"><div class="rs-title">${esc(t.topic)}</div>
+      <div class="rs-menu-wrap"><button class="btn" onclick="toggleMenu(event)">更多 ▾</button>
+        <div class="rs-menu" id="rs-menu" hidden>
+          <button onclick="openRuns()">运行记录（${(t.runs || []).length} 次）</button>
+          <button onclick="openFeed()">查看最近一次的详细过程</button>
+          <button onclick="openAgents()">每一步由哪个智能体来做</button>
+          <div class="path">文件在 ${esc(s.dir)}</div>
+        </div></div></div>
+    <nav class="rs-stepper" aria-label="研究步骤">${stepper}</nav>
+    ${rs.msg ? `<div class="callout ${rs.msg.kind}" style="max-width:760px">${esc(rs.msg.text)}</div>` : ''}
+    <div class="rs-stage">${page}</div>`;
+  if (view === 'papers') filterPapers(rs.filter);
+  main.scrollTop = scroll;
+  if (actId && document.getElementById(actId)) {
+    const el = document.getElementById(actId);
+    el.focus();
+    try { el.setSelectionRange(sel[0], sel[1]); } catch {}
+  }
+  updateLive();
+}
+function toggleMenu(e) {
+  e.stopPropagation();
+  const m = document.getElementById('rs-menu');
+  m.hidden = !m.hidden;
+}
+document.addEventListener('click', e => { const m = document.getElementById('rs-menu'); if (m && !m.hidden && !e.target.closest('.rs-menu')) m.hidden = true; });
+
+function agentSelect(stage) {
+  const info = rs.agents;
+  if (!info) return '';
+  return `<select data-stage="${stage}" onchange="saveStageAgent(this.dataset.stage, this.value)" aria-label="由哪个智能体来做">${info.agents.map(a =>
+    `<option value="${esc(a.name)}" ${a.name === info.stages[stage] ? 'selected' : ''}>${esc(a.name)}${a.installed ? '' : '（没装）'}</option>`).join('')}</select>`;
+}
+async function saveStageAgent(stage, agent) {
+  const r = await postJSON('/api/research/agents', { stages: { [stage]: agent } });
+  await loadAgentsInfo();
+  const a = rs.agents?.agents.find(x => x.name === agent);
+  rs.msg = !r.ok ? { kind: 'err', text: r.message } : a && !a.installed ? { kind: 'warn', text: `这台电脑上没找到 ${agent}，要先安装并登录才能用。` } : null;
+  renderTopic(true);
+}
+
+// ── Step 1: the question ──
+function pageQuestion(view, s, f) {
+  const t = s.topic;
+  return `<div class="rs-card">
+      <div class="rs-qa"><b>研究问题</b><span>${esc(t.topic)}</span>
+        <b>限制</b><span>${esc(t.constraints || '没有写')}</span>
+        <b>开始于</b><span>${esc(t.created_at)}</span></div>
+    </div>
+    <div class="rs-card">
+      <div style="font-size:13px;font-weight:600">每一步由哪个智能体来做</div>
+      ${RS_STAGES.map(st => `<div class="row"><span style="width:70px">${st.label}</span>${agentSelect(st.key)}</div>`).join('')}
+      <div style="font-size:11px;color:var(--muted)">智能体是装在你电脑上的 AI 命令行工具，用它们自己的账号和额度。每一步可以用不同的，比如 gemini 想 idea、codex 写代码做实验。</div>
+    </div>
+    <div class="rs-actions"><div class="row"><span class="sp"></span>
+      <button class="btn btn-primary btn-lg" data-k="${f.current === 'question' ? 'papers' : f.current}" onclick="goStep(this.dataset.k)">${f.done.papers ? '回到当前进度 →' : '下一步：找论文 →'}</button></div></div>`;
+}
+
+// ── Steps 2–4: one page per stage ──
+function pageStage(stage, s, f) {
+  const info = RS_INFO[stage], a = s.artifacts;
+  const last = f.last(stage);
+  const running = f.running?.stage === stage;
+  const hasResult = { papers: !!a.papers, ideas: !!(a.candidates || a.idea), experiments: a.experiments.length > 0 }[stage];
+  const intro = `<div class="rs-intro"><b>${info.verb === '做实验' ? '让智能体做实验' : info.verb === '找论文' ? '让智能体找论文' : '让智能体想 idea'}</b>${esc(info.what)}</div>`;
+  let body = '';
+  if (running) body += progressCard(stage, f.running);
+  else if (last && last.status !== 'done') body += failCard(stage, last, hasResult);
+  if (!hasResult) {
+    if (!running) body += startCard(stage, f);
+    return intro + body;
+  }
+  if (running) return intro + body + `<div style="opacity:.55">${resultOf(stage, s, f)}</div>`;
+  return (stage === 'papers' || stage === 'experiments' ? '' : intro) + body + resultOf(stage, s, f) + actionsOf(stage, s, f);
+}
+function resultOf(stage, s, f) {
+  const a = s.artifacts, t = s.topic;
+  if (stage === 'papers') return `<div class="rs-intro"><b>找到了 ${rsArr(a.papers?.papers).length} 篇论文</b>看看有没有覆盖你关心的方向。点一行看这篇的方法、发现和局限；表格下面是智能体总结的「研究空白」，下一步会根据它们想 idea。</div>` + renderPapers(a);
+  if (stage === 'ideas') return renderIdeas(a, t, f);
+  return renderExperimentRun(a);
+}
+
+function startCard(stage, f) {
+  const info = RS_INFO[stage], busy = !!f.running || !!rs.pendingStage;
+  const blocked = stage === 'experiments' && !f.planOk ? '你选的 idea 还没有写进方案，先在「选 idea」里点「按它修改方案」。' : '';
+  return `<div class="rs-card">
+      <div class="row">由 ${agentSelect(stage)} 来做 <span style="color:var(--muted)">· ${esc(info.time)}，会用这个智能体的额度</span></div>
+      <label for="rs-fb-${stage}">本次运行的要求（可选）</label>
+      <textarea id="rs-fb-${stage}" rows="2" placeholder="有具体要求吗？（可选）${esc(info.hint)}" oninput="rs.fb['${stage}']=this.value">${esc(rs.fb[stage] || '')}</textarea>
+      ${blocked ? `<div class="callout warn">${esc(blocked)}</div>` : ''}
+      <div class="row"><span style="flex:1"></span>
+        <button class="btn btn-primary btn-lg" ${busy || blocked ? 'disabled' : ''} onclick="startStage('${stage}')">${esc(info.start)} →</button></div>
+      ${f.running ? `<div style="font-size:11px;color:var(--muted)">「${esc(stageLabel(f.running.stage))}」还在进行，结束后才能开始这一步。</div>`
+        : rs.pendingStage ? '<div style="font-size:11px;color:var(--muted)">正在启动…</div>' : ''}
+    </div>`;
+}
+
+function progressCard(stage, run) {
+  return `<div class="rs-card rs-progress" id="rs-progress" data-run="${esc(run.id)}">
+      <div class="top"><span class="rs-spin"></span><b>${esc(run.agent)} 正在${esc(RS_INFO[stage].verb)}…</b><span class="el" id="rs-elapsed"></span></div>
+      <div class="now" id="rs-now">准备中…</div>
+      <div class="say" id="rs-say"></div>
+      <div class="row"><span style="font-size:11px;color:var(--muted)">可以离开这个页面，回来再看；但别关掉终端里的 yunpao ui。</span><span style="flex:1"></span>
+        <button class="btn" onclick="openFeed()">查看详细过程</button>
+        <button class="btn log-btn danger" onclick="stopStage()">■ 停止</button></div>
+    </div>`;
+}
+function updateLive() {
+  const card = document.getElementById('rs-progress');
+  if (!card) return;
+  const run = rs.state?.topic.runs?.find(r => r.id === card.dataset.run);
+  const live = rs.live.run === card.dataset.run ? rs.live : { msg: '', now: '', n: 0 };
+  const quiet = rs.quietSince && Date.now() - rs.quietSince > 30000;
+  document.getElementById('rs-now').textContent = quiet
+    ? `正在思考或一次写一个长文件…（已 ${Math.round((Date.now() - rs.quietSince) / 60000) || '<1'} 分钟没有新动作）`
+    : live.now ? `第 ${live.n} 个动作：${live.now}` : '准备中…';
+  const say = document.getElementById('rs-say');
+  if (say.dataset.v !== live.msg) { say.dataset.v = live.msg; say.innerHTML = live.msg ? mdDoc(live.msg) : ''; say.scrollTop = say.scrollHeight; }
+  if (run) {
+    const secs = Math.max(0, Math.floor((Date.now() - new Date(run.started_at.replace(' ', 'T')).getTime()) / 1000));
+    document.getElementById('rs-elapsed').textContent = `已 ${Math.floor(secs / 60)} 分 ${secs % 60} 秒`;
+  }
+}
+setInterval(updateLive, 1000);
+
+// A failed or stopped run, explained in plain words.
+function failCard(stage, run, hasResult) {
+  const why = { stopped: '你停止了这一步。', interrupted: 'yunpao ui 在运行中被关掉了，这一步没有做完。' }[run.status];
+  const known = rs.fail[run.id];
+  if (!why && known === undefined) {
+    rs.fail[run.id] = null;
+    fetch(`/api/research/events?slug=${enc(rs.slug)}&run=${enc(run.id)}&after=0`).then(r => r.json()).then(r => {
+      const errs = (r.events || []).filter(e => e.kind === 'error').map(e => `${e.title}\n${e.text}`).join('\n');
+      rs.fail[run.id] = errs || (run.missing?.length ? '缺少：' + run.missing.join('、') : '');
+      renderTopic(true);
+    }).catch(() => {});
+  }
+  const raw = known || '';
+  const plain = why
+    || (/usage limit|rate limit|quota|insufficient|额度|credits/i.test(raw) ? '智能体的额度用完了。等额度恢复后再点「重试」，或者换一个智能体。'
+    : /not logged|login|auth|unauthori/i.test(raw) ? '智能体还没登录。先在终端里运行一次它（比如 codex）并登录，再点「重试」。'
+    : /找不到命令|not found/i.test(raw) ? '这台电脑上没有装这个智能体。换一个，或者先安装。'
+    : run.missing?.length ? '智能体结束了，但该写的结果文件没写全，可能中途出错了。'
+    : '智能体中途出错退出了。');
+  const prev = hasResult ? '下面保留了已有产物，可能来自之前的运行或本次未完成的执行。' : '';
+  return `<div class="rs-card err">
+      <div class="row"><span class="st st-fail">${esc((RS_STATUS[run.status] || [, run.status])[1])}</span><b>${esc(run.started_at.slice(5, 16))} 这次没有完成</b></div>
+      <div style="font-size:13px">${esc(plain)} ${esc(prev)}</div>
+      ${raw ? `<details><summary class="rs-more">原始错误信息</summary><pre class="rs-json" style="max-height:160px">${esc(raw)}</pre></details>` : ''}
+      <div class="row"><span style="flex:1"></span>
+        <button class="btn" data-run="${esc(run.id)}" onclick="selectRun(this.dataset.run);openFeed()">查看详细过程</button>
+        <button class="btn btn-primary" ${rs.state?.running ? 'disabled' : ''} data-run="${esc(run.id)}" onclick="retryStage(this.dataset.run)">重试</button></div>
+    </div>`;
+}
+
+async function retryStage(id) {
+  const run = rs.state?.topic.runs.find(r => r.id === id);
+  if (!run) return;
+  await startStage(run.stage, !!run.refine, run.feedback || '');
+}
+
+// Buttons under a finished stage: go on, or redo with feedback.
+function actionsOf(stage, s, f) {
+  const busy = !!s.running || !!rs.pendingStage;
+  const redo = (label, ph) => `
+      <div class="rs-redo" id="rs-redo-${stage}" hidden>
+        <textarea id="rs-fb-${stage}" rows="2" placeholder="${esc(ph)}" oninput="rs.fb['${stage}']=this.value">${esc(rs.fb[stage] || '')}</textarea>
+        <div class="row"><span style="flex:1"></span><span style="font-size:11px;color:var(--muted)">由 ${agentSelect(stage)} 重新做</span>
+          <button class="btn" ${busy ? 'disabled' : ''} onclick="startStage('${stage}')">${label}</button></div>
+      </div>`;
+  const toggle = (txt) => `<button class="btn-link" onclick="const r=document.getElementById('rs-redo-${stage}');r.hidden=!r.hidden;if(!r.hidden)r.querySelector('textarea').focus()">${txt}</button>`;
+  if (stage === 'papers') return `<div class="rs-actions">${redo('补充 / 重新找', '哪里不满意？例如：再找 3 篇 2024 年以后的；漏了 XX 方向')}
+      <div class="row">${toggle('不满意？告诉它怎么改')}<span class="sp"></span>
+        <button class="btn btn-primary btn-lg" ${f.reachable.ideas && !busy ? '' : 'disabled'} onclick="goStep('ideas')">满意，下一步：选 idea →</button></div></div>`;
+  if (stage === 'experiments') return `<div class="rs-actions">${redo('再做一轮', '这一轮想改什么？例如：多跑几个随机种子；换一个数据集')}
+      <div class="row">${toggle('想调整后再做一轮？')}<span class="sp"></span>
+        <button class="btn btn-primary btn-lg" ${f.reachable.report ? '' : 'disabled'} onclick="goStep('report')">查看报告与结论 →</button></div></div>`;
+  // ideas: choose one candidate (or revise the plan for it)
+  const a = s.artifacts, cands = rsArr(a.candidates?.candidates), current = a.idea?.candidate_id;
+  const pick = rsPickedIdea(a, s.topic);
+  const needsRefine = pick && pick !== current;
+  const name = pick ? `「${pick}」` : '';
+  const canChoose = !busy && f.done.papers && f.ready('ideas');
+  const primary = !cands.length ? '' : needsRefine
+    ? `<button class="btn btn-primary btn-lg" ${canChoose ? '' : 'disabled'} data-id="${esc(pick)}" onclick="chooseIdea(this.dataset.id, true)">按${esc(name)}修改方案</button>`
+    : `<button class="btn btn-primary btn-lg" ${canChoose ? '' : 'disabled'} data-id="${esc(pick ?? '')}" onclick="chooseIdea(this.dataset.id, false)">就用${esc(name)}，下一步：做实验 →</button>`;
+  return `<div class="rs-actions">${redo('重新想', '都不满意？说说为什么，例如：太难实现；和 XX 论文太像')}
+      ${cands.length ? `<textarea class="rs-note" id="rs-note" rows="1" placeholder="对选中的 idea 有意见吗？（可选）写了的话，智能体会先按意见修改方案" oninput="rs.note=this.value;rsNoteChanged()">${esc(rs.note)}</textarea>` : ''}
+      <div class="row">${toggle('都不满意？让它重新想')}<span class="sp"></span>${primary}</div></div>`;
+}
+function rsNoteChanged() {
+  // A note turns "use it" into "revise it"; update the button text without re-rendering the page.
+  const btn = document.querySelector('.rs-actions .btn-primary[data-id]');
+  if (!btn || !rs.state) return;
+  const a = rs.state.artifacts, pick = btn.dataset.id;
+  const refine = pick !== a.idea?.candidate_id || rs.note.trim();
+  btn.textContent = refine ? `按「${pick}」${rs.note.trim() ? '和你的意见' : ''}修改方案` : `就用「${pick}」，下一步：做实验 →`;
+  btn.setAttribute('onclick', `chooseIdea(this.dataset.id, ${pick !== a.idea?.candidate_id})`);
+}
+function rsPickedIdea(a, t) {
+  const cands = rsArr(a.candidates?.candidates);
+  return rs.pick ?? t.selected?.candidate ?? a.idea?.candidate_id ?? cands.find(c => c.recommended)?.id ?? cands[0]?.id;
+}
+
+function experimentNotice(e) {
+  const statuses = { complete: ['st-ok', '实验完成'], incomplete: ['st-stop', '实验未完成'],
+    failed: ['st-fail', '运行失败'], running: ['st-run', '运行中'], stopped: ['st-stop', '已停止'],
+    interrupted: ['st-stop', '已中断'], unverified: ['st-stop', '完成状态未核对'] };
+  const [cls, label] = statuses[e.status] || statuses.unverified;
+  const plan = e.matches_idea === false ? '这份结果对应旧方案；当前方案需要重新实验。'
+    : e.matches_idea == null ? '缺少可核对的方案快照，不能确认这份结果对应当前方案。' : '已核对：结果对应当前方案。';
+  const detail = e.status === 'incomplete' ? '请查看报告中的失败项和恢复位置。' : '';
+  return `<div class="rs-outcome"><span class="st ${cls}">${label}</span><span>${esc(plan)} ${detail}</span></div>`;
+}
+
+// ── Step 5: conclusions ──
+function pageReport(view, s, f) {
+  const exps = s.artifacts.experiments.filter(e => e.report);
+  if (!exps.length) return '<div class="empty-row">还没有实验报告。</div>';
+  const [latest, ...older] = exps;
+  return `<div class="rs-intro"><b>结论</b>这是智能体根据实验结果写的报告：哪些假设成立、证据有多强、还有什么没验证。</div>
+    ${experimentNotice(latest)}
+    <div class="rs-box rs-md" style="max-width:980px">${mdDoc(latest.report)}</div>
+    ${older.length ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">更早的实验（${older.length}）</summary>${older.map(e => `<div class="rs-sub" style="margin-top:10px">实验 ${esc(e.id)}</div>${experimentNotice(e)}<div class="rs-md">${mdDoc(e.report)}</div>`).join('')}</details>` : ''}
+    <div class="rs-actions"><div class="row"><span style="font-size:12px;color:var(--muted)">接下来可以：</span><span class="sp"></span>
+      <button class="btn" onclick="goStep('experiments');setTimeout(()=>{const r=document.getElementById('rs-redo-experiments');if(r){r.hidden=false;r.querySelector('textarea').focus()}},50)">调整后再做一轮实验</button>
+      <button class="btn btn-primary btn-lg" onclick="goStep('ideas');setTimeout(()=>{const r=document.getElementById('rs-redo-ideas');if(r){r.hidden=false;document.getElementById('rs-fb-ideas').value=rs.fb.ideas='根据最新的实验报告改进 idea';}},50)">根据结论改进 idea →</button></div></div>`;
+}
+
+// ── Ideas ──
+function renderIdeas(a, t, f) {
+  const cands = rsArr(a.candidates?.candidates), idea = a.idea;
+  const current = idea?.candidate_id;
+  const pick = rsPickedIdea(a, t);
+  const cards = cands.map((c, index) => {
+    const id = rsStr(c.id), closest = rsArr(c.closest_work).map(rsStr).join(', ');
+    const rows = [['假设', c.hypothesis], ['和已有工作的区别', c.difference], ['最接近的论文', closest], ['成本', c.cost], ['风险', c.risks]]
+      .filter(([, v]) => rsVal(v)).map(([k, v]) => `<div><span class="lb">${k}</span><br>${rsVal(v)}</div>`).join('');
+    return `<label for="rs-candidate-${index}" class="rs-cand${id === pick ? ' on' : ''}" data-id="${esc(id)}">
+      <span class="hd"><input id="rs-candidate-${index}" type="radio" name="rs-cand" aria-labelledby="rs-candidate-title-${index}" value="${esc(id)}" ${id === pick ? 'checked' : ''} onchange="rs.pick=this.value;renderTopic(true)"><span id="rs-candidate-title-${index}" class="tt">${esc(rsStr(c.title) || id)}</span>
+        ${c.recommended ? '<span class="rs-tag rec">智能体推荐</span>' : ''}${id === current ? '<span class="rs-tag sel">当前方案</span>' : ''}</span>
+      <span>${rsVal(c.summary)}</span><details onclick="event.stopPropagation()"><summary class="rs-more">详细比较</summary>${rows}</details></label>`;
+  }).join('');
+  const plan = idea ? (() => {
+    const kv = [['研究问题', idea.question], ['假设', idea.hypothesis], ['方法', idea.method], ['预期贡献', idea.expected_contribution],
+      ['相关工作', idea.related_work], ['风险', idea.risks]].filter(([, v]) => rsVal(v)).map(([k, v]) => `<b>${k}</b><span>${rsVal(v)}</span>`).join('');
+    const ep = idea.experiment_plan;
+    return `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">当前方案的完整内容（基于「${esc(current ?? '?')}」）</summary>
+      <div class="rs-kv" style="margin-top:8px">${kv}</div>
+      ${ep ? `<h3 style="margin-top:10px">实验计划</h3>${typeof ep === 'string' ? `<div class="rs-md">${md(ep)}</div>` : rsVal(ep)}` : ''}</details>`;
+  })() : '';
+  return `<div style="display:flex;flex-direction:column;gap:12px">
+    ${cands.length ? `<div style="font-size:13px;font-weight:600">选一个 idea</div><fieldset class="rs-cands"><legend class="sr-only">候选 idea</legend>${cards}</fieldset>`
+      : '<div class="callout warn">智能体没有给出候选列表，只有一个方案。可以点下面「让它重新想」补上。</div>'}
+    ${t.selected ? `<div class="rs-sub">你之前选了「${esc(t.selected.candidate)}」${t.selected.note ? `，意见：${esc(t.selected.note)}` : ''}</div>` : ''}
+    ${plan}
+    ${a.ideas_md ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">智能体的候选比较笔记</summary><div class="rs-md" style="margin-top:8px">${mdDoc(a.ideas_md)}</div></details>` : ''}
+  </div>`;
+}
+async function chooseIdea(id, needsRefine) {
+  if (!id) return;
+  const note = rs.note.trim();
+  const r = await postJSON('/api/research/select', { slug: rs.slug, candidate: id, note });
+  if (!r.ok) { rs.msg = { kind: 'err', text: r.message }; return renderTopic(true); }
+  rs.pick = null;
+  if (needsRefine || note) {
+    rs.note = '';
+    await startStage('ideas', true);
+  } else {
+    rs.view = 'experiments';
+    await refreshState(false);
+  }
+}
+
+// ── Experiments ──
+function renderExperimentRun(a) {
+  const [e, ...older] = a.experiments;
+  if (!e) return '';
+  const complete = e.status === 'complete' && e.matches_idea === true;
+  return `<div class="rs-intro"><b>${complete ? '实验已完成' : '实验记录与已有结果'}</b>代码、日志和原始结果保存在研究目录里。「看结论」可查看完整报告，包括未完成的部分。</div>
+    <div class="rs-card" style="max-width:980px">
+      <div class="row"><b>实验 ${esc(e.id)}</b></div>${experimentNotice(e)}
+      ${e.report ? `<div class="rs-md" style="max-height:260px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)">${mdDoc(e.report.split('\n').slice(0, 14).join('\n'))}</div>` : '<div class="rs-sub">还没有报告</div>'}
+      ${e.metrics ? `<details><summary class="rs-more">指标 metrics.json</summary><pre class="rs-json">${esc(JSON.stringify(e.metrics, null, 2))}</pre></details>` : ''}
+      ${e.plan ? `<details><summary class="rs-more">冻结的实验计划</summary><pre class="rs-json">${esc(JSON.stringify(e.plan, null, 2))}</pre></details>` : ''}
+      <div class="rs-sub">文件：${esc(e.files.join('  '))}</div>
+    </div>
+    ${older.length ? `<div class="rs-sub">之前还做过 ${older.length} 次实验，在「看结论」里能看到它们的报告。</div>` : ''}`;
+}
+
+async function startStage(stage, refine = false, feedbackOverride) {
+  if (rs.pendingStage) return;
+  rs.pendingStage = stage;
+  let r;
+  // Always clear the pending flag, or every start button would stay disabled until a reload.
+  try {
+    renderTopic(true);
+    const feedback = feedbackOverride ?? (refine ? '' : (rs.fb[stage] ?? ''));
+    rs.msg = null;
+    r = await postJSON('/api/research/start', { slug: rs.slug, stage, feedback, refine }).catch(e => ({ ok: false, message: '后台连不上：' + e.message }));
+  } catch (e) {
+    r = { ok: false, message: '页面出错：' + e.message };
+  } finally {
+    rs.pendingStage = null;
+  }
+  if (!r.ok) { rs.msg = { kind: 'err', text: r.message }; return renderTopic(true); }
+  rs.fb[stage] = '';
+  rs.pick = null;
+  rs.view = stage;
+  selectRun(r.run);
+  await refreshState(false);
+  loadTopics();
+}
+
+async function stopStage() {
+  const r = await postJSON('/api/research/stop', { slug: rs.slug });
+  if (!r.ok) { rs.msg = { kind: 'err', text: r.message }; renderTopic(true); }
+}
+
+// ── Runs history ──
+function openRuns() {
+  document.getElementById('rs-menu').hidden = true;
+  document.getElementById('rs-runs-body').innerHTML = renderRuns(rs.state.artifacts, rs.state.topic);
+  document.getElementById('rs-runs').hidden = false;
+}
+function openFeed() {
+  document.getElementById('rs-menu') && (document.getElementById('rs-menu').hidden = true);
+  document.getElementById('rs-feed').hidden = false;
+  document.getElementById('research').classList.add('feed-open');
+  const box = document.getElementById('rs-events'); box.scrollTop = box.scrollHeight;
+}
+function closeFeed() {
+  document.getElementById('rs-feed').hidden = true;
+  document.getElementById('research').classList.remove('feed-open');
+}
+
+// ── New research ──
+function newTopicForm() {
+  rs.creating = true;
+  stopPoll();
+  document.querySelectorAll('.rs-topic').forEach(el => el.classList.remove('on'));
+  const main = document.getElementById('rs-main');
+  const info = rs.agents;
+  const installed = info ? info.agents.filter(a => a.installed && !a.custom).map(a => a.name) : [];
+  const line = info ? `<div class="rs-agentline">你的电脑上：${['codex', 'claude', 'gemini', 'pi'].map(n => {
+      const a = info.agents.find(x => x.name === n);
+      return a?.installed ? `<span class="ok">✓ ${n}</span>` : `<span class="no">✗ ${n}</span>`;
+    }).join('')}<span>· 默认每一步都用 <b>${esc(info.stages.papers)}</b></span><button class="btn-link" onclick="openAgents()">换</button></div>` : '';
+  const none = info && !installed.length ? `<div class="callout warn">没找到任何智能体。先安装一个并登录，例如 <code>npm i -g @openai/codex</code> 然后运行 <code>codex</code> 登录。</div>` : '';
+  main.innerHTML = `<div class="rs-welcome">
+      <h1>你想研究什么？</h1>
+      <div class="lead">yunpao 会让你电脑上的 AI 智能体帮你 <b>找论文 → 想 idea → 做实验</b>，每一步做完都会停下来，等你看过、确认了再继续。</div>
+      <div class="rs-howto">
+        <div><b>① 找论文</b>检索并阅读相关论文，找出还没人解决的问题</div>
+        <div><b>② 选 idea</b>提出几个候选 idea，你来挑，也可以提意见让它改</div>
+        <div><b>③ 做实验</b>写代码、跑实验，最后写报告告诉你结论</div>
+      </div>
+      <label for="rs-topic-in">用一句话描述你的研究问题</label>
+      <textarea id="rs-topic-in" rows="3" placeholder="例如：小样本文本分类里，简单的数据增强是否稳定有效"></textarea>
+      <div class="rs-chips">${RS_EXAMPLES.map((e, i) => `<button data-i="${i}" onclick="document.getElementById('rs-topic-in').value=RS_EXAMPLES[this.dataset.i]">${esc(e)}</button>`).join('')}</div>
+      <label for="rs-cons-in">有什么限制吗？（可选）</label>
+      <input id="rs-cons-in" placeholder="算力、时间、数据，例如：只有一张 24G 显卡，3 天内出结果">
+      <div class="rs-chips">${RS_LIMITS.map((e, i) => `<button data-i="${i}" onclick="const c=document.getElementById('rs-cons-in');c.value=c.value?c.value+'；'+RS_LIMITS[this.dataset.i]:RS_LIMITS[this.dataset.i]">${esc(e)}</button>`).join('')}</div>
+      ${line}${none}
+      <div class="callout" id="rs-new-status" hidden></div>
+      <div class="row" style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:11px;color:var(--muted)">点了就会开始第一步「找论文」，通常 5–15 分钟。</span><span style="flex:1"></span>
+        <button class="btn btn-primary btn-lg" onclick="createTopic()">开始：找论文 →</button></div>
+    </div>`;
+  document.getElementById('rs-topic-in').focus();
+}
+async function createTopic() {
+  const topic = document.getElementById('rs-topic-in').value, constraints = document.getElementById('rs-cons-in').value;
+  const st = document.getElementById('rs-new-status');
+  const r = await postJSON('/api/research/new', { topic, constraints }).catch(e => ({ ok: false, message: e.message }));
+  if (!r.ok) { st.className = 'callout err'; st.textContent = r.message; st.hidden = false; return; }
+  rs.creating = false;
+  rs.slug = null;
+  openTopic(r.slug);
+  await loadTopics();
+  await startStage('papers');
+}
+function closeNewTopic() {}
+
+// ── Papers ──
+function readTag(v) {
+  const s = String(v ?? '').toLowerCase();
+  if (/full|全文/.test(s)) return '<span class="rs-tag full">全文</span>';
+  if (/abs|摘要/.test(s)) return '<span class="rs-tag abs">仅摘要</span>';
+  return `<span class="rs-tag none">${esc(s && s !== 'unread' ? s : '未读')}</span>`;
+}
+function paperUrl(p) {
+  const u = rsUrl(rsPick(p, 'url', 'link', 'pdf_url', 'source_url'));
+  if (u) return u;
+  const doi = rsPick(p, 'doi'), ax = rsPick(p, 'arxiv_id', 'arxiv');
+  if (typeof doi === 'string' && doi) return 'https://doi.org/' + enc(doi).replace(/%2F/g, '/');
+  if (typeof ax === 'string' && ax) return 'https://arxiv.org/abs/' + enc(ax.replace(/^arxiv:/i, ''));
+  return null;
+}
+function renderPapers(a) {
+  const P = a.papers;
+  if (!P) return `<div class="empty-row">还没有论文清单。点上面「收集论文」的开始，完成后论文会列在这里。${a.survey ? '' : ''}</div>`;
+  const papers = rsArr(P.papers), gaps = rsArr(P.gaps);
+  const authors = p => { const au = rsPick(p, 'authors', 'author'); const l = Array.isArray(au) ? au.map(rsStr) : au ? [rsStr(au)] : []; return l.length > 3 ? l.slice(0, 3).join(', ') + ' 等' : l.join(', '); };
+  const rows = papers.map((p, i) => {
+    const id = rsStr(rsPick(p, 'id') ?? i + 1), url = paperUrl(p), title = rsStr(rsPick(p, 'title', 'name')) || '(无标题)';
+    const open = rs.openPaper === id;
+    // Everything not already in the row, preferred fields first; evidence folded away.
+    const skip = new Set(['id', 'title', 'name', 'year', 'url', 'read_scope', 'unknown_fields']);
+    const order = ['authors', 'venue', 'method', 'findings', 'limitations', 'datasets', 'models', 'metrics'];
+    const fields = [...order.filter(k => k in p), ...Object.keys(p).filter(k => !order.includes(k))].filter(k => !skip.has(k) && rsVal(p[k]));
+    const kv = fields.map(k => /^evidence|acquisition|read_coverage|identifiers/.test(k)
+      ? `<b>${esc(RS_KEYS[k] ?? k)}</b><details><summary class="rs-more">展开</summary>${rsVal(p[k])}</details>`
+      : `<b>${esc(RS_KEYS[k] ?? k)}</b><span>${rsVal(p[k])}</span>`).join('');
+    const search = (title + ' ' + authors(p) + ' ' + rsStr(rsPick(p, 'method'))).toLowerCase();
+    return `<tr class="p" data-s="${esc(search)}" data-id="${esc(id)}" onclick="togglePaper(this.dataset.id)">
+        <td class="id">${esc(id)}</td>
+        <td class="ttl">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(title)}</a>` : esc(title)}<div class="au">${esc(authors(p))}</div></td>
+        <td>${esc(rsStr(rsPick(p, 'year')))}</td>
+        <td>${esc(rsStr(rsPick(p, 'venue', 'source')))}</td>
+        <td>${readTag(rsPick(p, 'read_scope', 'reading_scope', 'read'))}</td></tr>
+      <tr class="d" data-for="${esc(id)}" ${open ? '' : 'hidden'}><td></td><td colspan="4"><div class="rs-kv">${kv || '<span>没有更多信息</span>'}</div></td></tr>`;
+  }).join('');
+  const gapList = gaps.map(g => `<div class="rs-gap">${typeof g === 'object' && g && !g.description && g.gap ? rsVal({ ...g, description: g.gap }) : rsVal(g)}</div>`).join('');
+  const status = P.status ? `<span class="st ${P.status === 'complete' ? 'st-ok' : 'st-stop'}">${esc(P.status === 'complete' ? '完整' : P.status === 'incomplete' ? '未完成' : P.status)}</span>` : '';
+  const counts = { full: 0, abs: 0 };
+  papers.forEach(p => { const s = String(rsPick(p, 'read_scope') ?? ''); if (/full|全文/i.test(s)) counts.full++; else if (/abs|摘要/i.test(s)) counts.abs++; });
+  return `<div style="display:flex;flex-direction:column;gap:12px">
+    <div class="rs-bar">${status}<span style="font-size:11px;color:var(--muted)">${papers.length} 篇 · 读了全文 ${counts.full} · 只读摘要 ${counts.abs}</span>
+      <span class="sp"><label for="rs-filter">筛选论文 </label><input type="search" id="rs-filter" placeholder="按标题、作者、方法筛选" value="${esc(rs.filter)}" oninput="filterPapers(this.value)"></span></div>
+    ${P.status_detail?.reason ? `<div class="rs-sub">${esc(rsStr(P.status_detail.reason))}</div>` : ''}
+    ${P.query || P.search_scope ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">检索式、范围和交接说明</summary><div style="margin-top:8px">${rsVal({ query: P.query, search_scope: P.search_scope, status_detail: P.status_detail, handoff: P.handoff })}</div></details>` : ''}
+    <table class="rs-papers"><thead><tr><th>ID</th><th>论文</th><th>年份</th><th>来源</th><th>阅读</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="empty-row">papers.json 里没有论文</td></tr>'}</tbody></table>
+    ${gaps.length ? `<div class="rs-box"><h3>研究空白（${gaps.length}）</h3><div class="rs-gaps">${gapList}</div></div>` : ''}
+    ${a.survey ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">综述 survey.md</summary><div class="rs-md" style="margin-top:8px">${mdDoc(a.survey)}</div></details>` : ''}
+  </div>`;
+}
+function togglePaper(id) {
+  rs.openPaper = rs.openPaper === id ? null : id;
+  document.querySelectorAll('.rs-papers tr.d').forEach(tr => tr.hidden = tr.dataset.for !== rs.openPaper);
+}
+function filterPapers(q) {
+  rs.filter = q;
+  const s = q.trim().toLowerCase();
+  document.querySelectorAll('.rs-papers tr.p').forEach(tr => {
+    const show = !s || tr.dataset.s.includes(s);
+    tr.hidden = !show;
+    tr.nextElementSibling.hidden = !show || tr.dataset.id !== rs.openPaper;
+  });
+}
+
+function fmtUsage(u) {
+  if (!u || typeof u !== 'object') return '';
+  const i = u.input_tokens ?? u.input, o = u.output_tokens ?? u.output, c = u.total_cost_usd ?? u.cost?.total;
+  const k = n => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : n;
+  return [i != null ? `入 ${k(i)}` : '', o != null ? `出 ${k(o)}` : '', typeof c === 'number' ? `$${c.toFixed(2)}` : ''].filter(Boolean).join(' · ');
+}
+function renderRuns(a, t) {
+  const runs = [...(t.runs || [])].reverse();
+  if (!runs.length) return '<div class="empty-row">还没有运行过</div>';
+  return `<table class="rs-runs"><thead><tr><th>开始</th><th>阶段</th><th>智能体</th><th>状态</th><th>用量</th><th>意见</th></tr></thead><tbody>${runs.map(r => {
+    const outcome = r.stage === 'experiments' && r.status === 'done' && a.experiments.find(e => e.id === r.id)?.status === 'incomplete' ? 'incomplete' : r.status;
+    const b = RS_STATUS[outcome] || ['st-unk', outcome];
+    return `<tr class="${r.id === rs.run ? 'on' : ''}" data-run="${esc(r.id)}" onclick="selectRun(this.dataset.run);openFeed()" title="点击在右侧查看这次的详细过程"><td class="mono">${esc(r.started_at.slice(5, 16))}</td><td>${esc(stageLabel(r.stage))}</td>
+      <td class="mono">${esc(r.agent)}</td><td><span class="st ${b[0]}">${esc(b[1])}</span></td><td class="mono">${esc(fmtUsage(r.usage))}</td><td>${esc(r.feedback)}</td></tr>`;
+  }).join('')}</tbody></table>
+  <div class="rs-sub" style="margin-top:8px">点一行，在右侧查看那次的详细过程。每次运行的提示词、智能体原始输出和事件记录都存在研究目录的 .yunpao/ 里，方便对比不同智能体。</div>`;
+}
+
+// ── Activity feed ──
+function clearFeed() {
+  rs.lastTool = null;
+  rs.quietSince = 0;
+  rs.live = { run: rs.run, msg: '', now: '', n: 0 };
+  document.getElementById('rs-events').innerHTML = '';
+  updateFeedHead();
+}
+function selectRun(id) {
+  if (rs.run !== id) { rs.run = id; rs.after = 0; clearFeed(); }
+  stopPoll();
+  pollTick().then(() => { if (rs.state?.running === id) startPoll(); });
+  if (!document.getElementById('rs-runs').hidden) openRuns();
+}
+function updateFeedHead() {
+  const r = rs.state?.topic.runs?.find(x => x.id === rs.run);
+  document.getElementById('rs-feed-sub').textContent = r ? `${r.agent} · ${stageLabel(r.stage)} · ${(RS_STATUS[r.status] || [, r.status])[1]}` : '';
+  document.getElementById('rs-stop').hidden = !(rs.state?.running && rs.state.running === rs.run);
+  document.getElementById('rs-prompt-btn').hidden = !r;
+}
+function startPoll() { if (!document.getElementById('research').hidden && !rs.poll) rs.poll = setInterval(pollTick, 1500); }
+function stopPoll() { clearInterval(rs.poll); rs.poll = null; }
+async function pollTick() {
+  if (!rs.slug || !rs.run || document.getElementById('research').hidden) return;
+  const slug = rs.slug, run = rs.run, request = `${slug}/${run}`;
+  if (rs.busy === request) return;
+  rs.busy = request;
+  try {
+    const r = await fetch(`/api/research/events?slug=${enc(slug)}&run=${enc(run)}&after=${rs.after}`).then(r => r.json()).catch(() => null);
+    if (!r || !r.ok || slug !== rs.slug || run !== rs.run) return;
+    appendEvents(r.events);
+    rs.after = r.next;
+    if (r.events.length || !rs.quietSince) rs.quietSince = Date.now();
+    showQuiet(r.running ? Math.floor((Date.now() - rs.quietSince) / 1000) : 0);
+    if (!r.running) {
+      stopPoll();
+      if (rs.state?.running === run) { await refreshState(false); loadTopics(); }
+    } else if (++rs.ticks % 4 === 0) {
+      refreshState(false);   // partial outputs (e.g. papers.json) show up while the stage runs
+    }
+  } finally { if (rs.busy === request) rs.busy = false; }
+}
+function appendEvents(evs) {
+  const box = document.getElementById('rs-events');
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  if (evs.length) box.querySelector('[data-ph]')?.remove();
+  for (const e of evs) {
+    const ts = `<span class="ev-ts">${esc(e.ts)}</span>`;
+    let el = null;
+    if (e.kind === 'message') {
+      rs.live.msg = e.text;
+      el = document.createElement('div'); el.className = 'ev-msg'; el.innerHTML = mdDoc(e.text);
+    } else if (e.kind === 'thinking') {
+      el = document.createElement('details'); el.className = 'ev-think';
+      el.innerHTML = `<summary>${ts}思考</summary><div>${esc(e.text)}</div>`;
+    } else if (e.kind === 'tool') {
+      rs.live.n++;
+      rs.live.now = `${e.title || '操作'}：${String(e.text ?? '').split('\n')[0]}`;
+      el = document.createElement('div'); el.className = 'ev-tool';
+      const lines = String(e.text ?? '').split('\n');
+      el.innerHTML = lines.length > 4
+        ? `${ts}<b>${esc(e.title || 'tool')}</b>${esc(lines.slice(0, 3).join('\n'))}<details class="ev-more"><summary>展开（共 ${lines.length} 行）</summary>${esc(lines.slice(3).join('\n'))}</details>`
+        : `${ts}<b>${esc(e.title || 'tool')}</b>${esc(e.text)}`;
+      rs.lastTool = el;
+    } else if (e.kind === 'tool_result') {
+      const host = rs.lastTool && !rs.lastTool.dataset.done ? rs.lastTool : null;
+      const d = document.createElement('details');
+      d.innerHTML = `<summary>${e.ok === false ? '失败 · ' : ''}输出 ${e.text ? `(${e.text.split('\n').length} 行)` : '(空)'}</summary><pre>${esc(e.text)}</pre>`;
+      if (host) { host.appendChild(d); host.dataset.done = '1'; if (e.ok === false) host.classList.add('bad'); }
+      else { el = document.createElement('div'); el.className = 'ev-tool' + (e.ok === false ? ' bad' : ''); el.appendChild(d); }
+    } else if (e.kind === 'error') {
+      el = document.createElement('div'); el.className = 'ev-err';
+      el.innerHTML = `${ts}<b>${esc(e.title || '错误')}</b>\n${esc(e.text)}`;
+    } else if (e.kind === 'usage') {
+      const u = fmtUsage(e.data);
+      if (u) { el = document.createElement('div'); el.className = 'ev-status'; el.innerHTML = `${ts}用量：${esc(u)}`; }
+    } else {
+      el = document.createElement('div'); el.className = 'ev-status';
+      el.innerHTML = `${ts}${esc(e.title)}${e.title && e.text ? '：' : ''}${esc(e.text)}`;
+    }
+    if (el) box.appendChild(el);
+  }
+  if (!box.children.length) box.innerHTML = '<div class="ev-status" data-ph>等待智能体输出…</div>';
+  if (atBottom) box.scrollTop = box.scrollHeight;
+  updateFeedHead();
+  updateLive();
+}
+// A long silence usually means the model is thinking or writing a big file in one go.
+function showQuiet(secs) {
+  const box = document.getElementById('rs-events');
+  let el = document.getElementById('rs-quiet');
+  if (secs < 30) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'rs-quiet'; el.className = 'ev-status'; }
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.appendChild(el);   // keep it last
+  el.textContent = `… 已 ${secs >= 120 ? Math.floor(secs / 60) + ' 分钟' : secs + ' 秒'}没有新输出，智能体可能在思考或一次写一个长文件`;
+  if (atBottom) box.scrollTop = box.scrollHeight;
+}
+async function showPrompt() {
+  const r = await fetch(`/api/research/prompt?slug=${enc(rs.slug)}&run=${enc(rs.run)}`).then(r => r.json()).catch(() => null);
+  document.getElementById('rs-prompt-text').textContent = r?.ok ? r.prompt : (r?.message || '读取失败');
+  document.getElementById('rs-prompt').hidden = false;
+}
+
+
+// ── Agent settings dialog ──
+async function openAgents() {
+  document.getElementById('rs-menu') && (document.getElementById('rs-menu').hidden = true);
+  await loadAgentsInfo();
+  const info = rs.agents;
+  if (!info) return;
+  document.getElementById('rs-agents').hidden = false;
+  document.getElementById('rs-agents-status').hidden = true;
+  document.getElementById('rs-agents-path').textContent = info.path;
+  document.getElementById('rs-agent-rows').innerHTML = RS_STAGES.map(st => `<div class="rs-agent-row">
+      <label for="rs-ag-${st.key}">${st.label}</label>
+      <select id="rs-ag-${st.key}">${info.agents.map(a => `<option value="${esc(a.name)}" ${a.name === info.stages[st.key] ? 'selected' : ''}>${esc(a.name)}${a.installed ? '' : '（没装）'}${a.custom ? ' · 自定义' : ''}</option>`).join('')}</select></div>`).join('');
+}
+function closeAgents() { document.getElementById('rs-agents').hidden = true; }
+async function saveAgents() {
+  const stages = Object.fromEntries(RS_STAGES.map(st => [st.key, document.getElementById('rs-ag-' + st.key).value]));
+  const missing = rs.agents.agents.filter(a => Object.values(stages).includes(a.name) && !a.installed).map(a => a.name);
+  const r = await postJSON('/api/research/agents', { stages });
+  const st = document.getElementById('rs-agents-status');
+  if (!r.ok) { st.className = 'callout err'; st.textContent = r.message; st.hidden = false; return; }
+  await loadAgentsInfo();
+  if (missing.length) { st.className = 'callout warn'; st.textContent = `已保存。注意：${missing.join('、')} 在这台电脑上没找到，运行前要先安装并登录。`; st.hidden = false; }
+  else closeAgents();
+  if (rs.creating) newTopicForm(); else if (rs.state) renderTopic(true);
+}
+
 </script>
 </body>
 </html>
