@@ -3142,7 +3142,8 @@ function startCard(stage, f) {
       ${blocked ? `<div class="callout warn">${esc(blocked)}</div>` : ''}
       <div class="row"><span style="flex:1"></span>
         <button class="btn btn-primary btn-lg" ${busy || blocked ? 'disabled' : ''} onclick="startStage('${stage}')">${esc(info.start)} →</button></div>
-      ${busy ? `<div style="font-size:11px;color:var(--muted)">「${esc(stageLabel(f.running.stage))}」还在进行，结束后才能开始这一步。</div>` : ''}
+      ${f.running ? `<div style="font-size:11px;color:var(--muted)">「${esc(stageLabel(f.running.stage))}」还在进行，结束后才能开始这一步。</div>`
+        : rs.pendingStage ? '<div style="font-size:11px;color:var(--muted)">正在启动…</div>' : ''}
     </div>`;
 }
 
@@ -3342,11 +3343,18 @@ function renderExperimentRun(a) {
 async function startStage(stage, refine = false, feedbackOverride) {
   if (rs.pendingStage) return;
   rs.pendingStage = stage;
-  renderTopic(true);
-  const feedback = feedbackOverride ?? (refine ? '' : (rs.fb[stage] ?? ''));
-  rs.msg = null;
-  const r = await postJSON('/api/research/start', { slug: rs.slug, stage, feedback, refine }).catch(e => ({ ok: false, message: '后台连不上：' + e.message }));
-  rs.pendingStage = null;
+  let r;
+  // Always clear the pending flag, or every start button would stay disabled until a reload.
+  try {
+    renderTopic(true);
+    const feedback = feedbackOverride ?? (refine ? '' : (rs.fb[stage] ?? ''));
+    rs.msg = null;
+    r = await postJSON('/api/research/start', { slug: rs.slug, stage, feedback, refine }).catch(e => ({ ok: false, message: '后台连不上：' + e.message }));
+  } catch (e) {
+    r = { ok: false, message: '页面出错：' + e.message };
+  } finally {
+    rs.pendingStage = null;
+  }
   if (!r.ok) { rs.msg = { kind: 'err', text: r.message }; return renderTopic(true); }
   rs.fb[stage] = '';
   rs.pick = null;

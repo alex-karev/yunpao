@@ -29,7 +29,7 @@ async def main(args):
         assert baseline["artifacts"]["experiments"][0]["matches_idea"] is True
         source = (Path(__file__).resolve().parents[1] / "src/gui/index.html").read_text()
         results = []
-        for case in ["complete", "incomplete", "failed_after_success", "old_plan", "unknown_plan", "new_papers", "failed_ideas", "retry", "refine_retry"]:
+        for case in ["complete", "incomplete", "failed_after_success", "old_plan", "unknown_plan", "new_papers", "failed_ideas", "retry", "refine_retry", "start_card"]:
             state = copy.deepcopy(baseline)
             exp = state["artifacts"]["experiments"][0]
             runs = state["topic"]["runs"]
@@ -57,6 +57,13 @@ async def main(args):
                 next(r for r in reversed(runs) if r["stage"] == "ideas")["status"] = "failed"
             if case == "refine_retry":
                 last.update(stage="ideas", status="failed", refine=True, feedback=feedback)
+            if case == "start_card":
+                # Papers done, no ideas yet: the ideas page shows the start card.
+                for key in ["candidates", "idea", "ideas_md"]:
+                    state["artifacts"][key] = None
+                state["artifacts"]["experiments"] = []
+                state["topic"]["selected"] = None
+                state["topic"]["runs"] = [r for r in runs if r["stage"] == "papers"]
             page = await context.new_page()
             await page.route(args.url + "/", lambda route: route.fulfill(body=source, content_type="text/html"))
             errors, requests = [], []
@@ -71,8 +78,18 @@ async def main(args):
             await page.wait_for_function("rs.state !== null")
             done = await page.evaluate("rsFlow(rs.state).done.experiments")
             assert done == (case == "complete"), (case, done)
-            assert await page.locator('.rs-stepper button[data-k="report"]').is_enabled()
-            if case in ["retry", "refine_retry"]:
+            if case == "start_card":
+                # The start card's button must send exactly one start request (it once threw first).
+                await page.locator('.rs-stepper button[data-k="ideas"]').click()
+                await page.get_by_role("button", name="开始想 idea →").click()
+                await page.wait_for_function("rs.pendingStage === null")
+                assert len(requests) == 1 and requests[0]["stage"] == "ideas", (case, requests)
+                assert await page.get_by_role("button", name="开始想 idea →").is_enabled()
+            else:
+                assert await page.locator('.rs-stepper button[data-k="report"]').is_enabled()
+            if case == "start_card":
+                pass
+            elif case in ["retry", "refine_retry"]:
                 stage = "ideas" if case == "refine_retry" else "experiments"
                 await page.locator(f'.rs-stepper button[data-k="{stage}"]').click()
                 await page.get_by_role("button", name="重试", exact=True).click()
