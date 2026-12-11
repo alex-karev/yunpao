@@ -186,13 +186,14 @@ Use the dashboard to view servers and sessions, import SSH hosts, monitor NVIDIA
 
 ### Research skills
 
-Three optional agent skills organize research into paper collection, idea development, and experiments. Each skill defines its inputs, procedure, artifacts, and completion criteria. The skill instructions are currently written in Chinese.
+Three agent stages organize research into paper collection, idea development, and experiments. A fourth skill archives a finished run and records lessons for reuse. The instructions are written in Chinese.
 
 | Stage | Skill | Outputs in the research directory |
 | --- | --- | --- |
 | Collect papers | [research-collect-papers](skills/research-collect-papers/SKILL.md) | `papers/papers.json` and `papers/survey.md`: source-linked papers, method comparisons, and research gaps |
 | Develop ideas | [research-generate-ideas](skills/research-generate-ideas/SKILL.md) | `ideas/ideas.md` and `ideas/idea.json`: candidate comparisons, a testable hypothesis, and a minimal experiment plan |
 | Run experiments | [research-run-experiments](skills/research-run-experiments/SKILL.md) | `experiments/<run-id>/`: the frozen plan, metrics, logs, and an evidence-backed report |
+| Archive an experiment | [research-archive-experiments](skills/research-archive-experiments/SKILL.md) | `archives/<run-id>/`: a copy of the evidence, checksums, run status, lesson and tags |
 
 Ask your AI agent to read the linked `SKILL.md` for the stage you need, or install that skill directory using your agent's skill-loading mechanism. Pass the preceding stage's output files as inputs. An experiment report can feed the next idea revision, and missing literature evidence can lead back to paper collection.
 
@@ -220,6 +221,27 @@ YunPao replaces `{prompt}` in `command` with the stage prompt. If `command` cont
 Selecting another candidate first revises `idea.json`; experiments stay disabled until the plan matches your selection. A finished agent run means the expected artifacts passed these checks. Read the artifact's own `status` and report for research completeness: an `incomplete` result can still document missing resources or evidence. The experiment step is checked off only when the latest attempt reports `complete` and its snapshot matches the current idea. Failed reruns, older successful experiments and reports for a different idea do not complete the current step. Partial reports remain readable. After rerunning paper collection, regenerate ideas before proceeding; retrying an idea revision preserves the revision request.
 
 The research dashboard also works in narrow windows, and report tables support keyboard scrolling. To check the workflow without spending agent quota, run `cargo test` and the browser regression script in `tests/research_dashboard.py` against an existing local demo (requires Playwright and Chrome). The script intercepts agent-start requests and does not modify research artifacts.
+
+#### Experiment archives and personal memory
+
+In **研究**, open an experiment's report or run record and choose **归档实验**. Review or enter the lesson and tags, then save. Open **档案与记忆 → 项目实验档案** to search by topic, run, keyword or tag, read the frozen report and verify its files. **将经验存入个人库** copies the lesson, tags and source reference into your local personal library. **个人记忆库** also supports adding, editing, searching, copying and deleting independent notes. A saved personal note stays available when you open another project. Choose **带入本课题的 idea 意见** to insert that one note into the editable feedback for a subsequent idea run.
+
+From the project root, replace `TOPIC` with the directory name under `research/` and `RUN_ID` with the experiment directory name:
+
+```sh
+yunpao archive save TOPIC RUN_ID --tag sampling
+yunpao archive list --query sampling
+yunpao archive show TOPIC RUN_ID
+yunpao archive verify TOPIC RUN_ID
+yunpao memory promote TOPIC RUN_ID
+yunpao memory list --query sampling
+```
+
+The snapshot lives in `research/TOPIC/archives/RUN_ID/`. Its `files/` directory contains the regular files from that experiment, including nested logs and raw outputs. `archive.json` records each file's SHA-256, the run record when available and any missing standard evidence. Existing snapshots retain their original bytes and lesson on retry. Symlinks and special files stop the save before the archive becomes visible. Large outputs require enough local disk space for a copy. To keep these project snapshots out of a remote sync, add `research/*/archives/` to the project’s `.gitignore`.
+
+New experiment agents prepare an optional `memory.md` draft. The archive uses this draft or a short report excerpt, unless you supply `--lesson`. Earlier runs can be archived with the files they have. Failed runs retain their status, and runs without a matching execution record are marked `unverified`. Saving an active run returns an error. Retry after it finishes. `yunpao archive guide` prints the full skill.
+
+Personal notes live under YunPao's local user data directory (`~/.local/share/yunpao/memory/` on Linux by default, `~/Library/Application Support/yunpao/memory/` on macOS). Set `YUNPAO_MEMORY_DIR` to an absolute path to choose another library. Personal notes enter the library when you add or promote them. Editing or deleting a personal note leaves its source archive intact.
 
 The general [YunPao agent skill](SKILL.md) documents the CLI and links to these workflows.
 

@@ -31,6 +31,8 @@ description: 将选定研究 idea 或明确的论文复现目标转为可复现�
 
 把 `report.md` 与证据文件交回“思考 idea”阶段，供下一轮改进；代码、数据或方案变化后，不能把旧结果当作新方案结果。
 
+需要归档交接时，按[实验归档技能](../research-archive-experiments/SKILL.md)把本轮观察、证据位置和可复用经验写入实验目录的 `memory.md`。运行结束后可在研究工作台或 CLI 保存快照。
+
 ## 可选的 YunPao 执行层
 
 已有 YunPao 环境时，确认目标服务器与会话，在 `yunpao.toml` 中配置实验动作和需拉取的产物，再通过 `yunpao run`、`logs` / `watch`、`pull` 执行、观察和取回结果。记录会话、动作及远程任务标识，恢复前先核对任务是否仍在运行。

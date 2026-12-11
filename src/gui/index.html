@@ -566,6 +566,18 @@ body.view-research .statusbar .research-only{display:block}
   .rs-menu{max-inline-size:calc(100dvw - 24px);min-inline-size:220px}
 }
 @media (prefers-reduced-motion:reduce){.rs-spin,.rs-stepper .s.run .c{animation:none;border-top-color:var(--blue)}}
+.lib-dialog{margin:auto;width:min(760px,calc(100vw - 24px));max-height:85dvh;padding:0;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px}
+.lib-dialog::backdrop{background:#0009}
+.lib-dialog[open]{display:flex;flex-direction:column}
+.lib-dialog .modal-body{overflow:auto;min-height:0}
+.lib-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.lib-bar input{flex:1;min-width:10ch}
+.lib-entry{padding:12px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.lib-entry p,.lib-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+.lib-dialog form.field{display:grid;gap:10px}
+.lib-dialog textarea{min-height:6em}
+.lib-dialog .field textarea,.lib-dialog input{width:100%;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:8px;font:inherit}
+.lib-dialog .lib-bar input{width:auto}
 </style>
 </head>
 <body>
@@ -873,7 +885,7 @@ body.view-research .statusbar .research-only{display:block}
 <!-- ── Research workflow ── -->
 <div class="rs-page" id="research">
   <aside class="rs-side">
-    <div class="sec-label sec-row">我的研究 <span><button class="sec-btn" onclick="newTopicForm()">+ 新研究</button></span></div>
+    <div class="sec-label sec-row">我的研究 <span><button class="sec-btn" onclick="researchLibrary.open()">档案与记忆</button> <button class="sec-btn" onclick="newTopicForm()">+ 新研究</button></span></div>
     <div class="rs-topics" id="rs-topics"></div>
   </aside>
   <section class="rs-main" id="rs-main"></section>
@@ -885,6 +897,14 @@ body.view-research .statusbar .research-only{display:block}
     <div class="rs-events" id="rs-events"><div class="ev-status" data-ph>还没有运行记录</div></div>
   </aside>
 </div>
+
+<dialog class="lib-dialog" id="research-library" aria-labelledby="lib-title">
+  <div class="modal-head"><h2 id="lib-title">档案与记忆</h2><button type="button" class="modal-close" aria-label="关闭档案与记忆" onclick="this.closest('dialog').close()">×</button></div>
+  <div class="modal-body">
+    <nav class="lib-bar" aria-label="记忆范围"><button type="button" class="btn" id="lib-project" onclick="researchLibrary.open('archives')">项目实验档案</button><button type="button" class="btn" id="lib-personal" onclick="researchLibrary.open('memory')">个人记忆库</button></nav>
+    <div id="lib-content"></div><div id="lib-message" role="status" aria-live="polite"></div>
+  </div>
+</dialog>
 
 <div class="overlay" id="rs-agents" hidden onclick="if(event.target===this)closeAgents()">
   <div class="modal modal-wide" role="dialog" aria-labelledby="rs-agents-title">
@@ -3200,6 +3220,7 @@ function failCard(stage, run, hasResult) {
       <div style="font-size:13px">${esc(plain)} ${esc(prev)}</div>
       ${raw ? `<details><summary class="rs-more">原始错误信息</summary><pre class="rs-json" style="max-height:160px">${esc(raw)}</pre></details>` : ''}
       <div class="row"><span style="flex:1"></span>
+        ${run.stage === 'experiments' ? archiveButton(run.id, run.status) : ''}
         <button class="btn" data-run="${esc(run.id)}" onclick="selectRun(this.dataset.run);openFeed()">查看详细过程</button>
         <button class="btn btn-primary" ${rs.state?.running ? 'disabled' : ''} data-run="${esc(run.id)}" onclick="retryStage(this.dataset.run)">重试</button></div>
     </div>`;
@@ -3254,6 +3275,10 @@ function rsPickedIdea(a, t) {
   return rs.pick ?? t.selected?.candidate ?? a.idea?.candidate_id ?? cands.find(c => c.recommended)?.id ?? cands[0]?.id;
 }
 
+function archiveButton(run, status) {
+  if (status === 'running') return '';
+  return `<button type="button" class="btn" data-run="${esc(run)}" onclick="event.stopPropagation();researchLibrary.capture(this.dataset.run)">归档实验</button>`;
+}
 function experimentNotice(e) {
   const statuses = { complete: ['st-ok', '实验完成'], incomplete: ['st-stop', '实验未完成'],
     failed: ['st-fail', '运行失败'], running: ['st-run', '运行中'], stopped: ['st-stop', '已停止'],
@@ -3271,9 +3296,9 @@ function pageReport(view, s, f) {
   if (!exps.length) return '<div class="empty-row">还没有实验报告。</div>';
   const [latest, ...older] = exps;
   return `<div class="rs-intro"><b>结论</b>这是智能体根据实验结果写的报告：哪些假设成立、证据有多强、还有什么没验证。</div>
-    ${experimentNotice(latest)}
+    ${experimentNotice(latest)}${archiveButton(latest.id, latest.status)}
     <div class="rs-box rs-md" style="max-width:980px">${mdDoc(latest.report)}</div>
-    ${older.length ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">更早的实验（${older.length}）</summary>${older.map(e => `<div class="rs-sub" style="margin-top:10px">实验 ${esc(e.id)}</div>${experimentNotice(e)}<div class="rs-md">${mdDoc(e.report)}</div>`).join('')}</details>` : ''}
+    ${older.length ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">更早的实验（${older.length}）</summary>${older.map(e => `<div class="rs-sub" style="margin-top:10px">实验 ${esc(e.id)}</div>${experimentNotice(e)}${archiveButton(e.id, e.status)}<div class="rs-md">${mdDoc(e.report)}</div>`).join('')}</details>` : ''}
     <div class="rs-actions"><div class="row"><span style="font-size:12px;color:var(--muted)">接下来可以：</span><span class="sp"></span>
       <button class="btn" onclick="goStep('experiments');setTimeout(()=>{const r=document.getElementById('rs-redo-experiments');if(r){r.hidden=false;r.querySelector('textarea').focus()}},50)">调整后再做一轮实验</button>
       <button class="btn btn-primary btn-lg" onclick="goStep('ideas');setTimeout(()=>{const r=document.getElementById('rs-redo-ideas');if(r){r.hidden=false;document.getElementById('rs-fb-ideas').value=rs.fb.ideas='根据最新的实验报告改进 idea';}},50)">根据结论改进 idea →</button></div></div>`;
@@ -3331,7 +3356,7 @@ function renderExperimentRun(a) {
   const complete = e.status === 'complete' && e.matches_idea === true;
   return `<div class="rs-intro"><b>${complete ? '实验已完成' : '实验记录与已有结果'}</b>代码、日志和原始结果保存在研究目录里。「看结论」可查看完整报告，包括未完成的部分。</div>
     <div class="rs-card" style="max-width:980px">
-      <div class="row"><b>实验 ${esc(e.id)}</b></div>${experimentNotice(e)}
+      <div class="row"><b>实验 ${esc(e.id)}</b>${archiveButton(e.id, e.status)}</div>${experimentNotice(e)}
       ${e.report ? `<div class="rs-md" style="max-height:260px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)">${mdDoc(e.report.split('\n').slice(0, 14).join('\n'))}</div>` : '<div class="rs-sub">还没有报告</div>'}
       ${e.metrics ? `<details><summary class="rs-more">指标 metrics.json</summary><pre class="rs-json">${esc(JSON.stringify(e.metrics, null, 2))}</pre></details>` : ''}
       ${e.plan ? `<details><summary class="rs-more">冻结的实验计划</summary><pre class="rs-json">${esc(JSON.stringify(e.plan, null, 2))}</pre></details>` : ''}
@@ -3514,7 +3539,7 @@ function renderRuns(a, t) {
     const outcome = r.stage === 'experiments' && r.status === 'done' && a.experiments.find(e => e.id === r.id)?.status === 'incomplete' ? 'incomplete' : r.status;
     const b = RS_STATUS[outcome] || ['st-unk', outcome];
     return `<tr class="${r.id === rs.run ? 'on' : ''}" data-run="${esc(r.id)}" onclick="selectRun(this.dataset.run);openFeed()" title="点击在右侧查看这次的详细过程"><td class="mono">${esc(r.started_at.slice(5, 16))}</td><td>${esc(stageLabel(r.stage))}</td>
-      <td class="mono">${esc(r.agent)}</td><td><span class="st ${b[0]}">${esc(b[1])}</span></td><td class="mono">${esc(fmtUsage(r.usage))}</td><td>${esc(r.feedback)}</td></tr>`;
+      <td class="mono">${esc(r.agent)}</td><td><span class="st ${b[0]}">${esc(b[1])}</span></td><td class="mono">${esc(fmtUsage(r.usage))}</td><td>${esc(r.feedback)} ${r.stage === 'experiments' ? archiveButton(r.id, r.status) : ''}</td></tr>`;
   }).join('')}</tbody></table>
   <div class="rs-sub" style="margin-top:8px">点一行，在右侧查看那次的详细过程。每次运行的提示词、智能体原始输出和事件记录都存在研究目录的 .yunpao/ 里，方便对比不同智能体。</div>`;
 }
@@ -3651,5 +3676,6 @@ async function saveAgents() {
 }
 
 </script>
+<script src="/research-memory.js"></script>
 </body>
 </html>

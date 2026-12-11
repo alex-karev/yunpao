@@ -85,5 +85,6 @@ For a research task, read the workflow matching the requested stage. These optio
 - [Collect papers](skills/research-collect-papers/SKILL.md): search, deduplicate, read evidence, and prepare `papers/papers.json` and `papers/survey.md`.
 - [Develop ideas](skills/research-generate-ideas/SKILL.md): use the literature evidence to compare candidates, check prior-work overlap, and write `ideas/idea.json` with a testable hypothesis and experiment plan.
 - [Run experiments](skills/research-run-experiments/SKILL.md): use a selected idea to prepare data, freeze the comparison plan, execute and verify results, and return a report for the next idea revision.
+- [Archive experiments](skills/research-archive-experiments/SKILL.md): freeze one run with `yunpao archive save`, verify its files and retrieve prior project lessons. Use `yunpao memory promote` when the user wants a lesson available across projects. Installed binaries expose the same skill through `yunpao archive guide`.
 
 Keep each stage's source evidence and output files available to the next stage. Use YunPao's existing commands when remote execution is part of the requested work. Read only the needed stage; a paper-collection or idea request does not by itself request experiment execution.

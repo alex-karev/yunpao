@@ -25,6 +25,7 @@ use crate::{
 };
 
 mod check;
+mod library;
 mod gpu_db;
 mod jobs;
 mod login;
@@ -284,6 +285,13 @@ pub fn serve(config: &Global, project: &Project, port: u16, open_browser: bool) 
             .route("/api/research/select", post(research::api_select))
             .route("/api/research/events", get(research::api_events))
             .route("/api/research/prompt", get(research::api_prompt))
+            .route("/research-memory.js", get(|| async {
+                ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("research-memory.js"))
+            }))
+            .route("/api/research/archives", get(library::archives))
+            .route("/api/research/archive", get(library::archive_detail).post(library::save_archive))
+            .route("/api/research/archive/verify", post(library::verify))
+            .route("/api/research/memory", get(library::notes).post(library::write_note))
             .layer(middleware::from_fn_with_state(shared.clone(), host_guard))
             .with_state(shared);
 
