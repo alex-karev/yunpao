@@ -2,6 +2,7 @@
 pub mod ai;
 pub mod config;
 pub mod gui;
+pub mod i18n;
 pub mod research;
 pub mod archive;
 pub mod memory;

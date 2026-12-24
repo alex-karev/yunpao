@@ -5,6 +5,9 @@
 # Reference #
 #############
 
+# Language: system (default), en, zh-CN, or ru. Set before any [table].
+# language = "system"
+
 # You can add new servers
 # [servers.unique_server_id_123]
 # user = "root"

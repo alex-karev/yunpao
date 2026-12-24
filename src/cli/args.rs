@@ -1,13 +1,14 @@
 use clap::{Parser, Subcommand};
+use yunpao::i18n::tr;
 
 /// Program arguments
 #[derive(Parser, Debug)]
 #[command(name = "Yunpao")]
 #[command(version)]
-#[command(about = "Remote Session and Task Manager")]
+#[command(about = tr("help-program-about"))]
 #[command(long_about = None)] // TODO: Write long about
 pub struct Args {
-    /// Enable verbose logging
+    #[arg(help = tr("help-verbose"))]
     #[arg(short, long, action = clap::ArgAction::Count)]
     pub verbose: u8,
 
@@ -19,113 +20,113 @@ pub struct Args {
 /// Subcommands
 #[derive(Subcommand, Debug)]
 pub enum Commands {
-    /// Initialize project (yunpao.toml) in the current dir
+    #[command(about = tr("help-init"))]
     Init,
-    /// Send current project files to remote server
+    #[command(about = tr("help-push"))]
     Push,
-    /// Download artifacts from remote server
+    #[command(about = tr("help-pull"))]
     Pull,
-    /// Run action on remote server
+    #[command(about = tr("help-run"))]
     Run {
-        /// Action to perform (configured in "yunpao.toml")
+        #[arg(help = tr("help-action"))]
         action: String,
-        /// Continuously sync logs right after start
+        #[arg(help = tr("help-watch-after"))]
         #[arg(short, long)]
         watch: bool,
-        /// Force override if action is already running
+        #[arg(help = tr("help-force"))]
         #[arg(short, long)]
         force: bool,
-        /// Skip uploading files to remote (requires "yunpao push")
+        #[arg(help = tr("help-no-sync"))]
         #[arg(long)]
         no_sync: bool,
-        /// Arguments to pass to the action
+        #[arg(help = tr("help-action-args"))]
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
     },
-    /// Sync action logs from remote server
+    #[command(about = tr("help-logs"))]
     Logs {
-        /// Action to monitor
+        #[arg(help = tr("help-monitor"))]
         action: String,
-        /// Continuously sync logs
+        #[arg(help = tr("help-watch-logs"))]
         #[arg(short, long)]
         watch: bool,
     },
-    /// Shortcut for logs --watch
+    #[command(about = tr("help-watch"))]
     Watch {
-        /// Action to monitor
+        #[arg(help = tr("help-monitor"))]
         action: String,
     },
-    /// Kill action running on remote server
+    #[command(about = tr("help-kill"))]
     Kill {
-        /// Action to kill
+        #[arg(help = tr("help-kill-action"))]
         action: String,
     },
-    /// Execute custom command on remote server
+    #[command(about = tr("help-exec"))]
     Exec {
-        /// Command to be executed
+        #[arg(help = tr("help-exec-command"))]
         command: String,
-        /// Continuously sync logs right after start
+        #[arg(help = tr("help-watch-after"))]
         #[arg(short, long)]
         watch: bool,
-        /// Force override if action is already running
+        #[arg(help = tr("help-force"))]
         #[arg(short, long)]
         force: bool,
-        /// Skip uploading files to remote (requires "yunpao push")
+        #[arg(help = tr("help-no-sync"))]
         #[arg(long)]
         no_sync: bool,
-        /// Arguments to pass to the command
+        #[arg(help = tr("help-exec-args"))]
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
     },
-    /// Ask AI to run a yunpao command using natural language
+    #[command(about = tr("help-ask"))]
     Ask {
-        /// Natural language request (e.g. "run training on my GPU server")
+        #[arg(help = tr("help-request"))]
         request: String,
-        /// Skip confirmation and run immediately
+        #[arg(help = tr("help-run-yes"))]
         #[arg(short, long)]
         yes: bool,
     },
-    /// Launch the interactive TUI dashboard
+    #[command(about = tr("help-tui"))]
     Tui,
-    /// Launch the web-based GUI dashboard in the browser
+    #[command(about = tr("help-ui"))]
     Ui {
-        /// Port to listen on
+        #[arg(help = tr("help-port"))]
         #[arg(short, long, default_value_t = 8080)]
         port: u16,
-        /// Don't open a browser tab automatically
+        #[arg(help = tr("help-no-open"))]
         #[arg(long)]
         no_open: bool,
     },
-    /// Connect to remote server via ssh
+    #[command(about = tr("help-ssh"))]
     SSH,
-    /// Delete session files on remote server
+    #[command(about = tr("help-clear"))]
     Clear {
-        /// Auto-confirm
+        #[arg(help = tr("help-yes"))]
         #[arg(short, long)]
         yes: bool,
     },
-    /// Edit configuration file
+    #[command(about = tr("help-edit"))]
     Edit {
-        /// Edit global configuration
+        #[arg(help = tr("help-global"))]
         #[arg(short, long)]
         global: bool,
     },
-    /// Manage servers
+    #[command(about = tr("help-server"))]
     Server {
         #[command(subcommand)]
         command: ServerCommands,
     },
-    /// Manage sessions
+    #[command(about = tr("help-session"))]
     Session {
         #[command(subcommand)]
         command: SessionCommands,
     },
-    /// Freeze and search research experiment evidence in this project
+    #[command(about = tr("help-archive"))]
     Archive {
         #[command(subcommand)]
         command: ArchiveCommand,
     },
-    /// Manage your local research notes across projects
+    #[command(about = tr("help-memory"))]
     Memory {
         #[command(subcommand)]
         command: MemoryCommand,
@@ -134,7 +135,7 @@ pub enum Commands {
 
 #[derive(Subcommand, Debug)]
 pub enum ArchiveCommand {
-    /// Freeze an existing experiment directory and its research memory
+    #[command(about = tr("help-archive-save"))]
     Save {
         topic: String,
         run: String,
@@ -143,40 +144,40 @@ pub enum ArchiveCommand {
         #[arg(long = "tag")]
         tags: Vec<String>,
     },
-    /// Find project archives by topic, keyword or tag
+    #[command(about = tr("help-archive-list"))]
     List {
         #[arg(long)]
         topic: Option<String>,
         #[arg(long, default_value = "")]
         query: String,
     },
-    /// Show the saved run record, lesson and evidence manifest
+    #[command(about = tr("help-archive-show"))]
     Show { topic: String, run: String },
-    /// Recompute evidence checksums in the snapshot
+    #[command(about = tr("help-archive-verify"))]
     Verify { topic: String, run: String },
-    /// Print the experiment archiving skill
+    #[command(about = tr("help-archive-guide"))]
     Guide,
 }
 
 #[derive(Subcommand, Debug)]
 pub enum MemoryCommand {
-    /// Add a standalone personal note
+    #[command(about = tr("help-memory-add"))]
     Add {
         title: String,
         text: String,
         #[arg(long = "tag")]
         tags: Vec<String>,
     },
-    /// Save a lesson from a project archive with its provenance
+    #[command(about = tr("help-memory-promote"))]
     Promote { topic: String, run: String },
-    /// Search personal notes by keyword or tag
+    #[command(about = tr("help-memory-list"))]
     List {
         #[arg(long, default_value = "")]
         query: String,
     },
-    /// Read one note by ID
+    #[command(about = tr("help-memory-show"))]
     Show { id: String },
-    /// Replace a note's title, text and tags
+    #[command(about = tr("help-memory-edit"))]
     Edit {
         id: String,
         title: String,
@@ -184,85 +185,85 @@ pub enum MemoryCommand {
         #[arg(long = "tag")]
         tags: Vec<String>,
     },
-    /// Remove one personal note by ID
+    #[command(about = tr("help-memory-remove"))]
     Remove { id: String },
 }
 
 #[derive(Subcommand, Debug)]
 pub enum ServerCommands {
-    /// Add new server
+    #[command(about = tr("help-server-new"))]
     New {
-        /// Server hostname (example.com|root@example.com|root@example.com:22)
+        #[arg(help = tr("help-host"))]
         host: Option<String>,
-        /// Aliases
+        #[arg(help = tr("help-alias"))]
         #[arg(short, long, action = clap::ArgAction::Append)]
         alias: Vec<String>,
-        /// SSH identity
+        #[arg(help = tr("help-identity"))]
         #[arg(short, long)]
         identity: Option<String>,
-        /// Environment variables
+        #[arg(help = tr("help-env"))]
         #[arg(short, long, action = clap::ArgAction::Append)]
         env: Vec<String>,
-        /// Auto-confirm
+        #[arg(help = tr("help-yes"))]
         #[arg(short, long)]
         yes: bool,
     },
-    /// Delete server
+    #[command(about = tr("help-server-delete"))]
     Delete {
-        /// Server id or alias
+        #[arg(help = tr("help-server-name"))]
         name: Option<String>,
-        /// Auto-confirm
+        #[arg(help = tr("help-yes"))]
         #[arg(short, long)]
         yes: bool,
     },
-    /// List servers
+    #[command(about = tr("help-server-list"))]
     List,
-    /// Delete yunpao cache on remote server
+    #[command(about = tr("help-server-clear"))]
     Clear {
-        /// Server id or alias
+        #[arg(help = tr("help-server-name"))]
         name: Option<String>,
-        /// Auto-confirm
+        #[arg(help = tr("help-yes"))]
         #[arg(short, long)]
         yes: bool,
     },
-    /// Open interactive ssh session
+    #[command(about = tr("help-server-ssh"))]
     SSH {
-        /// Server id or alias (default: current session)
+        #[arg(help = tr("help-server-default"))]
         name: Option<String>,
     },
-    /// Copy ssh id to the server
+    #[command(about = tr("help-server-copy"))]
     CopyId {
-        /// Server id or alias (default: current session)
+        #[arg(help = tr("help-server-default"))]
         name: Option<String>,
     },
 }
 
 #[derive(Subcommand, Debug)]
 pub enum SessionCommands {
-    /// Start new session
+    #[command(about = tr("help-session-new"))]
     New {
-        /// Session name (default: [date_created])
+        #[arg(help = tr("help-new-session-name"))]
         name: Option<String>,
-        /// Server id or alias
+        #[arg(help = tr("help-server-name"))]
         #[arg(short, long)]
         server: Option<String>,
-        /// Auto-confirm
+        #[arg(help = tr("help-yes"))]
         #[arg(short, long)]
         yes: bool,
     },
-    /// Switch to a different session
+    #[command(about = tr("help-session-switch"))]
     Switch {
-        /// Session name or id
+        #[arg(help = tr("help-session-name"))]
         name: Option<String>,
     },
-    /// Delete session
+    #[command(about = tr("help-session-delete"))]
     Delete {
-        /// Session name or id
+        #[arg(help = tr("help-session-name"))]
         name: Option<String>,
-        /// Auto-confirm
+        #[arg(help = tr("help-yes"))]
         #[arg(short, long)]
         yes: bool,
     },
-    /// List sessions
+    #[command(about = tr("help-session-list"))]
     List,
 }

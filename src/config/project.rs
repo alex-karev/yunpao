@@ -41,6 +41,22 @@ impl Project {
         Ok(())
     }
 
+    /// Use the current project, or a private workspace when launched outside a project.
+    pub fn open_dashboard_workspace() -> Result<Self> {
+        if !Self::get_path()?.try_exists()? {
+            let dir = dirs::data_local_dir()
+                .ok_or_else(|| anyhow::anyhow!("{}", crate::i18n::tr("no-data-dir")))?
+                .join("yunpao")
+                .join("workspace");
+            std::fs::create_dir_all(&dir)?;
+            std::env::set_current_dir(dir)?;
+            if !Self::get_path()?.try_exists()? {
+                Self::init()?;
+            }
+        }
+        Self::load()
+    }
+
     /// Loads config from toml
     pub fn load() -> Result<Self> {
         let path = Self::get_path()?;

@@ -12,14 +12,15 @@ use yunpao::ai;
 use yunpao::config::{Global, Project};
 use yunpao::ssh::{RemoteCommand, RemoteContext, clear_cache, interactive_ssh, ssh_copy_id};
 use yunpao::gui;
+use yunpao::i18n::{tr, tr_with};
 use yunpao::tui::{self, TuiAction};
 
 /// Start CLI application
 pub fn run() -> Result<()> {
     // Set logging
     set_theme(CliclackTheme);
-    let _args = Args::parse();
-    let log_level = match _args.verbose {
+    let args = (std::env::args_os().len() > 1).then(Args::parse);
+    let log_level = match args.as_ref().map_or(0, |args| args.verbose) {
         0 => LevelFilter::Info,
         1 => LevelFilter::Debug,
         _ => LevelFilter::Trace,
@@ -28,8 +29,15 @@ pub fn run() -> Result<()> {
         .map(|()| log::set_max_level(log_level))
         .unwrap();
 
+    // A launch without arguments opens the desktop app on the main thread.
+    let Some(Args { command, .. }) = args else {
+        let config = Global::load()?;
+        let project = Project::open_dashboard_workspace()?;
+        return gui::open_desktop(&config, &project);
+    };
+
     // These local commands also work outside an initialized SSH project.
-    let command = match _args.command {
+    let command = match command {
         Commands::Archive { command } => return super::library::archive(command),
         Commands::Memory { command } => return super::library::memory(command),
         other => other,
@@ -49,7 +57,7 @@ pub fn run() -> Result<()> {
             println!(include_str!("../art.txt"));
             ensure!(
                 !Project::exists(),
-                "Project is already initialized. See yunpao.toml"
+                "{}", tr("project-exists")
             );
             if let Some(why) = yunpao::ssh::too_broad_project_dir(&std::env::current_dir()?) {
                 bail!("{why}");
@@ -58,33 +66,33 @@ pub fn run() -> Result<()> {
                 log::warn!("{warn}");
             }
             Project::init()?;
-            success("Project initialized")?;
-            if confirm("Would you like to edit yunpao.toml now?").interact()? {
+            success(tr("project-initialized"))?;
+            if confirm(tr("edit-now")).interact()? {
                 edit::edit_file(Project::get_path()?)?;
             }
-            outro("Done")?;
+            outro(tr("done"))?;
         }
 
         Commands::Push => {
-            intro("Uploading files to the remote")?;
+            intro(tr("upload"))?;
             let project = get_project()?;
             let context = RemoteContext::new(&config, &project)?;
             context.push()?;
-            outro("Done!")?;
+            outro(tr("done"))?;
         }
 
         Commands::Pull => {
-            intro("Fetching artifacts from the remote")?;
+            intro(tr("fetch"))?;
             let project = get_project()?;
             let context = RemoteContext::new(&config, &project)?;
             for (status, artifact) in context.pull() {
                 if status {
-                    log::info!("Pulled '{artifact}'");
+                    log::info!("{}", tr_with("pulled", &[("artifact", &artifact)]));
                 } else {
-                    log::error!("Error pulling '{artifact}'");
+                    log::error!("{}", tr_with("pull-error", &[("artifact", &artifact)]));
                 }
             }
-            outro("Done!")?;
+            outro(tr("done"))?;
         }
 
         Commands::Run {
@@ -94,15 +102,15 @@ pub fn run() -> Result<()> {
             no_sync,
             args,
         } => {
-            intro(format!("Running \"{action}\""))?;
+            intro(tr_with("running", &[("name", &action)]))?;
             let mut project = get_project()?;
             let context = RemoteContext::new(&config, &project)?;
             let session = get_session_mut(&mut project)?;
             if no_sync {
-                log::warn!("--no-sync flag passed. Skipping upload operation.");
+                log::warn!("{}", tr("skip-upload"));
             }
             if !force && !confirm_same_action(session, &context, action.as_str())? {
-                bail!("Action cancelled!");
+                bail!("{}", tr("action-cancelled"));
             }
             let args_str = parse_args(args);
             let typed = format!("{} {}", project.actions.get(&action).cloned().unwrap_or_default(), args_str.clone().unwrap_or_default());
@@ -113,50 +121,50 @@ pub fn run() -> Result<()> {
                 args_str,
             )?;
             record_in_history(&config, &project, &action, typed.trim(), &pid, &run_id);
-            success(format!("Process is started with pid {pid}"))?;
+            success(tr_with("started", &[("pid", &pid)]))?;
             if watch {
                 watch_logs(&context, &action)?;
             } else {
-                outro("Done!")?;
+                outro(tr("done"))?;
             }
         }
 
         Commands::Logs { action, watch } => {
-            intro(format!("Reading logs for \"{action}\""))?;
+            intro(tr_with("reading-logs", &[("name", &action)]))?;
             let project = get_project()?;
             let context = RemoteContext::new(&config, &project)?;
             if watch {
                 watch_logs(&context, &action)?;
             } else {
                 context.logs(&action)?;
-                outro("End")?;
+                outro(tr("end"))?;
             }
         }
 
         Commands::Watch { action } => {
-            intro(format!("Watching \"{action}\""))?;
+            intro(tr_with("watching", &[("name", &action)]))?;
             let project = get_project()?;
             let context = RemoteContext::new(&config, &project)?;
             watch_logs(&context, &action)?;
         }
 
         Commands::Kill { action } => {
-            intro(format!("Stopping \"{action}\" action").red())?;
+            intro(tr_with("stopping", &[("name", &action)]).red())?;
             let mut project = get_project()?;
             let context = RemoteContext::new(&config, &project)?;
             let session = get_session_mut(&mut project)?;
             let pid = session
                 .tasks
                 .get(&action)
-                .context(format!("Task \"{action}\" is not running on remote"))?;
+                .context(tr_with("task-not-running", &[("name", &action)]))?;
             if context.check_pid(pid)? {
-                log::info!("Killing pid {pid}");
+                log::info!("{}", tr_with("killing", &[("pid", pid)]));
                 context.kill(pid)?;
                 session.tasks.remove(&action);
                 project.state.save()?;
-                outro("Done!")?;
+                outro(tr("done"))?;
             } else {
-                outro_cancel("Task is not running")?;
+                outro_cancel(tr("not-running"))?;
             }
         }
 
@@ -167,16 +175,16 @@ pub fn run() -> Result<()> {
             no_sync,
             args,
         } => {
-            intro(format!("Running \"{command}\""))?;
+            intro(tr_with("running", &[("name", &command)]))?;
             let mut project = get_project()?;
             let context = RemoteContext::new(&config, &project)?;
             let session = get_session_mut(&mut project)?;
             if no_sync {
-                log::warn!("--no-sync flag passed. Skipping upload operation.");
+                log::warn!("{}", tr("skip-upload"));
             }
-            let action = command.split(" ").next().context("Empty command passed")?;
+            let action = command.split(" ").next().context(tr("empty-command"))?;
             if !force && !confirm_same_action(session, &context, action)? {
-                bail!("Action cancelled!");
+                bail!("{}", tr("action-cancelled"));
             }
             let args_str = parse_args(args);
             let typed = format!("{command} {}", args_str.clone().unwrap_or_default());
@@ -187,27 +195,27 @@ pub fn run() -> Result<()> {
                 args_str,
             )?;
             record_in_history(&config, &project, action, typed.trim(), &pid, &run_id);
-            success(format!("Process is started with pid {pid}"))?;
-            log::info!("Use \"{}\" as action id for {} sub-commands", action.bold().blue(), "kill|log|swtich".bold());
+            success(tr_with("started", &[("pid", &pid)]))?;
+            log::info!("{}", tr_with("action-id", &[("action", &action.bold().blue().to_string())]));
             if watch {
                 watch_logs(&context, &action.to_string())?;
             } else {
-                outro("Done!")?;
+                outro(tr("done"))?;
             }
         }
 
         Commands::Clear { yes } => {
-            intro("Deleting session cache".red())?;
+            intro(tr("deleting-session-cache").red())?;
             if yes
-                || confirm("Are you sure you want to delete this session's cache on remote server?")
+                || confirm(tr("confirm-session-cache"))
                     .interact()?
             {
                 let project = get_project()?;
                 let context = RemoteContext::new(&config, &project)?;
                 context.clear()?;
-                outro("Done!")?;
+                outro(tr("done"))?;
             } else {
-                bail!("Action cancelled");
+                bail!("{}", tr("action-cancelled"));
             }
         }
 
@@ -230,7 +238,7 @@ pub fn run() -> Result<()> {
                     .map(|s| s.name.clone()),
             };
             let spinner = cliclack::spinner();
-            spinner.start("Thinking…");
+            spinner.start(tr("thinking"));
             let result = ai::ask(&request, &ctx);
             spinner.stop("");
             let (explanation, command_opt) = result?;
@@ -240,16 +248,16 @@ pub fn run() -> Result<()> {
                 }
                 Some(command) => {
                     cliclack::log::info(format!("{explanation}"))?;
-                    cliclack::log::info(format!("Command: {}", command.bold().blue()))?;
-                    if yes || confirm("Run this command?").interact()? {
+                    cliclack::log::info(tr_with("suggested-command", &[("command", &command.bold().blue().to_string())]))?;
+                    if yes || confirm(tr("run-command")).interact()? {
                         let stripped = command.trim_start_matches("yunpao").trim();
                         let args = shlex::split(stripped)
-                            .ok_or_else(|| anyhow!("Could not parse suggested command"))?;
+                            .ok_or_else(|| anyhow!("{}", tr("parse-command")))?;
                         let exe = std::env::current_exe()?;
                         std::process::Command::new(exe).args(&args).status()?;
-                        outro("Done!")?;
+                        outro(tr("done"))?;
                     } else {
-                        outro_cancel("Cancelled")?;
+                        outro_cancel(tr("cancelled"))?;
                     }
                 }
             }
@@ -263,7 +271,7 @@ pub fn run() -> Result<()> {
                     let mut state = project.state.clone();
                     state.switch_session(&id)?;
                     let session = state.current_session().unwrap();
-                    println!("Switched to session \"{}\"", session.name.bold());
+                    println!("{}", tr_with("switched", &[("name", &session.name.bold().to_string())]));
                 }
                 TuiAction::WatchLogs { session_id, action } => {
                     let mut watch_project = Project::load()?;
@@ -277,32 +285,32 @@ pub fn run() -> Result<()> {
         }
 
         Commands::Ui { port, no_open } => {
-            let project = get_project()?;
-            println!("\n  Starting yunpao UI…");
+            let project = Project::open_dashboard_workspace()?;
+            println!("\n  {}", tr("starting-ui"));
             gui::serve(&config, &project, port, !no_open)?;
         }
 
         Commands::SSH => {
-            intro("Interactive SSH Session")?;
+            intro(tr("interactive-ssh"))?;
             let project = get_project()?;
             let context = RemoteContext::new(&config, &project)?;
             context.ssh()?;
-            outro("Disconnected")?;
+            outro(tr("disconnected"))?;
         }
 
         Commands::Edit { global } => {
             if global {
-                intro("Editing global config")?;
+                intro(tr("edit-global"))?;
                 if !Global::exists() {
                     config.save()?;
                 }
                 edit::edit_file(Global::get_path()?)?;
             } else {
-                intro("Editing project config")?;
+                intro(tr("edit-project"))?;
                 let _ = get_project()?;
                 edit::edit_file(Project::get_path()?)?;
             }
-            outro("Done!")?;
+            outro(tr("done"))?;
         }
 
         /*
@@ -310,13 +318,13 @@ pub fn run() -> Result<()> {
          */
         Commands::Server { command } => match command {
             ServerCommands::List => {
-                intro("Servers")?;
+                intro(tr("servers"))?;
                 let mut n_servers = 0;
                 for server in config.servers.values() {
                     n_servers += 1;
                     println!("{}: {}", server.id.bold().blue(), server.aliases.join(", "));
                 }
-                outro(format!("{}: {n_servers} servers", "Total".blue().bold()))?;
+                outro(tr_with("total-servers", &[("count", &n_servers.to_string())]))?;
             }
 
             ServerCommands::New {
@@ -326,22 +334,21 @@ pub fn run() -> Result<()> {
                 env,
                 yes,
             } => {
-                intro("New Server")?;
+                intro(tr("new-server"))?;
                 let server = new_server_dialog(host, alias, identity, env, yes)?;
                 config.add_server(server)?;
-                log::info!("Global config updated!");
-                outro("Done!")?;
+                log::info!("{}", tr("global-updated"));
+                outro(tr("done"))?;
             }
 
             ServerCommands::Delete { name, yes } => {
-                intro("Delete server".red())?;
+                intro(tr("delete-server").red())?;
                 let server_id = {
                     let server = select_server_dialog(&config, name)?;
                     if yes
-                        || confirm(format!(
-                            "Are you sure you want to delete server \"{}\" ({})?",
-                            server.aliases.join(", "),
-                            server.id
+                        || confirm(tr_with(
+                            "confirm-delete-server",
+                            &[("name", &server.aliases.join(", ")), ("id", &server.id)],
                         ))
                         .interact()?
                     {
@@ -352,46 +359,45 @@ pub fn run() -> Result<()> {
                 };
                 if let Some(id) = server_id {
                     config.delete_server(&id)?;
-                    log::info!("Global config updated!");
-                    outro("Done!")?;
+                    log::info!("{}", tr("global-updated"));
+                    outro(tr("done"))?;
                 } else {
-                    bail!("Action cancelled");
+                    bail!("{}", tr("action-cancelled"));
                 }
             }
 
             ServerCommands::Clear { name, yes } => {
-                intro("Deleting server cache".red())?;
+                intro(tr("deleting-server-cache").red())?;
                 let query = get_session_server(name);
                 let server = select_server_dialog(&config, query)?;
                 if yes
-                    || confirm(format!(
-                        "Are you sure you want to delete ALL cache on server \"{}\" ({})?",
-                        server.aliases.join(", "),
-                        server.id
+                    || confirm(tr_with(
+                        "confirm-server-cache",
+                        &[("name", &server.aliases.join(", ")), ("id", &server.id)],
                     ))
                     .interact()?
                 {
                     clear_cache(&server)?;
-                    outro("Done!")?;
+                    outro(tr("done"))?;
                 } else {
-                    bail!("Action cancelled");
+                    bail!("{}", tr("action-cancelled"));
                 }
             }
 
             ServerCommands::SSH { name } => {
-                intro("Interactive SSH Session")?;
+                intro(tr("interactive-ssh"))?;
                 let query = get_session_server(name);
                 let server = select_server_dialog(&config, query)?;
                 interactive_ssh(&server)?;
-                outro("Disconnected")?;
+                outro(tr("disconnected"))?;
             }
 
             ServerCommands::CopyId { name } => {
-                intro("Uploading SSH identity")?;
+                intro(tr("upload-identity"))?;
                 let query = get_session_server(name);
                 let server = select_server_dialog(&config, query)?;
                 ssh_copy_id(&server)?;
-                outro("Done!")?;
+                outro(tr("done"))?;
             }
         },
 
@@ -403,14 +409,14 @@ pub fn run() -> Result<()> {
             let mut state = project.state;
             match command {
                 SessionCommands::List => {
-                    intro("Servers")?;
+                    intro(tr("sessions"))?;
                     let mut n_sessions = 0;
                     let current_session = state.current_session();
                     for session in state.list_sessions() {
                         n_sessions += 1;
                         let is_current =
                             current_session.is_some() && current_session.unwrap().id == session.id;
-                        let label = if is_current { " [current]" } else { "" };
+                        let label = if is_current { format!(" {}", tr("current")) } else { String::new() };
                         println!(
                             "{}: {}{} [{}]",
                             session.id.bold().blue(),
@@ -419,11 +425,11 @@ pub fn run() -> Result<()> {
                             session.created_at_str().italic().dimmed()
                         );
                     }
-                    outro(format!("{}: {n_sessions} sessions", "Total".blue().bold()))?;
+                    outro(tr_with("total-sessions", &[("count", &n_sessions.to_string())]))?;
                 }
 
                 SessionCommands::New { name, server, yes } => {
-                    intro("New Session")?;
+                    intro(tr("new-session"))?;
                     let name = new_session_name_dialog(name, yes)?;
                     let server_id = if !yes && server.is_none() {
                         select_server_dialog(&config, server)?.id.clone()
@@ -432,32 +438,28 @@ pub fn run() -> Result<()> {
                     };
                     state.new_session(&server_id, name.as_ref())?;
                     let current_session = state.current_session().unwrap();
-                    log::info!("State file updated!");
-                    log::info!("Switched to session \"{}\"", current_session.name.bold());
-                    outro("Done!")?;
+                    log::info!("{}", tr("state-updated"));
+                    log::info!("{}", tr_with("switched", &[("name", &current_session.name.bold().to_string())]));
+                    outro(tr("done"))?;
                 }
 
                 SessionCommands::Switch { name } => {
-                    intro("Switching session")?;
+                    intro(tr("switching-session"))?;
                     let session_id = select_session_dialog(&state, name)?.id.clone();
                     state.switch_session(&session_id)?;
                     let session = state.current_session().unwrap();
-                    outro(format!(
-                        "Session switched to \"{} [{}]\"",
-                        session.name.bold(),
-                        session.created_at_str().dimmed()
+                    outro(tr_with(
+                        "switched-date",
+                        &[("name", &session.name.bold().to_string()), ("date", &session.created_at_str().dimmed().to_string())],
                     ))?;
                 }
 
                 SessionCommands::Delete { name, yes } => {
-                    intro("Deleting session".red())?;
+                    intro(tr("deleting-session").red())?;
                     let session_id = {
                         let session = select_session_dialog(&state, name)?;
                         if yes
-                            || confirm(format!(
-                                "Are you sure you want to delete session \"{}\"?",
-                                session.name
-                            ))
+                            || confirm(tr_with("confirm-delete-session", &[("name", &session.name)]))
                             .interact()?
                         {
                             Some(session.id.clone())
@@ -467,10 +469,10 @@ pub fn run() -> Result<()> {
                     };
                     if let Some(id) = session_id {
                         state.delete_session(&id)?;
-                        log::info!("State file updated!");
-                        outro("Done!")?;
+                        log::info!("{}", tr("state-updated"));
+                        outro(tr("done"))?;
                     } else {
-                        bail!("Action cancelled");
+                        bail!("{}", tr("action-cancelled"));
                     }
                 }
             }

@@ -21,10 +21,12 @@ use crate::{
         Global, HostArgs, Project, Server,
         ssh_config::{self, SshHost},
     },
+    i18n::Language,
     storage::ProjectState,
 };
 
 mod check;
+mod desktop;
 mod library;
 mod gpu_db;
 mod jobs;
@@ -33,6 +35,7 @@ mod queue;
 mod research;
 mod terminal;
 
+pub use desktop::open_desktop;
 pub use jobs::record_cli_run;
 pub use login::askpass_mode;
 
@@ -209,130 +212,220 @@ fn is_safe_token(s: &str) -> bool {
 
 // ── Entry ─────────────────────────────────────────────────────────────────────
 
+/// Serve the dashboard in a regular browser on a fixed port.
 pub fn serve(config: &Global, project: &Project, port: u16, open_browser: bool) -> Result<()> {
-    let project_id = project
-        .state
-        .get_path()
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .unwrap_or("unknown")
-        .to_string();
+    let dashboard = Dashboard::bind(config, project, port)
+        .with_context(|| format!("Could not start the dashboard on port {port}"))?;
+    let url = format!("http://localhost:{}", dashboard.port);
+    println!("  {}", crate::i18n::tr_with("ui-url", &[("url", &url)]));
+    println!("  {}\n", crate::i18n::tr("ui-stop"));
 
-    let mut actions: Vec<(String, String)> =
-        project.actions.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
-    actions.sort();
-
-    // Learn each server's home directory in the background (paths depend on it).
-    for srv in config.servers.values().cloned() {
-        std::thread::spawn(move || crate::ssh::remote_home(&srv));
-    }
-    let shared = Arc::new(AppState {
-        config: config.clone(),
-        project_id,
-        actions,
-        project_dir: std::env::current_dir()?,
-        port,
-    });
-
-    let rt = tokio::runtime::Runtime::new().context("Failed to create async runtime")?;
-    rt.block_on(async move {
-        let listener = tokio::net::TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], port)))
-            .await
-            .with_context(|| {
-                format!("Port {port} is already in use. Try another one: yunpao ui --port {}", port + 1)
-            })?;
-
-        let app = Router::new()
-            .route("/", get(root))
-            .route("/api/data", get(api_data))
-            .route("/api/gpu2/:server_id", get(api_gpu))
-            // Tabs still running an older page keep reconnecting their GPU streams after a
-            // restart and hold the browser's 6 connections; refuse them so they let go.
-            .route("/api/gpu/:server_id", get(|| async { (StatusCode::GONE, "page outdated, reload") }))
-            .route("/api/chat", post(api_chat))
-            .route("/api/logs", get(api_logs))
-            .route("/api/settings", get(api_settings_get).post(api_settings_save))
-            .route("/api/settings/test", post(api_settings_test))
-            .route("/api/settings/models", post(api_settings_models))
-            .route("/api/ssh-hosts", get(api_ssh_hosts))
-            .route("/api/ssh-hosts/import", post(api_ssh_import))
-            .route("/api/project", get(jobs::api_project))
-            .route("/api/jobs", post(jobs::api_submit))
-            .route("/api/jobs/status", get(jobs::api_status))
-            .route("/api/jobs/stop", post(jobs::api_stop))
-            .route("/api/jobs/diagnose", post(jobs::api_diagnose))
-            .route("/api/jobs/preview", post(jobs::api_upload_preview))
-            .route("/api/jobs/check", post(check::api_check))
-            .route("/api/jobs/install", post(check::api_install))
-            .route("/api/jobs/gpu-usage", get(check::api_gpu_usage))
-            .route("/api/queue", get(queue::api_queue).post(queue::api_enqueue))
-            .route("/api/queue/cancel", post(queue::api_cancel))
-            .route("/api/login", post(login::api_login))
-            .route("/api/terminal/:server_id", get(terminal::api_terminal))
-            .route("/vendor/:file", get(terminal::vendor))
-            .route("/api/envs", get(jobs::api_envs))
-            .route("/api/history", get(jobs::api_history))
-            .route("/api/history/sync", post(jobs::api_history_sync))
-            .route("/api/results", get(jobs::api_results))
-            .route("/api/results/pull", post(jobs::api_pull))
-            .route("/api/preview", get(jobs::api_preview))
-            .route("/api/research/agents", get(research::api_agents).post(research::api_agents_save))
-            .route("/api/research/topics", get(research::api_topics))
-            .route("/api/research/new", post(research::api_new))
-            .route("/api/research/state", get(research::api_state))
-            .route("/api/research/start", post(research::api_start))
-            .route("/api/research/stop", post(research::api_stop))
-            .route("/api/research/select", post(research::api_select))
-            .route("/api/research/events", get(research::api_events))
-            .route("/api/research/prompt", get(research::api_prompt))
-            .route("/research-memory.js", get(|| async {
-                ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("research-memory.js"))
-            }))
-            .route("/api/research/archives", get(library::archives))
-            .route("/api/research/archive", get(library::archive_detail).post(library::save_archive))
-            .route("/api/research/archive/verify", post(library::verify))
-            .route("/api/research/memory", get(library::notes).post(library::write_note))
-            .layer(middleware::from_fn_with_state(shared.clone(), host_guard))
-            .with_state(shared);
-
-        let url = format!("http://localhost:{port}");
-        println!("  yunpao UI → {url}");
-        println!("  Press Ctrl-C to stop\n");
-
-        // Agents started by the research page run in their own process groups; end them
-        // with the dashboard instead of leaving them running in the background.
-        tokio::spawn(async {
-            #[cfg(unix)]
-            {
-                use tokio::signal::unix::{SignalKind, signal};
-                let (Ok(mut term), Ok(mut hup)) = (signal(SignalKind::terminate()), signal(SignalKind::hangup())) else { return };
-                tokio::select! {
-                    _ = tokio::signal::ctrl_c() => {}
-                    _ = term.recv() => {}
-                    _ = hup.recv() => {}
-                }
-            }
-            #[cfg(not(unix))]
-            let _ = tokio::signal::ctrl_c().await;
-            crate::research::stop_all();
-            std::process::exit(130);
-        });
-
+    let runtime = tokio::runtime::Runtime::new().context("Failed to create async runtime")?;
+    runtime.block_on(async move {
         if open_browser {
-            tokio::spawn(async move {
-                tokio::time::sleep(Duration::from_millis(300)).await;
-                let _ = open::that(url);
-            });
+            let _ = open::that_detached(url);
         }
-
-        axum::serve(listener, app).await.context("Web server stopped unexpectedly")
+        tokio::select! {
+            result = dashboard.run() => result,
+            _ = shutdown_signal() => {
+                crate::research::stop_all();
+                std::process::exit(130);
+            }
+        }
     })
+}
+
+struct Dashboard {
+    listener: std::net::TcpListener,
+    router: Router,
+    port: u16,
+}
+
+impl Dashboard {
+    /// Reserve the loopback port before starting the browser or desktop window.
+    fn bind(config: &Global, project: &Project, port: u16) -> Result<Self> {
+        let listener = std::net::TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], port)))?;
+        listener.set_nonblocking(true)?;
+        let port = listener.local_addr()?.port();
+
+        // Use the project directory for research files, job submissions and artifact downloads.
+        let project_dir = std::env::current_dir()?;
+        let project_id = project.state.id().clone();
+        let mut actions: Vec<_> = project.actions.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+        actions.sort();
+
+        // Learn each server's home directory in the background.
+        for srv in config.servers.values().cloned() {
+            std::thread::spawn(move || crate::ssh::remote_home(&srv));
+        }
+        let router = dashboard_router(Arc::new(AppState {
+            config: config.clone(), project_id, actions, project_dir, port,
+        }));
+        Ok(Self { listener, router, port })
+    }
+
+    /// Serve requests on the reserved listener in the active Tokio runtime.
+    async fn run(self) -> Result<()> {
+        let listener = tokio::net::TcpListener::from_std(self.listener)?;
+        axum::serve(listener, self.router).await.context("Web server stopped unexpectedly")
+    }
+}
+
+/// Use the same routes and request checks in the browser and desktop window.
+fn dashboard_router(shared: Arc<AppState>) -> Router {
+    Router::new()
+        .route("/", get(root))
+        .route("/logo.png", get(logo))
+        .route("/api/data", get(api_data))
+        .route("/api/gpu2/:server_id", get(api_gpu))
+        // Tabs still running an older page keep reconnecting their GPU streams after a
+        // restart and hold the browser's 6 connections; refuse them so they let go.
+        .route("/api/gpu/:server_id", get(|| async { (StatusCode::GONE, "page outdated, reload") }))
+        .route("/api/chat", post(api_chat))
+        .route("/api/logs", get(api_logs))
+        .route("/api/settings", get(api_settings_get).post(api_settings_save))
+        .route("/api/settings/language", post(api_language_save))
+        .route("/api/settings/test", post(api_settings_test))
+        .route("/api/settings/models", post(api_settings_models))
+        .route("/api/ssh-hosts", get(api_ssh_hosts))
+        .route("/api/ssh-hosts/import", post(api_ssh_import))
+        .route("/api/project", get(jobs::api_project))
+        .route("/api/jobs", post(jobs::api_submit))
+        .route("/api/jobs/status", get(jobs::api_status))
+        .route("/api/jobs/stop", post(jobs::api_stop))
+        .route("/api/jobs/diagnose", post(jobs::api_diagnose))
+        .route("/api/jobs/preview", post(jobs::api_upload_preview))
+        .route("/api/jobs/check", post(check::api_check))
+        .route("/api/jobs/install", post(check::api_install))
+        .route("/api/jobs/gpu-usage", get(check::api_gpu_usage))
+        .route("/api/queue", get(queue::api_queue).post(queue::api_enqueue))
+        .route("/api/queue/cancel", post(queue::api_cancel))
+        .route("/api/login", post(login::api_login))
+        .route("/api/terminal/:server_id", get(terminal::api_terminal))
+        .route("/vendor/:file", get(terminal::vendor))
+        .route("/api/envs", get(jobs::api_envs))
+        .route("/api/history", get(jobs::api_history))
+        .route("/api/history/sync", post(jobs::api_history_sync))
+        .route("/api/results", get(jobs::api_results))
+        .route("/api/results/pull", post(jobs::api_pull))
+        .route("/api/preview", get(jobs::api_preview))
+        .route("/api/research/agents", get(research::api_agents).post(research::api_agents_save))
+        .route("/api/research/topics", get(research::api_topics))
+        .route("/api/research/new", post(research::api_new))
+        .route("/api/research/state", get(research::api_state))
+        .route("/api/research/start", post(research::api_start))
+        .route("/api/research/stop", post(research::api_stop))
+        .route("/api/research/select", post(research::api_select))
+        .route("/api/research/events", get(research::api_events))
+        .route("/api/research/prompt", get(research::api_prompt))
+        .route("/research-memory.js", get(research_memory_script))
+        .route("/api/research/archives", get(library::archives))
+        .route("/api/research/archive", get(library::archive_detail).post(library::save_archive))
+        .route("/api/research/archive/verify", post(library::verify))
+        .route("/api/research/memory", get(library::notes).post(library::write_note))
+        .layer(middleware::from_fn_with_state(shared.clone(), host_guard))
+        .with_state(shared)
+}
+
+/// Wait for a terminal or system shutdown signal.
+async fn shutdown_signal() {
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{SignalKind, signal};
+        if let (Ok(mut term), Ok(mut hup)) = (signal(SignalKind::terminate()), signal(SignalKind::hangup())) {
+            tokio::select! {
+                _ = tokio::signal::ctrl_c() => {}
+                _ = term.recv() => {}
+                _ = hup.recv() => {}
+            }
+            return;
+        }
+    }
+    let _ = tokio::signal::ctrl_c().await;
 }
 
 // ── Handlers ──────────────────────────────────────────────────────────────────
 
-async fn root() -> Html<&'static str> {
-    Html(INDEX_HTML)
+/// Serve the project logo used in the header and browser tab.
+async fn logo() -> impl IntoResponse {
+    (
+        [(header::CONTENT_TYPE, "image/png")],
+        include_bytes!("../../assets/logo.png").as_slice(),
+    )
+}
+
+/// Render dashboard labels with the current settings, including after a browser reload.
+async fn root(State(app): State<Arc<AppState>>) -> Html<String> {
+    Html(localize_asset(INDEX_HTML, app.global().language))
+}
+
+/// Serve the archive and notes UI in the current dashboard language.
+async fn research_memory_script(State(app): State<Arc<AppState>>) -> impl IntoResponse {
+    (
+        [(header::CONTENT_TYPE, "text/javascript; charset=utf-8"), (header::CACHE_CONTROL, "no-store")],
+        localize_asset(include_str!("research-memory.js"), app.global().language),
+    )
+}
+
+/// Render localized labels as safe HTML or JavaScript string literals.
+fn localize_asset(source: &str, preference: Language) -> String {
+    let language = preference.resolve();
+    let mut html = String::with_capacity(source.len());
+    let mut rest = source;
+
+    // Escape HTML slots and serialize script slots as JSON string literals.
+    while let Some((before, slot)) = rest.split_once("{{web-") {
+        html.push_str(before);
+        let (key, after) = slot.split_once("}}").expect("closed localization slot");
+        match key {
+            "lang" => html.push_str(language.code()),
+            "preference" => html.push_str(preference.code()),
+            key if key.starts_with("js-") => {
+                // Error text stays in English; other dashboard strings use the selected locale.
+                let key = &key[3..];
+                let (language, key) = key.strip_prefix("en-")
+                    .map_or((language, key), |key| (Language::English, key));
+                let value = language.format(&format!("web-{key}"), &[]);
+                let literal = serde_json::to_string(&value).expect("serialize localized text");
+                html.push_str(&literal.replace('<', "\\u003c"));
+            }
+            _ => {
+                for ch in language.format(&format!("web-{key}"), &[]).chars() {
+                    match ch {
+                        '&' => html.push_str("&amp;"),
+                        '<' => html.push_str("&lt;"),
+                        '>' => html.push_str("&gt;"),
+                        '"' => html.push_str("&quot;"),
+                        '\'' => html.push_str("&#39;"),
+                        '`' => html.push_str("&#96;"),
+                        '$' => html.push_str("&#36;"),
+                        '\\' => html.push_str("&#92;"),
+                        _ => html.push(ch),
+                    }
+                }
+            }
+        }
+        rest = after;
+    }
+    html.push_str(rest);
+    html
+}
+
+#[derive(Deserialize)]
+struct LanguageSetting {
+    language: Language,
+}
+
+/// Save only the language preference; AI credentials are not needed.
+async fn api_language_save(Json(req): Json<LanguageSetting>) -> impl IntoResponse {
+    let result = Global::load().and_then(|mut config| {
+        config.language = req.language;
+        config.save()
+    });
+    match result {
+        Ok(()) => (StatusCode::OK, Json(TestResp { ok: true, message: String::new() })),
+        Err(error) => (StatusCode::INTERNAL_SERVER_ERROR, Json(TestResp { ok: false, message: error.to_string() })),
+    }
 }
 
 async fn api_data(State(app): State<Arc<AppState>>) -> Json<DashboardData> {
@@ -431,7 +524,7 @@ fn build_snapshot(app: &AppState, gpu: Option<&str>, task_logs: &str) -> String 
             .servers
             .values()
             .any(|srv| &srv.host == alias || srv.aliases.contains(alias));
-        let added = if imported { "already in yunpao" } else { "NOT yet in yunpao — the user can add it with the「+ 从 SSH 导入」button above the server list" };
+        let added = if imported { "already in yunpao" } else { "NOT yet in yunpao — the user can add it with the “Import from SSH” button above the server list" };
         let _ = writeln!(s, "- {alias} ({added})");
     }
 
@@ -682,7 +775,7 @@ async fn api_settings_save(Json(req): Json<SettingsReq>) -> Json<TestResp> {
         s.api_key = req.api_key.trim().to_string();
     } else if s.api_key.trim().is_empty() || new_url != s.resolve().base_url {
         // Keep an old key only for the same endpoint, never carry it to another provider.
-        return Json(TestResp { ok: false, message: "换了服务商需要重新粘贴对应的 API Key".into() });
+        return Json(TestResp { ok: false, message: "Enter an API key for the new provider.".into() });
     }
     s.base_url = new_url;
     s.model = req.model.trim().to_string();
@@ -725,7 +818,7 @@ async fn api_settings_models(Json(req): Json<SettingsReq>) -> Json<ModelsResp> {
 
 async fn api_settings_test(Json(req): Json<SettingsReq>) -> Json<TestResp> {
     let Some((key, base_url)) = request_credentials(&req) else {
-        return Json(TestResp { ok: false, message: "请粘贴这个服务商的 API Key".into() });
+        return Json(TestResp { ok: false, message: "Enter an API key for this provider.".into() });
     };
     let current = AiSettings::load().resolve();
     let model = Some(req.model.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or(current.model);

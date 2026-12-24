@@ -30,18 +30,18 @@ pub struct Note {
 pub fn home() -> Result<PathBuf> {
     if let Some(path) = std::env::var_os("YUNPAO_MEMORY_DIR") {
         let p = PathBuf::from(path);
-        ensure!(p.is_absolute(), "YUNPAO_MEMORY_DIR 需要绝对路径");
+        ensure!(p.is_absolute(), "YUNPAO_MEMORY_DIR must be an absolute path");
         return Ok(p);
     }
     Ok(dirs::data_local_dir()
-        .context("找不到用户数据目录")?
+        .context("Could not find the user data directory")?
         .join("yunpao/memory"))
 }
 
 pub(crate) fn checked_text(text: &str, max: usize, allow_empty: bool) -> Result<String> {
     let s = text.trim();
-    ensure!(allow_empty || !s.is_empty(), "请输入内容");
-    ensure!(s.chars().count() <= max, "内容超过 {max} 个字符");
+    ensure!(allow_empty || !s.is_empty(), "Enter some text");
+    ensure!(s.chars().count() <= max, "Text exceeds {max} characters");
     Ok(s.into())
 }
 
@@ -53,7 +53,7 @@ pub(crate) fn tags(values: &[String]) -> Result<Vec<String>> {
             out.push(tag);
         }
     }
-    ensure!(out.len() <= 24, "最多支持 24 个标签");
+    ensure!(out.len() <= 24, "At most 24 tags are allowed");
     Ok(out)
 }
 
@@ -66,22 +66,22 @@ pub(crate) fn matches_query(query: &str, fields: &[&str]) -> bool {
 }
 
 fn path(root: &Path, id: &str) -> Result<PathBuf> {
-    let id = uuid::Uuid::parse_str(id).context("无效的个人记忆编号")?;
+    let id = uuid::Uuid::parse_str(id).context("Invalid personal note ID")?;
     Ok(root.join(format!("{id}.json")))
 }
 
 fn load(file: &Path) -> Result<Note> {
-    ensure!(fs::symlink_metadata(file)?.is_file(), "需要普通记忆文件");
+    ensure!(fs::symlink_metadata(file)?.is_file(), "Expected a regular note file");
     let note: Note = serde_json::from_reader(fs::File::open(file)?)?;
     ensure!(
         file.file_stem().and_then(|s| s.to_str()) == Some(note.id.as_str()),
-        "记忆编号与文件不一致"
+        "The note ID does not match its file name"
     );
     Ok(note)
 }
 
 pub fn show(root: &Path, id: &str) -> Result<Note> {
-    load(&path(root, id)?).context("读取个人记忆失败")
+    load(&path(root, id)?).context("Could not read the personal note")
 }
 
 pub fn list(root: &Path, query: &str) -> Result<Vec<Note>> {
@@ -131,7 +131,7 @@ fn lock(root: &Path) -> Result<fs::File> {
         builder.mode(0o700);
     }
     builder.create(root)?;
-    ensure!(fs::symlink_metadata(root)?.is_dir(), "个人库需要普通目录");
+    ensure!(fs::symlink_metadata(root)?.is_dir(), "The personal notes library must be a regular directory");
     let file = fs::OpenOptions::new()
         .create(true)
         .truncate(false)
@@ -211,5 +211,5 @@ pub fn edit(root: &Path, id: &str, title: &str, text: &str, labels: &[String]) -
 pub fn remove(root: &Path, id: &str) -> Result<()> {
     let file = path(root, id)?;
     let _lock = lock(root)?;
-    fs::remove_file(file).context("删除个人记忆失败")
+    fs::remove_file(file).context("Could not delete the personal note")
 }

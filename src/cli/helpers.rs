@@ -2,13 +2,14 @@ use anyhow::{Context, Result, ensure};
 use cliclack::{confirm, outro};
 use colored::Colorize;
 use yunpao::config::Project;
+use yunpao::i18n::{tr, tr_with};
 use yunpao::ssh::RemoteContext;
 use yunpao::storage::Session;
 
 pub fn get_project() -> Result<Project> {
     ensure!(
         Project::exists(),
-        "Project is not initialized. Run \"yunpao init\" first"
+        "{}", tr("project-required")
     );
     Ok(Project::load()?)
 }
@@ -17,14 +18,14 @@ pub fn get_session<'a>(project: &'a Project) -> Result<&'a Session> {
     project
         .state
         .current_session()
-        .context("No active session. Start new session using \"yunpao session new\"")
+        .context(tr("session-required"))
 }
 
 pub fn get_session_mut<'a>(project: &'a mut Project) -> Result<&'a mut Session> {
     project
         .state
         .current_session_mut()
-        .context("No active session. Start new session using \"yunpao session new\"")
+        .context(tr("session-required"))
 }
 
 pub fn get_session_server(name: Option<String>) -> Option<String> {
@@ -39,11 +40,11 @@ pub fn get_session_server(name: Option<String>) -> Option<String> {
 }
 
 pub fn watch_logs(context: &RemoteContext, action: &String) -> Result<()> {
-    log::info!("Watching log file (press {} to detach)", "Ctrl+C".bold().blue());
+    log::info!("{}", tr_with("watch-detach", &[("key", &"Ctrl+C".bold().blue().to_string())]));
     context.watch(&action)?;
     println!("\n");
-    log::info!("Detached. Use \"{} {}\" to re-attach.", "yunpao watch".bold().blue(), &action.bold().blue());
-    outro("End")?;
+    log::info!("{}", tr_with("detached", &[("action", &action.bold().blue().to_string())]));
+    outro(tr("end"))?;
     Ok(())
 }
 
@@ -55,10 +56,7 @@ pub fn confirm_same_action(
     if let Some(pid) = session.tasks.get(action)
         && context.check_pid(pid)?
     {
-        Ok(confirm(format!(
-            "Action \"{action}\" might be still running on remote (PID {}), run anyway?",
-            session.tasks.get(action).unwrap()
-        ))
+        Ok(confirm(tr_with("confirm-existing-action", &[("name", action), ("pid", pid)]))
         .interact()?)
     } else {
         Ok(true)

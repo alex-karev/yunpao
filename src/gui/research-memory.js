@@ -5,8 +5,8 @@ const researchLibrary = (() => {
   const message = document.getElementById('lib-message');
   let revision = 0;
   const queries = {archives: '', memory: ''};
-  const outcomes = {complete:'实验完成', incomplete:'实验未完成', failed:'运行失败', stopped:'已停止',
-    interrupted:'已中断', unverified:'证据未核实'};
+  const outcomes = {complete:{{web-js-experiment-complete}}, incomplete:{{web-js-experiment-incomplete}}, failed:{{web-js-experiment-failed}}, stopped:{{web-js-stopped}},
+    interrupted:{{web-js-experiment-interrupted}}, unverified:{{web-js-archive-unverified}}};
 
   function el(tag, value = '', cls = '') {
     const n = document.createElement(tag);
@@ -46,7 +46,7 @@ const researchLibrary = (() => {
   const live = rev => revision === rev && dialog.open;
   async function read(endpoint, params) {
     const response = await fetch('/api/research/' + endpoint + '?' + new URLSearchParams(params));
-    if (!response.ok) throw new Error('读取失败（HTTP ' + response.status + '）');
+    if (!response.ok) throw new Error(localText({{web-js-en-archive-http-error}}, response.status));
     const body = await response.json();
     if (!body.ok) throw new Error(body.message);
     return body;
@@ -80,31 +80,31 @@ const researchLibrary = (() => {
     const search = el('form', '', 'lib-bar');
     const input = el('input');
     input.type = 'search';
-    input.placeholder = personal ? '搜索个人经验或标签' : '搜索课题、实验编号或标签';
+    input.placeholder = personal ? {{web-js-notes-search}} : {{web-js-archive-search}};
     input.setAttribute('aria-label', input.placeholder);
     input.value = queries[scope];
     search.append(input);
-    submit(search, '搜索', () => { queries[scope] = input.value.trim(); return open(scope); });
-    if (personal) search.append(button('新增记忆', () => noteForm()));
+    submit(search, {{web-js-library-search}}, () => { queries[scope] = input.value.trim(); return open(scope); });
+    if (personal) search.append(button({{web-js-note-add}}, () => noteForm()));
     content.append(search);
     try {
       const {items} = await read(scope, {q: queries[scope]});
       if (!live(rev)) return;
-      if (!items.length) content.append(el('p', queries[scope] ? '没有匹配的记录。' :
-        personal ? '个人记忆库还没有记录。' : '项目还没有归档。在实验报告或运行记录中选择「归档实验」。', 'rs-sub'));
+      if (!items.length) content.append(el('p', queries[scope] ? {{web-js-library-no-matches}} :
+        personal ? {{web-js-notes-empty}} : {{web-js-archives-empty}}, 'rs-sub'));
       for (const item of items) {
         const row = el('article', '', 'lib-entry');
         row.append(el('strong', personal ? item.title : item.topic + ' · ' + item.run));
         const text = personal ? item.text : item.lesson;
         row.append(el('p', text));
-        const source = personal && item.source ? '来源 ' + item.source.project + ' / ' + item.source.slug + ' / ' + item.source.run + ' · ' + (outcomes[item.source.outcome] || item.source.outcome) : '';
+        const source = personal && item.source ? localText({{web-js-note-source}}, item.source.project, item.source.slug, item.source.run, outcomes[item.source.outcome] || item.source.outcome) : '';
         row.append(el('div', [personal ? source : outcomes[item.outcome], meta(item.tags)].filter(Boolean).join(' · '), 'rs-sub'));
         const actions = el('div', '', 'lib-bar');
         if (personal) {
           if (rs.state && !rs.creating && !rs.state.running && rsFlow(rs.state).reachable.ideas) {
-            actions.append(button('带入本课题的 idea 意见', () => {
-              const ref = item.source ? '（实验 ' + item.source.slug + '/' + item.source.run + '）' : '';
-              const selected = '参考经验「' + item.title + '」' + ref + '\n' + item.text;
+            actions.append(button({{web-js-note-use-feedback}}, () => {
+              const ref = item.source ? localText({{web-js-note-run-ref}}, item.source.slug, item.source.run) : '';
+              const selected = localText({{web-js-note-feedback-quote}}, item.title, ref) + '\n' + item.text;
               rs.fb.ideas = [rs.fb.ideas, selected].filter(Boolean).join('\n\n');
               dialog.close();
               goStep('ideas');
@@ -113,15 +113,15 @@ const researchLibrary = (() => {
               document.getElementById('rs-fb-ideas')?.focus();
             }));
           }
-          actions.append(button('编辑', () => noteForm(item)), button('复制经验', async () => {
-            await navigator.clipboard.writeText(item.text); if (live(rev)) notify('已复制经验。');
-          }), button('删除', async () => {
-            if (!window.confirm('从个人库删除「' + item.title + '」？')) return;
+          actions.append(button({{web-js-edit-note}}, () => noteForm(item)), button({{web-js-copy-note}}, async () => {
+            await navigator.clipboard.writeText(item.text); if (live(rev)) notify({{web-js-copied-note}});
+          }), button({{web-js-delete-note}}, async () => {
+            if (!window.confirm(localText({{web-js-note-delete-confirm}}, item.title))) return;
             await send('memory', {action:'remove', id:item.id});
             if (live(rev)) await open('memory');
           }));
         } else {
-          actions.append(button('查看归档', () => detail(item.slug, item.run)));
+          actions.append(button({{web-js-archive-view}}, () => detail(item.slug, item.run)));
         }
         row.append(actions);
         content.append(row);
@@ -132,11 +132,11 @@ const researchLibrary = (() => {
   function noteForm(note) {
     const rev = begin('memory');
     const form = el('form', '', 'field');
-    content.append(el('h3', note ? '编辑个人记忆' : '新增个人记忆'), form);
-    const title = field(form, '标题', 'input', note?.title, true);
-    const text = field(form, '经验及适用条件', 'textarea', note?.text, true);
-    const tags = field(form, '标签（逗号分隔）', 'input', note?.tags.join(', '));
-    submit(form, '保存记忆', async () => {
+    content.append(el('h3', note ? {{web-js-note-edit-title}} : {{web-js-note-new-title}}), form);
+    const title = field(form, {{web-js-note-title}}, 'input', note?.title, true);
+    const text = field(form, {{web-js-note-text}}, 'textarea', note?.text, true);
+    const tags = field(form, {{web-js-library-tags}}, 'input', note?.tags.join(', '));
+    submit(form, {{web-js-save-note}}, async () => {
       await send('memory', {action:note ? 'edit' : 'add', id:note?.id, title:title.value, text:text.value, tags:splitTags(tags)});
       if (live(rev)) { queries.memory = ''; await open('memory'); }
     });
@@ -152,14 +152,14 @@ const researchLibrary = (() => {
       if (!live(rev)) return;
       if (items.some(a => a.run === run)) return detail(slug, run);
       const form = el('form', '', 'field');
-      content.append(el('h3', '归档实验 ' + run), form);
+      content.append(el('h3', localText({{web-js-archive-run-title}}, run)), form);
       const experiment = rs.state?.artifacts.experiments.find(e => e.id === run);
       const excerpt = Array.from(experiment?.report?.trim() || '').slice(0, 600).join('');
-      const lesson = field(form, '实验经验', 'textarea', experiment?.memory || excerpt);
-      lesson.placeholder = '可写下发现、证据位置和下一步。留空会采用本轮记忆草稿或报告摘录。';
-      const tags = field(form, '标签（逗号分隔）', 'input', '');
-      form.append(el('p', '保存本轮实验目录内的文件副本。', 'rs-sub'));
-      submit(form, '保存实验归档', async () => {
+      const lesson = field(form, {{web-js-archive-lesson}}, 'textarea', experiment?.memory || excerpt);
+      lesson.placeholder = {{web-js-archive-lesson-prompt}};
+      const tags = field(form, {{web-js-library-tags}}, 'input', '');
+      form.append(el('p', {{web-js-archive-explain}}, 'rs-sub'));
+      submit(form, {{web-js-archive-save}}, async () => {
         await send('archive', {slug, run, lesson:lesson.value, tags:splitTags(tags)});
         if (live(rev)) await detail(slug, run);
       });
@@ -175,23 +175,23 @@ const researchLibrary = (() => {
       const row = el('article', '', 'lib-entry');
       content.append(row);
       row.append(el('h3', a.topic + ' · ' + a.run), el('div', (outcomes[a.outcome] || a.outcome) + ' · ' + a.archived_at + ' ' + meta(a.tags), 'rs-sub'),
-        el('p', a.lesson || '本轮没有经验摘要。'));
-      if (a.missing.length) row.append(el('p', '缺少或无法读取的证据：' + a.missing.join('、')));
+        el('p', a.lesson || {{web-js-archive-no-lesson}}));
+      if (a.missing.length) row.append(el('p', localText({{web-js-archive-missing-evidence}}, a.missing.join(', '))));
       if (report) {
         const section = el('details');
-        section.append(el('summary', '查看冻结的报告'), el('pre', report));
+        section.append(el('summary', {{web-js-archive-view-report}}), el('pre', report));
         row.append(section);
       }
       const files = el('details');
-      files.append(el('summary', '归档文件（' + a.file_count + '）'), el('p', 'research/' + slug + '/archives/' + run + '/files/'));
+      files.append(el('summary', localText({{web-js-archive-files-count}}, a.file_count)), el('p', 'research/' + slug + '/archives/' + run + '/files/'));
       for (const [path, file] of Object.entries(a.files)) files.append(el('div', path + ' · ' + file.bytes + ' B', 'rs-sub'));
       row.append(files);
       const actions = el('div', '', 'lib-bar');
-      actions.append(button('校验文件', async () => {
+      actions.append(button({{web-js-archive-verify-files}}, async () => {
         const r = await send('archive/verify', {slug, run});
-        if (live(rev)) notify('已校验 ' + r.verified_files + ' 个文件。');
+        if (live(rev)) notify(localText({{web-js-archive-files-verified}}, r.verified_files));
       }));
-      if (a.lesson) actions.append(button('将经验存入个人库', async () => {
+      if (a.lesson) actions.append(button({{web-js-archive-save-to-notes}}, async () => {
         await send('memory', {action:'promote', slug, run});
         if (live(rev)) { queries.memory = ''; await open('memory'); }
       }, true));

@@ -317,14 +317,14 @@ pub(crate) fn valid_id(id: &str) -> bool {
 
 /// Resolve one topic, including existing symlinks, without leaving the research root.
 pub fn topic_dir(project: &Path, slug: &str) -> Result<PathBuf> {
-    ensure!(valid_id(slug), "无效的研究目录");
+    ensure!(valid_id(slug), "Invalid research directory");
     let root = research_root(project);
     let dir = root.join(slug);
     if dir.exists() {
         let real = dir.canonicalize()?;
         ensure!(
             real.parent() == Some(root.canonicalize()?.as_path()),
-            "研究目录超出项目范围"
+            "The research directory is outside the project"
         );
     }
     Ok(dir)
@@ -383,7 +383,7 @@ fn slugify(topic: &str) -> String {
 
 pub fn create_topic(project: &Path, topic: &str, constraints: &str) -> Result<String> {
     let topic = topic.trim();
-    ensure!(!topic.is_empty(), "请先写研究主题");
+    ensure!(!topic.is_empty(), "Enter a research topic");
     let root = research_root(project);
     std::fs::create_dir_all(&root)?;
     let base = slugify(topic);
@@ -445,24 +445,24 @@ pub fn list_topics(project: &Path) -> Vec<Value> {
 }
 
 pub fn select_candidate(dir: &Path, candidate: &str, note: &str) -> Result<Topic> {
-    ensure!(!candidate.trim().is_empty(), "没有选择 idea");
+    ensure!(!candidate.trim().is_empty(), "No research idea selected");
     let _g = STATE_LOCK.lock().unwrap();
     let running = RUNNING.lock().unwrap();
     ensure!(
         !running.contains_key(dir),
-        "阶段正在运行，结束后再选择 idea"
+        "Wait for the current stage to finish before selecting an idea"
     );
     let mut topic: Topic = serde_json::from_str(&std::fs::read_to_string(topic_file(dir))?)?;
     require_stage_ready(&topic, Stage::Ideas)?;
     let candidates =
-        read_json(&dir.join("ideas/candidates.json")).context("还没有有效的候选 idea")?;
+        read_json(&dir.join("ideas/candidates.json")).context("No valid idea candidates found")?;
     ensure!(
         candidates["candidates"].as_array().is_some_and(|items| {
             items
                 .iter()
                 .any(|c| c["id"].as_str() == Some(candidate.trim()))
         }),
-        "没有这个候选 idea：{}",
+        "Idea candidate not found: {}",
         candidate.trim()
     );
     topic.selected = Some(Selection {
@@ -575,8 +575,8 @@ fn require_stage_ready(topic: &Topic, stage: Stage) -> Result<()> {
     if let Some(last) = topic.runs.iter().rev().find(|r| r.stage == stage) {
         ensure!(
             last.status == "done",
-            "「{}」最近一次运行尚未完成，请先完成或重试该阶段",
-            stage.label()
+            "The most recent {} run is incomplete. Finish or retry that stage first",
+            stage.key()
         );
     }
     if stage == Stage::Ideas {
@@ -584,7 +584,7 @@ fn require_stage_ready(topic: &Topic, stage: Stage) -> Result<()> {
         let ideas = topic.runs.iter().rposition(|r| r.stage == Stage::Ideas);
         ensure!(
             !papers.is_some_and(|p| ideas.is_none_or(|i| p > i)),
-            "论文阶段已有新的运行，请先基于最新文献重新生成 idea"
+            "A newer literature review is available. Generate ideas from it before continuing"
         );
     }
     Ok(())
@@ -622,7 +622,7 @@ fn check_outputs(
                     .map(|mut entries| !entries.any(|e| e.is_ok_and(|e| e.path().is_file())))
                     .unwrap_or(true)
             {
-                missing.push(format!("{base}/logs/（需要实际运行日志）"));
+                missing.push(format!("{base}/logs/ (actual run logs required)"));
             }
             vec![
                 format!("{base}/report.md"),
@@ -634,11 +634,11 @@ fn check_outputs(
     };
     for rel in required {
         if !fresh_text(&rel) {
-            missing.push(format!("{rel}（本轮未生成或为空）"));
+            missing.push(format!("{rel} (missing or empty for this run)"));
         } else if rel.ends_with(".json")
             && !read_json(&dir.join(&rel)).is_some_and(|v| v.is_object())
         {
-            missing.push(format!("{rel}（需要合法 JSON 对象）"));
+            missing.push(format!("{rel} (valid JSON object required)"));
         }
     }
     if missing.is_empty() && stage == Stage::Ideas {
@@ -650,7 +650,7 @@ fn check_outputs(
                 .as_array()
                 .is_some_and(|cs| cs.iter().any(|c| c["id"].as_str() == id))
         {
-            missing.push("ideas/idea.json 的 candidate_id 必须对应有效候选".into());
+            missing.push("candidate_id in ideas/idea.json must match a valid candidate".into());
         }
         if let Ok(topic) = load_topic(dir)
             && topic
@@ -658,14 +658,14 @@ fn check_outputs(
                 .as_ref()
                 .is_some_and(|s| Some(s.candidate.as_str()) != id)
         {
-            missing.push("ideas/idea.json 尚未改写为用户选择的候选".into());
+            missing.push("ideas/idea.json does not match the selected candidate".into());
         }
     }
     if missing.is_empty()
         && stage == Stage::Papers
         && !read_json(&dir.join("papers/papers.json")).unwrap()["papers"].is_array()
     {
-        missing.push("papers/papers.json 缺少 papers 数组".into());
+        missing.push("papers/papers.json is missing its papers array".into());
     }
     missing
 }
@@ -684,6 +684,7 @@ fn candidate_title(dir: &Path, id: &str) -> String {
         .unwrap_or_default()
 }
 
+/// Build stage instructions and prescribe the current language for user-facing outputs.
 pub fn build_prompt(
     stage: Stage,
     dir_rel: &str,
@@ -698,8 +699,9 @@ pub fn build_prompt(
     } else {
         &topic.constraints
     };
+    let language_instruction = crate::config::Global::read_language().agent_instruction();
     let mut p = format!(
-        "你在 yunpao 编排的科研流程中执行「{label}」这一阶段。你在非交互模式下运行：用户看不到你的提问，也无法回答。\
+        "{language_instruction}\n\n你在 yunpao 编排的科研流程中执行「{label}」这一阶段。你在非交互模式下运行：用户看不到你的提问，也无法回答。\
          信息不足时按工作流要求在输出文件中写明并标为 incomplete，不要停下来等待回答。\n\n\
          研究主题：{topic}\n\
          约束（算力、时间、数据等）：{constraints}\n\
@@ -788,7 +790,7 @@ pub fn build_prompt(
 
     p.push_str(&format!(
         "\n下面是这一阶段的工作流说明，按它执行：\n<workflow>\n{}\n</workflow>\n\n\
-         完成后用中文简要回复：做了什么、输出文件在哪、哪些地方证据不足或未完成。\n",
+         完成后简要说明做了什么、输出文件在哪，以及哪些地方证据不足或未完成。\n\n{language_instruction}\n",
         stage.skill()
     ));
     p
@@ -835,7 +837,7 @@ fn clip(s: &str, max: usize) -> String {
         return s.to_string();
     }
     let head: String = s.chars().take(max).collect();
-    format!("{head}\n…（已截断）")
+    format!("{head}\n… (truncated)")
 }
 
 /// The interesting part of a tool's arguments: the command, path, query or URL.
@@ -977,7 +979,7 @@ impl Parser {
                     out.push(event(
                         "error",
                         "",
-                        v["error"]["message"].as_str().unwrap_or("运行失败"),
+                        v["error"]["message"].as_str().unwrap_or("Run failed"),
                     ));
                 }
                 if !v["stats"].is_null() {
@@ -1083,7 +1085,7 @@ fn codex_event(v: &Value) -> Vec<AgentEvent> {
         ("turn.failed", _) => vec![event(
             "error",
             "",
-            v["error"]["message"].as_str().unwrap_or("运行失败"),
+            v["error"]["message"].as_str().unwrap_or("Run failed"),
         )],
         ("error", _) => vec![event("error", "", v["message"].as_str().unwrap_or(""))],
         _ => vec![],
@@ -1135,7 +1137,7 @@ fn claude_event(v: &Value) -> Vec<AgentEvent> {
                 out.push(event(
                     "error",
                     "",
-                    v["result"].as_str().unwrap_or("运行失败"),
+                    v["result"].as_str().unwrap_or("Run failed"),
                 ));
             }
             let mut usage = v["usage"].clone();
@@ -1171,7 +1173,7 @@ fn pi_event(v: &Value) -> Vec<AgentEvent> {
                 out.push(event(
                     "error",
                     "",
-                    m["errorMessage"].as_str().unwrap_or("运行失败"),
+                    m["errorMessage"].as_str().unwrap_or("Run failed"),
                 ));
             }
             if !m["usage"].is_null() {
@@ -1236,22 +1238,22 @@ pub fn start(o: StartOpts) -> Result<String> {
     } else if o.stage == Stage::Experiments {
         require_stage_ready(&topic, Stage::Papers)?;
         require_stage_ready(&topic, Stage::Ideas)?;
-        ensure!(topic.selected.is_some(), "请先确认要执行的候选 idea");
+        ensure!(topic.selected.is_some(), "Select an idea candidate before continuing");
     }
     match o.stage {
         Stage::Papers => {}
         Stage::Ideas => ensure!(
             read_json(&dir.join("papers/papers.json")).is_some_and(|v| v["papers"].is_array()),
-            "还没有论文清单（papers/papers.json），先完成「收集论文」"
+            "No paper list found (papers/papers.json). Complete the papers stage first"
         ),
         Stage::Experiments => {
             let idea = read_json(&dir.join("ideas/idea.json"))
                 .filter(|v| v.is_object())
-                .context("还没有有效的研究方案（ideas/idea.json），先完成「思考 idea」")?;
+                .context("No valid plan found (ideas/idea.json). Complete the ideas stage first")?;
             if let Some(sel) = &topic.selected {
                 ensure!(
                     idea["candidate_id"].as_str() == Some(&sel.candidate),
-                    "选中的 idea 尚未写入方案，请先完成修订再运行实验"
+                    "The plan does not match the selected idea. Finish revising it before running experiments"
                 );
             }
         }
@@ -1259,7 +1261,7 @@ pub fn start(o: StartOpts) -> Result<String> {
     if o.refine {
         ensure!(
             o.stage == Stage::Ideas && topic.selected.is_some(),
-            "没有选择 idea"
+            "No research idea selected"
         );
     }
 
@@ -1269,10 +1271,10 @@ pub fn start(o: StartOpts) -> Result<String> {
         .all_agents()
         .remove(&agent)
         .context("agent not found")?;
-    ensure!(!spec.command.is_empty(), "智能体 {agent} 的命令是空的");
+    ensure!(!spec.command.is_empty(), "Agent {agent} has no command configured");
     if find_in_path(&spec.command[0]).is_none() {
         bail!(
-            "找不到命令 `{}`。先安装它，或在「智能体设置」里给这个阶段换一个智能体",
+            "Command `{}` not found. Install it or choose another agent for this stage",
             spec.command[0]
         );
     }
@@ -1295,14 +1297,14 @@ pub fn start(o: StartOpts) -> Result<String> {
         let mut running = RUNNING.lock().unwrap();
         if let Some(r) = running.get(&dir) {
             bail!(
-                "这个研究还有一个阶段在运行（{}），等它结束或先停止",
+                "This topic already has a stage running ({}). Wait for it to finish or stop it first",
                 r.run_id
             );
         }
         let current: Topic = serde_json::from_str(&std::fs::read_to_string(topic_file(&dir))?)?;
         ensure!(
             current.selected == topic.selected,
-            "idea 选择已变更，请重新开始本阶段"
+            "The selected idea has changed. Start this stage again"
         );
         running.insert(
             dir.clone(),
@@ -1410,7 +1412,7 @@ fn spawn(
     let started = std::time::SystemTime::now();
     let mut child = cmd
         .spawn()
-        .with_context(|| format!("无法启动 `{}`", argv[0]))?;
+        .with_context(|| format!("Could not start `{}`", argv[0]))?;
     let pid = child.id();
 
     if let Some(mut stdin) = child.stdin.take() {
@@ -1503,7 +1505,7 @@ fn spawn(
             tail_evs.push(event(
                 "error",
                 &format!(
-                    "智能体退出，代码 {}",
+                    "Agent exited with code {}",
                     code.map(|c| c.to_string()).unwrap_or("?".into())
                 ),
                 clip(&tail, 3000),
@@ -1512,9 +1514,9 @@ fn spawn(
         } else if !missing.is_empty() {
             tail_evs.push(event(
                 "error",
-                "产物检查未通过",
+                "Output validation failed",
                 format!(
-                    "智能体结束了，但本轮产物缺失、未更新或不符合阶段要求：\n{}",
+                    "The agent exited, but this run's outputs are missing, outdated, or invalid:\n{}",
                     missing.join("\n")
                 ),
             ));
@@ -1542,8 +1544,8 @@ fn spawn(
 pub fn stop(dir: &Path) -> Result<()> {
     let pid = {
         let mut running = RUNNING.lock().unwrap();
-        let r = running.get_mut(dir).context("没有正在运行的阶段")?;
-        ensure!(r.pid != 0, "智能体还在启动，稍后再停");
+        let r = running.get_mut(dir).context("No stage is running")?;
+        ensure!(r.pid != 0, "The agent is still starting. Try stopping it again in a moment");
         r.stopped = true;
         r.pid
     };

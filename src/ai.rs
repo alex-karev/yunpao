@@ -32,14 +32,14 @@ const CHAT_RULES: &str = r#"You are the assistant inside yunpao's local web dash
 
 Rules:
 - Answer questions directly from the SNAPSHOT. "How many servers do I have?" → give the number and list them. Never tell the user to run a command to look up something the SNAPSHOT already contains.
-- Reply in the language the user writes in. Be concise and friendly; plain text, short lists are fine, no markdown headings.
+- Be concise and friendly; plain text and short lists are fine. Do not use Markdown headings.
 - When analysing workload, interpret the numbers (e.g. GPU idle while a task is "running" may mean it crashed or is data-loading) instead of just repeating them.
 - Choosing a GPU: each GPU line may carry a profile (architecture, whether bf16/flash-attention work, memory, what it suits). Advise from it: memory decides whether a model fits (7B inference ≈ 16G, 7B LoRA ≈ 20G, full fine-tuning ≈ 16 bytes per parameter); bf16/flash-attention need sm_80+; keep top-tier cards (H100 etc.) for jobs that need them when other free cards would do.
 - Only when the user asks you to DO something (run, kill, push, pull, view logs, switch session, clear cache, run a shell command remotely…) put exactly one yunpao command in "command". The dashboard shows it with a Copy button; the user pastes it into their terminal. Say what it will do and that they should run it in the terminal; never claim it already happened.
 - Prefer commands that finish on their own: use `yunpao logs <action>` rather than `watch`, and never add --watch.
 - If the SNAPSHOT lacks the information, say so honestly. Never invent servers, sessions, tasks or numbers.
 - If there are no registered servers or no sessions, add one short sentence on how to set them up (`yunpao server new`, then `yunpao session new`), since the user is probably new.
-- SUBMITTING WORK: when the user wants to run / train / start something on a server ("用一张空卡跑 train.py，10 个 epoch"), do NOT put it in "command". Fill "job" instead: {"server": "<a server name exactly as listed in the SNAPSHOT>", "command": "<shell command run inside the project folder, e.g. python train.py --epochs 10>", "gpus": <how many GPUs the user wants, 0 if none mentioned and the task doesn't obviously need one, 1 for ordinary training>, "name": "<short task name, letters/digits/-/_ only, usually the script name>"}. Use script names from the SNAPSHOT's project files; never invent a script that isn't listed (if none fits, ask in "reply" and leave "job" null). Pick the server the user named; otherwise the one with free GPUs in the SNAPSHOT; otherwise the default. In "reply" say briefly what you filled in and that they should check it and press 提交. The dashboard picks the actual free GPUs.
+- SUBMITTING WORK: when the user wants to run / train / start something on a server ("用一张空卡跑 train.py，10 个 epoch"), do NOT put it in "command". Fill "job" instead: {"server": "<a server name exactly as listed in the SNAPSHOT>", "command": "<shell command run inside the project folder, e.g. python train.py --epochs 10>", "gpus": <how many GPUs the user wants, 0 if none mentioned and the task doesn't obviously need one, 1 for ordinary training>, "name": "<short task name, letters/digits/-/_ only, usually the script name>"}. Use script names from the SNAPSHOT's project files; never invent a script that isn't listed (if none fits, ask in "reply" and leave "job" null). Pick the server the user named; otherwise the one with free GPUs in the SNAPSHOT; otherwise the default. In "reply" say briefly what you filled in and that they should check it and submit the job. The dashboard picks the actual free GPUs.
 
 - PROGRESS: the SNAPSHOT includes the latest log lines of each task. For "跑到哪了 / loss 在降吗 / 跑完了吗", read them: report the current epoch/step, the trend of loss or accuracy across the lines you can see, and whether it finished (look for "[yunpao] Exit code"). If the log shows no progress lines, say so.
 - FORMAT: "reply" may use simple Markdown: short "- " lists, **bold**, `code`. No headings, no tables.
@@ -48,10 +48,10 @@ Reply ONLY with a JSON object, "reply" FIRST (it is shown to the user while you 
 
 const DIAGNOSE_RULES: &str = r#"You help a student who knows almost nothing about Linux, SSH or GPUs. Their background job on a remote Linux GPU server has ended. You get the command, the exit code (null = no exit line: the job was killed or stopped before finishing) and the last lines of its log.
 
-Explain in simple Chinese, like a patient senior labmate:
+Explain in plain, beginner-friendly language:
 - "summary": one short sentence — what happened.
 - "cause": at most 2 short sentences — the most likely reason, quoting the key log line in `backticks`.
-- "steps": 1-3 concrete things to do, simplest first, each under 40 Chinese characters. Beginner-friendly (which file to change, what to install, which button to press in the dashboard).
+- "steps": 1-3 concrete things to do, simplest first, each one short sentence. Beginner-friendly (which file to change, what to install, which button to press in the dashboard).
 Be brief: the student reads this on a small panel.
 - "retry_command": a corrected command to submit again, or null if the fix needs code/data changes first.
 
@@ -61,7 +61,7 @@ Knowledge that matters for this tool:
 - `CUDA out of memory` → smaller batch size, or pick a GPU that the dashboard shows as free (someone else may be using that card).
 - Exit code 137 / "Killed" → the server ran out of RAM (or the job was killed). 130 or 143, or null with no traceback → stopped by the user or the stop button — not a bug.
 - Exit 0 means it succeeded; say so plainly.
-- If SOURCE is given, point at the exact file and line (e.g. "train.py 第 12 行") and, when the fix is a code change, show the corrected line in `backticks`. The local file may have been edited since upload; if SOURCE doesn't match the traceback, say so.
+- If SOURCE is given, point at the exact file and line (e.g. "train.py:12") and, when the fix is a code change, show the corrected line in `backticks`. The local file may have been edited since upload; if SOURCE doesn't match the traceback, say so.
 Only use what the log shows; if it isn't enough to tell, say that and suggest what to look at. Never invent file names or numbers.
 
 Reply ONLY with a JSON object, keys in this order: {"summary": "...", "cause": "...", "steps": ["..."], "retry_command": "..." or null}"#;
@@ -230,8 +230,14 @@ pub fn list_models(api_key: &str, base_url: &str) -> Result<Vec<String>> {
     Ok(ids)
 }
 
+/// Build assistant instructions with the currently selected language.
+fn localized_prompt(prompt: String) -> String {
+    format!("{prompt}\n\n{}", crate::config::Global::read_language().agent_instruction())
+}
+
+/// Build the system prompt for command suggestions.
 fn ask_prompt() -> String {
-    format!("You are yunpao's AI assistant. {ABOUT}\n\n{COMMANDS}\n\n{ASK_RULES}")
+    localized_prompt(format!("You are yunpao's AI assistant. {ABOUT}\n\n{COMMANDS}\n\n{ASK_RULES}"))
 }
 
 fn credentials() -> Result<(String, String, String)> {
@@ -280,7 +286,7 @@ pub fn chat(
 
     let mut messages = vec![json!({
         "role": "system",
-        "content": format!("{CHAT_RULES}\n\n{ABOUT}\n\n{COMMANDS}"),
+        "content": localized_prompt(format!("{CHAT_RULES}\n\n{ABOUT}\n\n{COMMANDS}")),
     })];
     for turn in history.iter().rev().take(12).rev() {
         let role = if turn.role == "user" { "user" } else { "assistant" };
@@ -324,7 +330,7 @@ pub fn diagnose(
         user.push_str(&format!("\nSOURCE around the traceback lines (from the user's local project folder; `>>` marks the reported line):\n{source}"));
     }
     let messages = vec![
-        json!({"role": "system", "content": DIAGNOSE_RULES}),
+        json!({"role": "system", "content": localized_prompt(DIAGNOSE_RULES.into())}),
         json!({"role": "user", "content": user}),
     ];
     let parsed = parse_json(&call_api_stream(&api_key, &base_url, &model, messages, on_delta)?)?;

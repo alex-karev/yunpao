@@ -58,8 +58,8 @@ fn exists_as(path: &Path, directory: bool) -> Result<bool> {
         Ok(m) => {
             ensure!(
                 if directory { m.is_dir() } else { m.is_file() },
-                "需要普通{}：{}",
-                if directory { "目录" } else { "文件" },
+                "Expected a regular {}: {}",
+                if directory { "directory" } else { "file" },
                 path.display()
             );
             Ok(true)
@@ -71,27 +71,27 @@ fn exists_as(path: &Path, directory: bool) -> Result<bool> {
 
 fn topic_dir(project: &Path, slug: &str) -> Result<PathBuf> {
     let root = research::research_root(project);
-    ensure!(exists_as(&root, true)?, "还没有研究目录");
+    ensure!(exists_as(&root, true)?, "The research directory does not exist yet");
     let dir = research::topic_dir(project, slug)?;
-    ensure!(exists_as(&dir, true)?, "课题不存在：{slug}");
+    ensure!(exists_as(&dir, true)?, "Research topic not found: {slug}");
     Ok(dir)
 }
 
 fn archive_dir(project: &Path, slug: &str, run: &str) -> Result<PathBuf> {
-    ensure!(research::valid_id(run), "无效的运行编号");
+    ensure!(research::valid_id(run), "Invalid run ID");
     let root = topic_dir(project, slug)?.join("archives");
     exists_as(&root, true)?;
     Ok(root.join(run))
 }
 
 fn read_archive(dir: &Path, slug: &str, run: &str) -> Result<Archive> {
-    ensure!(exists_as(dir, true)?, "归档不存在：{slug}/{run}");
+    ensure!(exists_as(dir, true)?, "Archive not found: {slug}/{run}");
     let manifest = dir.join("archive.json");
-    ensure!(exists_as(&manifest, false)?, "缺少归档清单");
+    ensure!(exists_as(&manifest, false)?, "Archive manifest is missing");
     let archive: Archive = serde_json::from_reader(BufReader::new(fs::File::open(manifest)?))?;
     ensure!(
         archive.summary.slug == slug && archive.summary.run == run,
-        "归档来源与目录不符"
+        "Archive source does not match its directory"
     );
     Ok(archive)
 }
@@ -102,9 +102,9 @@ pub fn show(project: &Path, slug: &str, run: &str) -> Result<Archive> {
 
 pub fn report(project: &Path, slug: &str, run: &str) -> Result<Option<String>> {
     let dir = archive_dir(project, slug, run)?;
-    ensure!(exists_as(&dir, true)?, "归档不存在");
+    ensure!(exists_as(&dir, true)?, "Archive not found");
     let files = dir.join("files");
-    ensure!(exists_as(&files, true)?, "归档缺少 files 目录");
+    ensure!(exists_as(&files, true)?, "The archive has no files directory");
     let path = files.join("report.md");
     Ok(if exists_as(&path, false)? {
         research::read_text(&path)
@@ -133,7 +133,7 @@ fn walk(
         }
         ensure!(
             kind.is_file(),
-            "归档只接受普通文件和目录，请检查 {}",
+            "Archives only accept regular files and directories. Check {}",
             child.display()
         );
         let mut reader = fs::File::open(entry.path())?;
@@ -158,7 +158,7 @@ fn walk(
             bytes == before.len()
                 && bytes == after.len()
                 && before.modified()? == after.modified()?,
-            "读取期间文件发生变化：{}",
+            "File changed while being read: {}",
             child.display()
         );
         let mut sha256 = String::with_capacity(64);
@@ -166,7 +166,7 @@ fn walk(
             write!(&mut sha256, "{b:02x}")?;
         }
         files.insert(
-            child.to_str().context("文件名不是 UTF-8")?.into(),
+            child.to_str().context("File name is not valid UTF-8")?.into(),
             FileDigest { bytes, sha256 },
         );
     }
@@ -179,16 +179,16 @@ fn read_record(dir: &Path, run: &str) -> Result<Option<research::Topic>> {
         return Ok(None);
     }
     let topic: research::Topic = serde_json::from_reader(BufReader::new(fs::File::open(path)?))
-        .context("无法读取课题运行记录")?;
+        .context("Could not read the topic's run history")?;
     if let Some(r) = topic.runs.iter().find(|r| r.id == run) {
         ensure!(
             r.stage == research::Stage::Experiments,
-            "所选记录不属于实验阶段"
+            "The selected run is not an experiment"
         );
         // Read the persisted status: the CLI may be a second process beside the dashboard.
         ensure!(
             r.status != "running",
-            "实验仍标记为运行中，请在运行结束后归档"
+            "The experiment is still marked as running. Wait for it to finish before archiving"
         );
     }
     Ok(Some(topic))
@@ -220,7 +220,7 @@ pub fn save(
         .is_some_and(|r| matches!(r.status.as_str(), "failed" | "stopped" | "interrupted"));
     ensure!(
         has_source || failed_run,
-        "没有这个实验的运行目录或失败记录：{run}"
+        "No run directory or failure record found for experiment {run}"
     );
     let parent = target.parent().unwrap();
     fs::create_dir_all(parent)?;
@@ -235,7 +235,7 @@ pub fn save(
     }
     ensure!(
         failed_run || !files.is_empty(),
-        "实验目录为空，尚无可归档的运行证据"
+        "The experiment directory is empty. There is no evidence to archive"
     );
 
     let metrics = research::read_json(&frozen.join("metrics.json"));
@@ -304,18 +304,18 @@ pub fn verify(project: &Path, slug: &str, run: &str) -> Result<usize> {
     let dir = archive_dir(project, slug, run)?;
     let a = read_archive(&dir, slug, run)?;
     let frozen = dir.join("files");
-    ensure!(exists_as(&frozen, true)?, "缺少归档证据目录");
+    ensure!(exists_as(&frozen, true)?, "Archived evidence directory is missing");
     let mut actual = BTreeMap::new();
     walk(&frozen, Path::new(""), None, &mut actual)?;
     for (path, digest) in &a.files {
         ensure!(
             actual.get(path) == Some(digest),
-            "归档文件缺失或内容发生变化：{path}"
+            "Archived file is missing or its contents have changed: {path}"
         );
     }
     ensure!(
         actual.len() == a.files.len() && a.summary.file_count == actual.len(),
-        "归档文件清单与快照不一致"
+        "The archive manifest does not match the snapshot"
     );
     Ok(actual.len())
 }
@@ -326,7 +326,7 @@ pub fn list(project: &Path, topic: Option<&str>, query: &str) -> Result<Vec<Summ
         return Ok(Vec::new());
     }
     if let Some(t) = topic {
-        ensure!(research::valid_id(t), "无效的课题编号");
+        ensure!(research::valid_id(t), "Invalid topic ID");
     }
     let mut out = vec![];
     for entry in fs::read_dir(root)? {

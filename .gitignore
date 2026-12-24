@@ -24,6 +24,7 @@ target
 # Added by cargo
 
 /target
+/gen/schemas/
 
 # Other files
 .env

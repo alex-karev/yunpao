@@ -703,8 +703,8 @@ pub fn too_broad_project_dir(dir: &std::path::Path) -> Option<String> {
     let home = dirs::home_dir().map(|h| h.canonicalize().unwrap_or(h))?;
     (home.starts_with(&dir)).then(|| {
         format!(
-            "项目文件夹是 {}（主目录或更上层），提交会把里面所有文件（包括 ~/.ssh 私钥）上传到服务器，已拦下。\
-             请先 cd 到你的项目文件夹（比如 ~/NSEC/voice-demo）再运行 yunpao。",
+            "Upload blocked: {} is your home directory or one of its parents. It may contain private SSH keys and other sensitive files.\
+             Change to your project directory before running YunPao.",
             dir.display()
         )
     })
@@ -766,7 +766,7 @@ pub fn junk_project_dir(dir: &std::path::Path) -> Option<String> {
     let first = parts.next()?.as_os_str().to_string_lossy().to_string();
     let junk = ["Downloads", "Desktop", "Documents", "Library", "Movies", "Music", "Pictures", "下载", "桌面", "文稿"];
     (parts.next().is_none() && junk.contains(&first.as_str())).then(|| {
-        format!("项目文件夹是 ~/{first}，里面所有文件都会被上传。建议新建一个只放这个项目的文件夹。")
+        format!("The project directory is ~/{first}. Its files may be uploaded. Use a directory dedicated to this project.")
     })
 }
 

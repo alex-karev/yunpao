@@ -87,11 +87,11 @@ fn estimate_gib(params: f64, code: &str) -> (f64, &'static str) {
     let lora = code.contains("LoraConfig") || code.contains("get_peft_model");
     let train = code.contains(".backward(") || code.contains("Trainer(") || code.contains("optimizer");
     let (bytes, how) = if lora {
-        (weights * 1.3, if q4 { "QLoRA 微调" } else { "LoRA 微调" })
+        (weights * 1.3, if q4 { "QLoRA fine-tuning" } else { "LoRA fine-tuning" })
     } else if train {
-        (16.0, "全量训练") // fp16 weights + grads + Adam states in fp32
+        (16.0, "full training") // fp16 weights + grads + Adam states in fp32
     } else {
-        (weights, if q4 { "4-bit 推理" } else if q8 { "8-bit 推理" } else { "推理" })
+        (weights, if q4 { "4-bit inference" } else if q8 { "8-bit inference" } else { "inference" })
     };
     (params * bytes * 1.2 + 1.0, how)
 }
@@ -110,8 +110,8 @@ fn gpu_fit_checks(all: &str, sources: &[(String, String)], selected: &[SelGpu], 
             .filter_map(|g| super::gpu_db::profile(&g.name, g.mem_total).filter(|p| !p.bf16).map(|p| format!("GPU {}（{}）", g.index, p.arch)))
             .collect();
         if !old.is_empty() {
-            checks.push(check("bad", format!("{} 不支持代码里用到的 {}", old.join("、"), feats.join(" / ")),
-                "这些功能要 Ampere（RTX 30 系、A100）或更新的卡。换一张新一点的卡，或者把 bf16 改成 fp16、去掉 flash-attention。"));
+            checks.push(check("bad", format!("{} does not support features used by the code: {}", old.join(", "), feats.join(" / ")),
+                "Use an Ampere GPU (RTX 30 series or A100) or newer, or switch from bf16 to fp16 and disable FlashAttention."));
         }
     }
 
@@ -125,16 +125,16 @@ fn gpu_fit_checks(all: &str, sources: &[(String, String)], selected: &[SelGpu], 
     let (need, how) = estimate_gib(params, all);
     let need_s = format!("{need:.0}G");
     let have: u32 = selected.iter().map(|g| (g.mem_total + 512) / 1024).sum();
-    let what = format!("{name}（约 {params}B 参数，{how}）");
-    let note = "粗略估计，batch size 和序列长度大了会更多。";
+    let what = format!("{name} (about {params}B parameters, {how})");
+    let note = "This is an estimate. Larger batches and longer sequences use more memory.";
     if selected.is_empty() {
-        checks.push(check("info", format!("{what}大约要 {need_s} 显存"), format!("选一张显存不少于 {need_s} 的卡。{note}")));
+        checks.push(check("info", format!("{what} needs about {need_s} of GPU memory"), format!("Choose a GPU with at least {need_s} of memory. {note}")));
     } else if (have as f64) < need {
-        let tip = if how == "全量训练" { "可以改用 LoRA（peft），显存能省很多；" } else if !how.contains("4-bit") && !how.contains("QLoRA") { "可以用 4-bit 量化（load_in_4bit）；" } else { "" };
-        checks.push(check("warn", format!("显存可能不够：{what}大约要 {need_s}，你选的卡一共 {have}G"),
-            format!("多选几张卡（配合 device_map=\"auto\"），{tip}或者换显存更大的卡。{note}")));
+        let tip = if how == "full training" { "try LoRA (PEFT), " } else if !how.contains("4-bit") && !how.contains("QLoRA") { "try 4-bit quantization (load_in_4bit), " } else { "" };
+        checks.push(check("warn", format!("GPU memory may be insufficient: {what} needs about {need_s}; selected GPUs have {have} GB"),
+            format!("Select more GPUs and use device_map=\"auto\", {tip}or choose a GPU with more memory. {note}")));
     } else {
-        checks.push(check("ok", format!("显存够用：{what}大约要 {need_s}，你选的卡有 {have}G"), note));
+        checks.push(check("ok", format!("GPU memory looks sufficient: {what} needs about {need_s}; selected GPUs have {have} GB"), note));
     }
 }
 
@@ -279,15 +279,15 @@ fn rule_checks(dir: &Path, sources: &[(String, String)], external: &BTreeSet<Str
 
     // GPU
     if GPU_HINTS.iter().any(|h| all.contains(h)) {
-        checks.push(check("ok", "代码会用到 GPU", ""));
+        checks.push(check("ok", "The code uses a GPU", ""));
     } else if uses_ml {
-        checks.push(check("warn", "没找到把模型放到 GPU 上的代码",
-            "没看到 .cuda() / .to(device) 之类的写法，可能只在 CPU 上跑：很慢，还白占一张卡。"));
+        checks.push(check("warn", "No code found that moves the model to a GPU",
+            "No .cuda() or .to(device) call found. The code may run on the CPU even if you reserve a GPU."));
     } else if gpus > 0 {
-        checks.push(check("warn", "这个脚本用不到显卡",
-            "没有用到 torch / tensorflow 等框架，在 CPU 上就能跑。把下面选中的卡取消掉，留给需要的同学。"));
+        checks.push(check("warn", "This script does not appear to need a GPU",
+            "No PyTorch or TensorFlow usage detected. Deselect the GPUs if the script runs on the CPU."));
     } else {
-        checks.push(check("info", "看起来不是深度学习训练脚本", "没有用到 torch / tensorflow 等框架，不需要选显卡。"));
+        checks.push(check("info", "No deep-learning framework detected", "No PyTorch or TensorFlow usage detected. You may not need a GPU."));
     }
 
     // Hard-coded GPU choice overrides the one picked in the form.
@@ -296,16 +296,16 @@ fn rule_checks(dir: &Path, sources: &[(String, String)], external: &BTreeSet<Str
         !t.starts_with('#') && (t.contains("CUDA_VISIBLE_DEVICES") || t.contains("cuda:1") || t.contains("cuda:2") || t.contains("cuda:3") || t.contains("set_device("))
     });
     if let Some(l) = hard {
-        checks.push(check("warn", "代码里写死了显卡",
-            format!("`{}` 会覆盖你在表单里选的卡。表单里选好卡之后，代码里用 \"cuda\" 或 \"cuda:0\" 就行。", l.trim().chars().take(80).collect::<String>())));
+        checks.push(check("warn", "The code hardcodes a GPU selection",
+            format!("`{}` overrides the form's GPU selection. Select the GPU in the form and use \"cuda\" or \"cuda:0\" in the code.", l.trim().chars().take(80).collect::<String>())));
     }
 
     // Results saved?
     if SAVE_HINTS.iter().any(|h| all.contains(h)) {
-        checks.push(check("ok", "会把结果保存到文件", "跑完可以用「⬇ 取回结果」下载。"));
+        checks.push(check("ok", "The code saves results to files", "Use Fetch results to download them when the job finishes."));
     } else {
-        checks.push(check("warn", "没找到保存结果的代码",
-            "没看到 torch.save / savefig / to_csv 之类的写法。跑完只能在日志里看输出，模型和图都拿不回来。"));
+        checks.push(check("warn", "No code found that saves results",
+            "No calls such as torch.save, savefig, or to_csv were found. You may only have log output to review."));
     }
 
     // Data files referenced by the code.
@@ -323,8 +323,8 @@ fn rule_checks(dir: &Path, sources: &[(String, String)], external: &BTreeSet<Str
                 }
                 if lit.starts_with('/') || lit.starts_with('~') {
                     if reading {
-                        checks.push(check("info", format!("用到服务器上的绝对路径 {lit}"),
-                            format!("在 {file} 里。这个路径要在服务器上存在，不会从你电脑上传。")));
+                        checks.push(check("info", format!("Uses the absolute server path {lit}"),
+                            format!("Referenced in {file}. This path must exist on the server and will not be uploaded from this computer.")));
                     }
                     continue;
                 }
@@ -338,14 +338,14 @@ fn rule_checks(dir: &Path, sources: &[(String, String)], external: &BTreeSet<Str
                 if local.exists() {
                     let sent = uploaded.contains(&rel_to_dir) || uploaded.iter().any(|u| u.starts_with(&format!("{rel_to_dir}/")));
                     if sent {
-                        checks.push(check("ok", format!("数据 {rel_to_dir} 会一起上传"), ""));
+                        checks.push(check("ok", format!("Data at {rel_to_dir} will be uploaded"), ""));
                     } else {
-                        checks.push(check("bad", format!("数据 {rel_to_dir} 不会被上传"),
-                            "它被 .gitignore 排除了，服务器上会找不到，任务一启动就会报 FileNotFoundError。把它从 .gitignore 里去掉，或者事先把数据放到服务器上并改用服务器路径。"));
+                        checks.push(check("bad", format!("Data at {rel_to_dir} will not be uploaded"),
+                            "The path is ignored by .gitignore. Remove the ignore rule, or put the data on the server and use that path in your code."));
                     }
                 } else if reading {
-                    checks.push(check("warn", format!("项目里找不到 {rel}"),
-                        format!("{file} 会读取它，但你电脑上的项目文件夹里没有。如果它只在服务器上，没问题；否则任务会报 FileNotFoundError。")));
+                    checks.push(check("warn", format!("File not found in the project: {rel}"),
+                        format!("{file} reads this path. If it does not exist on the server, the job will fail with FileNotFoundError.")));
                 }
             }
         }
@@ -358,7 +358,7 @@ fn rule_checks(dir: &Path, sources: &[(String, String)], external: &BTreeSet<Str
         if let Some(flag) = lits.iter().find(|l| l.starts_with("--")) {
             let default = line.split("default=").nth(1).map(|d| d.split([',', ')']).next().unwrap_or("").trim().trim_matches(['"', '\'']).to_string());
             params.push(match default {
-                Some(d) if !d.is_empty() => format!("{flag}（默认 {d}）"),
+                Some(d) if !d.is_empty() => format!("{flag} (default: {d})"),
                 _ => flag.clone(),
             });
         }
@@ -366,8 +366,8 @@ fn rule_checks(dir: &Path, sources: &[(String, String)], external: &BTreeSet<Str
     if !params.is_empty() {
         let n = params.len();
         params.truncate(8);
-        checks.push(check("info", format!("可以调的参数：{n} 个"),
-            format!("{}{}。直接加在命令后面，例如 python {} {} …", params.join("、"), if n > 8 { " 等" } else { "" },
+        checks.push(check("info", format!("Configurable arguments: {n}"),
+            format!("{}{}. Append arguments to your command, for example: python {} {} ...", params.join(", "), if n > 8 { ", and more" } else { "" },
                 sources.first().map(|s| s.0.as_str()).unwrap_or("train.py"), params[0].split('（').next().unwrap_or(""))));
     }
 }
@@ -375,11 +375,11 @@ fn rule_checks(dir: &Path, sources: &[(String, String)], external: &BTreeSet<Str
 pub async fn api_check(State(app): State<Arc<AppState>>, Json(mut req): Json<CheckReq>) -> Json<CheckResp> {
     let words = shlex::split(&req.command).unwrap_or_default();
     let Some(script) = words.iter().find(|w| w.ends_with(".py")).map(|w| w.trim_start_matches("./").to_string()) else {
-        let msg = if words.iter().any(|w| w.ends_with(".sh")) { "这是 shell 脚本，体检只支持 Python 脚本。" } else { "命令里没有 .py 文件，跳过体检。" };
+        let msg = if words.iter().any(|w| w.ends_with(".sh")) { "Preflight checks only support Python scripts." } else { "No Python file found in the command. Skipping preflight checks." };
         return Json(CheckResp { ok: true, checks: vec![check("info", msg, "")], ..Default::default() });
     };
     if !safe_rel(&script) || !app.project_dir.join(&script).is_file() {
-        return Json(CheckResp { ok: true, checks: vec![check("bad", format!("项目文件夹里找不到 {script}"), "检查文件名，或者确认 yunpao ui 是在项目文件夹里启动的。")], script, ..Default::default() });
+        return Json(CheckResp { ok: true, checks: vec![check("bad", format!("Script {script} was not found in the project directory"), "Check the file name and make sure YunPao is running from the project directory.")], script, ..Default::default() });
     }
 
     let dir = app.project_dir.clone();
@@ -417,39 +417,39 @@ if "torch" in names and "torch" not in miss:
                 if let Some(miss) = out.lines().find_map(|l| l.strip_prefix("MISSING")) {
                     let miss: Vec<&str> = miss.split_whitespace().collect();
                     if miss.is_empty() {
-                        checks.push(check("ok", "用到的包在这个环境里都装了", ""));
+                        checks.push(check("ok", "The selected environment has all required packages", ""));
                     } else {
                         let known: Vec<String> = miss.iter().filter_map(|m| pip_name(m)).map(String::from).collect();
                         let unsure: Vec<&str> = miss.iter().copied().filter(|m| pip_name(m).is_none()).collect();
-                        let mut detail = String::from("换一个装过这些包的 Python 环境");
+                        let mut detail = String::from("Select a Python environment with these packages");
                         if !known.is_empty() {
-                            detail.push_str("，或者点下面的按钮装到当前环境里");
+                            detail.push_str(", or use the button below to install them in the current environment.");
                         }
                         detail.push('。');
                         if !unsure.is_empty() {
-                            detail.push_str(&format!(" {} 不确定对应 pip 上的哪个包（同名的可能是别的项目），请看这个项目的 README / requirements.txt 确认后，在「⌨ 终端」里自己装。", unsure.join("、")));
+                            detail.push_str(&format!(" Check the project's README or requirements.txt before installing packages for these imports: {}.", unsure.join(", ")));
                         }
                         if known.iter().any(|p| p == "torch" || p == "torchvision" || p == "torchaudio") {
-                            detail.push_str(" torch 会装 PyPI 默认的 CUDA 版本，装完体检会检查它能不能用 GPU。");
+                            detail.push_str(" The installation uses the PyPI build of PyTorch. Preflight will check GPU support afterward.");
                         }
-                        let mut c = check("bad", format!("这个环境里缺少：{}", miss.join("、")), detail);
+                        let mut c = check("bad", format!("Missing packages in this environment: {}", miss.join(", ")), detail);
                         c.install = known;
                         checks.push(c);
                     }
                 } else {
-                    checks.push(check("warn", "没能检查依赖", out.lines().last().unwrap_or("").to_string()));
+                    checks.push(check("warn", "Could not check dependencies", out.lines().last().unwrap_or("").to_string()));
                 }
                 if let Some(t) = out.lines().find_map(|l| l.strip_prefix("TORCH ")) {
                     let p: Vec<&str> = t.split_whitespace().collect();
                     if p.get(1) == Some(&"True") {
-                        checks.push(check("ok", format!("PyTorch {} 能用 GPU（{} 张卡可见）", p[0], p.get(2).unwrap_or(&"?")), ""));
+                        checks.push(check("ok", format!("PyTorch {} can use GPUs (visible devices: {})", p[0], p.get(2).unwrap_or(&"?")), ""));
                     } else {
-                        checks.push(check("bad", format!("这个环境里的 PyTorch {} 用不了 GPU", p.first().unwrap_or(&"")),
-                            "装的可能是 CPU 版 torch，或者 CUDA 版本和驱动不匹配。换一个环境，或者按 pytorch.org 的说明重装 GPU 版。"));
+                        checks.push(check("bad", format!("PyTorch {} cannot use a GPU in this environment", p.first().unwrap_or(&"")),
+                            "The environment may use a CPU-only build or have incompatible CUDA drivers. Try another environment or follow the PyTorch installation guide."));
                     }
                 }
             }
-            Err(e) => checks.push(check("warn", "连不上服务器，没检查依赖", e)),
+            Err(e) => checks.push(check("warn", "Could not check dependencies because the server is unreachable", e)),
         }
     }
 
@@ -674,12 +674,12 @@ pub async fn api_install(State(app): State<Arc<AppState>>, Json(req): Json<Insta
     tokio::spawn(async move {
         let fail = |m: &str| { let _ = tx.send(ev("error", serde_json::json!({ "message": m }))); };
         let config = app.global();
-        let Some(server) = config.servers.get(&req.server_id) else { return fail("找不到这台服务器") };
+        let Some(server) = config.servers.get(&req.server_id) else { return fail("Server not found.") };
         if req.packages.is_empty() || req.packages.len() > 40 || !req.packages.iter().all(|p| is_pkg_name(p)) {
-            return fail("包名不合法");
+            return fail("Invalid package name.");
         }
         if !req.python_env.as_deref().is_none_or(safe_env_path) {
-            return fail("Python 环境路径不合法");
+            return fail("Invalid Python environment path.");
         }
         let py = req.python_env.as_deref().map(|e| format!("{e}/bin/python")).unwrap_or_else(|| "python3".into());
         // Use --user only when the environment itself isn't writable (system Python).
@@ -689,7 +689,7 @@ pub async fn api_install(State(app): State<Arc<AppState>>, Json(req): Json<Insta
 if [ -w "$("$PY" -c "import sys;print(sys.prefix)")" ]; then U=; else U=--user; fi
 P="$PY -m pip install $U --progress-bar off"
 if "$PY" -m pip config list 2>/dev/null | grep -q index-url; then $P "$@"
-else $P -i {PIP_MIRROR} "$@" || {{ echo "镜像源失败，改用官方源重试…"; $P "$@"; }}; fi
+else $P -i {PIP_MIRROR} "$@" || {{ echo "Package mirror failed. Retrying with the default index..."; $P "$@"; }}; fi
 echo "{RC_MARK}$?""#
         );
         let pkgs = req.packages.join(" ");
@@ -723,8 +723,8 @@ echo "{RC_MARK}$?""#
         let status = child.wait().await;
         match code {
             Some(c) => { let _ = tx.send(ev("done", serde_json::json!({ "ok": c == 0, "code": c }))); }
-            None if status.is_ok_and(|s| s.code() == Some(255)) => fail("SSH 连接失败，先确认能连上服务器"),
-            None => fail("安装中断了，没拿到 pip 的结果"),
+            None if status.is_ok_and(|s| s.code() == Some(255)) => fail("SSH connection failed. Check that the server is reachable."),
+            None => fail("Installation stopped before pip returned a result."),
         }
     });
     sse_from(rx)
@@ -761,7 +761,7 @@ mod tests {
         let (inf, _) = estimate_gib(7.0, "model = AutoModel.from_pretrained(x)");
         let (lora, how) = estimate_gib(7.0, "LoraConfig(r=8)\ntrainer = Trainer(");
         let (full, _) = estimate_gib(7.0, "loss.backward()");
-        assert!((17.0..18.0).contains(&inf) && how == "LoRA 微调" && lora < 25.0 && full > 130.0);
+        assert!((17.0..18.0).contains(&inf) && how == "LoRA fine-tuning" && lora < 25.0 && full > 130.0);
     }
 
     #[test]

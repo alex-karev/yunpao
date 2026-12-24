@@ -1,4 +1,5 @@
 use crate::config::Global;
+use crate::i18n::{tr, tr_with};
 use crate::storage::ProjectState;
 use anyhow::Result;
 use crossterm::{
@@ -178,7 +179,7 @@ fn render_sessions(frame: &mut Frame, app: &mut App, area: Rect) {
             };
             let task_count = s.tasks.len();
             let suffix = if task_count > 0 {
-                format!(" ({} running)", task_count)
+                format!(" {}", tr_with("tui-running", &[("count", &task_count.to_string())]))
             } else {
                 String::new()
             };
@@ -188,7 +189,7 @@ fn render_sessions(frame: &mut Frame, app: &mut App, area: Rect) {
         .collect();
 
     let list = List::new(items)
-        .block(Block::default().borders(Borders::ALL).title(" Sessions "))
+        .block(Block::default().borders(Borders::ALL).title(format!(" {} ", tr("sessions"))))
         .highlight_style(Style::default().bg(Color::DarkGray).add_modifier(Modifier::BOLD))
         .highlight_symbol("▶ ");
 
@@ -197,9 +198,9 @@ fn render_sessions(frame: &mut Frame, app: &mut App, area: Rect) {
 
 fn render_tasks(frame: &mut Frame, app: &mut App, area: Rect) {
     let content: Text = match app.selected() {
-        None => Text::from(Span::styled("No session selected", Style::default().fg(Color::DarkGray))),
+        None => Text::from(Span::styled(tr("tui-no-session"), Style::default().fg(Color::DarkGray))),
         Some(s) if s.tasks.is_empty() => {
-            Text::from(Span::styled("No running tasks", Style::default().fg(Color::DarkGray)))
+            Text::from(Span::styled(tr("tui-no-tasks"), Style::default().fg(Color::DarkGray)))
         }
         Some(s) => {
             let lines: Vec<Line> = s
@@ -219,24 +220,24 @@ fn render_tasks(frame: &mut Frame, app: &mut App, area: Rect) {
 
     let title = app
         .selected()
-        .map(|s| format!(" Tasks — {} ", s.name))
-        .unwrap_or_else(|| " Tasks ".to_string());
+        .map(|s| tr_with("tui-session-tasks", &[("name", &s.name)]))
+        .unwrap_or_else(|| tr("tui-tasks"));
 
     let block = Paragraph::new(content)
-        .block(Block::default().borders(Borders::ALL).title(title));
+        .block(Block::default().borders(Borders::ALL).title(format!(" {title} ")));
     frame.render_widget(block, area);
 }
 
 fn render_help(frame: &mut Frame, area: Rect) {
     let help = Line::from(vec![
         Span::styled(" j/k↑↓ ", Style::default().fg(Color::Yellow)),
-        Span::raw("navigate  "),
+        Span::raw(format!("{}  ", tr("tui-navigate"))),
         Span::styled(" s/↵ ", Style::default().fg(Color::Yellow)),
-        Span::raw("switch session  "),
+        Span::raw(format!("{}  ", tr("tui-switch"))),
         Span::styled(" l ", Style::default().fg(Color::Yellow)),
-        Span::raw("watch logs  "),
+        Span::raw(format!("{}  ", tr("tui-watch"))),
         Span::styled(" q/Esc ", Style::default().fg(Color::Yellow)),
-        Span::raw("quit"),
+        Span::raw(tr("tui-quit")),
     ]);
     let block = Paragraph::new(help).block(Block::default().borders(Borders::ALL));
     frame.render_widget(block, area);

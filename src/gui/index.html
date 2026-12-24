@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="{{web-lang}}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>yunpao</title>
+<link rel="icon" type="image/png" href="/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root {
@@ -30,7 +31,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--u
 /* ── Header ── */
 header{height:48px;background:var(--surface);border-bottom:1px solid var(--border);
   display:flex;align-items:center;padding:0 18px;gap:12px;flex-shrink:0}
-.logo{font-family:var(--mono);font-weight:600;font-size:15px;color:var(--blue);letter-spacing:-.5px}
+.logo{display:flex;align-items:center;gap:6px;flex-shrink:0;font-family:var(--mono);font-weight:600;font-size:15px;color:var(--blue);letter-spacing:-.5px}
 .logo span{color:var(--cyan)}
 .chip{font-family:var(--mono);font-size:11px;color:var(--muted);background:var(--surface2);
   border:1px solid var(--border);padding:2px 8px;border-radius:4px}
@@ -194,7 +195,7 @@ header{height:48px;background:var(--surface);border-bottom:1px solid var(--borde
 .gpu-picks{display:flex;flex-wrap:wrap;gap:6px}
 .gchip{font-family:var(--mono);font-size:11px;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer;text-align:left;line-height:1.4}
 .gchip b{display:block;font-size:12px;color:var(--text)}
-.gchip.free b::after{content:" · 空闲";color:var(--green);font-weight:400}
+.gchip.free b::after{content:{{web-js-gpu-free-mark}};color:var(--green);font-weight:400}
 .gchip[aria-pressed="true"]{border-color:var(--blue);background:rgba(122,162,247,.15);color:var(--text)}
 .rs-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border);cursor:pointer}
 .rs-row:last-child{border-bottom:none}
@@ -400,7 +401,7 @@ header{height:48px;background:var(--surface);border-bottom:1px solid var(--borde
 .rs-gaps{display:flex;flex-direction:column;gap:7px}
 .rs-gap{line-height:1.6}
 .rs-gap .refs{font-family:var(--mono);font-size:10px;color:var(--dim)}
-.rs-cands{border:0;padding:0;min-inline-size:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.rs-cands{border:0;padding:0;min-inline-size:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
 .rs-cand{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 13px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.55}
 .rs-cand:hover{border-color:var(--dim)}
 .rs-cand:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:3px}
@@ -409,7 +410,8 @@ header{height:48px;background:var(--surface);border-bottom:1px solid var(--borde
 .rs-cand.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
 .rs-cand .hd{display:flex;align-items:flex-start;gap:7px}
 .rs-cand .hd input{margin-top:3px}
-.rs-cand .tt{font-weight:600;font-size:13px;flex:1}
+.rs-cand .tt{font-weight:600;font-size:13px;flex:1;line-height:1.4}
+.rs-cand .tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .rs-cand .lb{font-size:10px;color:var(--muted)}
 .rs-md{font-size:12px;line-height:1.65}
 .rs-md ul,.rs-md ol{padding-left:18px;margin:2px 0}
@@ -465,13 +467,15 @@ body.view-research .srv-only{display:none}
 .rs-feed[hidden]{display:none}
 .rs-main{padding:22px 32px 0}
 .rs-head{display:flex;align-items:flex-start;gap:12px}
-.rs-head .rs-title{flex:1;font-size:16px}
+.rs-heading{flex:1;min-inline-size:0}
+.rs-heading .rs-title{font-size:16px}
+.rs-topic-path{margin-top:4px;color:var(--text);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.rs-topic-path code{font-family:var(--mono)}
 .rs-menu-wrap{position:relative}
 .rs-menu{position:absolute;right:0;top:30px;z-index:30;background:var(--surface);border:1px solid var(--border);border-radius:8px;min-width:240px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .rs-menu[hidden]{display:none}
 .rs-menu button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);font-size:12px;padding:7px 10px;border-radius:5px;cursor:pointer;font-family:var(--ui)}
 .rs-menu button:hover{background:var(--surface2)}
-.rs-menu .path{font-family:var(--mono);font-size:10px;color:var(--muted);padding:6px 10px;word-break:break-all;border-top:1px solid var(--border);margin-top:4px}
 .rs-stepper{display:flex;align-items:center;gap:0;margin:4px 0 2px}
 .rs-stepper .s{display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--muted);font-family:var(--ui);font-size:13px;padding:6px 4px;cursor:default}
 .rs-stepper .s.go{cursor:pointer}
@@ -524,6 +528,7 @@ body.view-research .srv-only{display:none}
 .rs-qa{display:grid;grid-template-columns:90px 1fr;gap:8px 14px;font-size:13px;line-height:1.6}
 .rs-qa>b{color:var(--muted);font-weight:500;font-size:12px}
 .rs-stage{display:flex;flex-direction:column;gap:16px;min-height:calc(100% - 110px)}
+.rs-stage > .btn{align-self:flex-start}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 .statusbar .research-only{display:none}
@@ -583,21 +588,20 @@ body.view-research .statusbar .research-only{display:block}
 <body>
 
 <header>
-  <div class="logo">☁ yun<span>pao</span></div>
+  <div class="logo"><img src="/logo.png" alt="" width="24" height="24"><strong>yun<span>pao</span></strong></div>
   <div class="chip" id="proj-chip">—</div>
-  <span class="viewtabs" role="group" aria-label="页面">
-    <button type="button" id="vt-research" aria-pressed="true" onclick="setView('research')">🔬 研究</button>
-    <button type="button" id="vt-servers" aria-pressed="false" onclick="setView('servers')">🖥 服务器</button>
+  <span class="viewtabs" role="group" aria-label="{{web-views}}">
+    <button type="button" id="vt-research" aria-pressed="true" onclick="setView('research')">🔬 {{web-research}}</button>
+    <button type="button" id="vt-servers" aria-pressed="false" onclick="setView('servers')">🖥 {{web-servers-tab}}</button>
   </span>
   <div class="hright">
-    <span class="offline-msg" id="offline-msg" hidden>后台已断开 · 请在终端重新运行 yunpao ui</span>
-    <div class="pulse" id="pulse" title="已连接"></div>
+    <span class="offline-msg" id="offline-msg" hidden>{{web-offline}}</span>
+    <div class="pulse" id="pulse" title="{{web-connected}}"></div>
     <span class="clk" id="clk">—</span>
-    <button class="btn" onclick="reload()">↻</button>
-    <button class="btn btn-primary srv-only" onclick="openSubmit()">📤 提交任务</button>
-    <button class="btn btn-ai srv-only" onclick="injectContext()">✦ Ask AI about workload</button>
-    <button class="btn srv-only" onclick="openTerminal()" title="在网页里打开服务器的命令行">⌨ 终端</button>
-    <button class="btn srv-only" id="settings-btn" onclick="openSettings()">⚙ 设置</button>
+    <button class="btn btn-ai srv-only" onclick="injectContext()">✦ {{web-ask-workload}}</button>
+    <button class="btn srv-only" onclick="openTerminal()" title="{{web-terminal-title}}">⌨ {{web-terminal}}</button>
+    <button class="btn srv-only" id="settings-btn" data-label="{{web-ai-settings}}" data-key-label="{{web-ai-key-settings}}" onclick="openSettings()">{{web-ai-settings}}</button>
+    <button class="btn" type="button" onclick="openLanguageSettings()">{{web-language-settings}}</button>
   </div>
 </header>
 
@@ -605,49 +609,49 @@ body.view-research .statusbar .research-only{display:block}
 
 <!-- ── Sidebar ── -->
 <aside class="sidebar">
-  <div class="sec-label sec-row">Servers <span><button class="sec-btn" onclick="openLogin()" title="输入地址、账号和密码登录">🔑 登录</button> <button class="sec-btn" onclick="openImport()" title="从 ~/.ssh/config 导入">+ 从 SSH 导入</button></span></div>
+  <div class="sec-label sec-row">{{web-servers}} <span><button class="sec-btn" onclick="openLogin()" title="{{web-login-title}}">🔑 {{web-login}}</button> <button class="sec-btn" onclick="openImport()" title="{{web-ssh-import-title}}">+ {{web-ssh-import}}</button></span></div>
   <div id="server-list"></div>
-  <div class="sec-label" style="margin-top:4px">Sessions</div>
+  <div class="sec-label" style="margin-top:4px">{{web-sessions}}</div>
   <div id="session-list"></div>
 </aside>
 
 <!-- ── Main ── -->
 <main class="main">
   <div>
-    <div class="section-head">GPU Workload <span id="gpu-server-label"></span></div>
+    <div class="section-head">{{web-gpu-workload}} <span id="gpu-server-label"></span></div>
     <div class="gpu-grid" id="gpu-grid">
-      <div class="gpu-no">Select a server to view GPU stats</div>
+      <div class="gpu-no">{{web-gpu-select}}</div>
     </div>
   </div>
 
   <div>
     <div class="section-head">
-      <span class="tabs" role="group" aria-label="任务视图">
-        <button type="button" id="tab-tasks" aria-pressed="true" onclick="showTasksView('tasks')">我的任务</button>
-        <button type="button" id="tab-history" aria-pressed="false" onclick="showTasksView('history')">历史记录</button>
+      <span class="tabs" role="group" aria-label="{{web-job-views}}">
+        <button type="button" id="tab-tasks" aria-pressed="true" onclick="showTasksView('tasks')">{{web-my-jobs}}</button>
+        <button type="button" id="tab-history" aria-pressed="false" onclick="showTasksView('history')">{{web-job-history}}</button>
       </span>
       <span class="sh-actions">
-        <button class="btn" onclick="openResults()">⬇ 取回结果</button>
-        <button class="btn btn-primary" onclick="openSubmit()">📤 提交任务</button>
+        <button class="btn" onclick="openResults()">⬇ {{web-pull-results}}</button>
+        <button class="btn btn-primary" onclick="openSubmit()">📤 {{web-submit}}</button>
       </span>
     </div>
     <div class="queue-box" id="queue-box" hidden></div>
     <div class="tasks-table" id="tasks-wrap">
       <table>
         <thead>
-          <tr><th>任务</th><th>服务器</th><th>状态</th><th></th></tr>
+          <tr><th>{{web-job}}</th><th>{{web-server}}</th><th>{{web-status}}</th><th></th></tr>
         </thead>
         <tbody id="tasks-body">
-          <tr><td colspan="4" class="empty-row">读取中…</td></tr>
+          <tr><td colspan="4" class="empty-row">{{web-loading}}</td></tr>
         </tbody>
       </table>
     </div>
     <div class="tasks-table" id="history-wrap" hidden>
-      <div class="hist-bar"><span id="hist-sync-msg">网页、终端（yunpao run）和其他电脑提交的任务都会记在这里。</span>
-        <button class="btn" id="hist-sync" onclick="syncHistory()">⟳ 从服务器同步</button></div>
+      <div class="hist-bar"><span id="hist-sync-msg">{{web-history-hint}}</span>
+        <button class="btn" id="hist-sync" onclick="syncHistory()">⟳ {{web-history-sync}}</button></div>
       <table>
         <thead>
-          <tr><th>时间</th><th>任务</th><th>在哪跑的</th><th>结果</th><th></th></tr>
+          <tr><th>{{web-time}}</th><th>{{web-job}}</th><th>{{web-where}}</th><th>{{web-result}}</th><th></th></tr>
         </thead>
         <tbody id="history-body"></tbody>
       </table>
@@ -656,8 +660,8 @@ body.view-research .statusbar .research-only{display:block}
       <div class="log-head">
         <span id="log-title"></span><span id="log-state"></span>
         <span class="log-actions">
-          <button class="log-btn ai" id="log-diagnose" hidden>✦ AI 分析失败原因</button>
-          <button class="modal-close" onclick="closeLogs()" aria-label="关闭日志">×</button>
+          <button class="log-btn ai" id="log-diagnose" hidden>✦ {{web-diagnose}}</button>
+          <button class="modal-close" onclick="closeLogs()" aria-label="{{web-close-logs}}">×</button>
         </span>
       </div>
       <div class="diag" id="diag" hidden></div>
@@ -668,19 +672,14 @@ body.view-research .statusbar .research-only{display:block}
 
 <!-- ── Chat ── -->
 <div class="chat-panel">
-  <div class="chat-head">✦ AI Assistant<button class="clear" type="button" onclick="clearChat()" title="清空对话记录">清空</button></div>
+  <div class="chat-head">✦ {{web-ai-assistant}}<button class="clear" type="button" onclick="clearChat()" title="{{web-clear-chat-title}}">{{web-clear-chat}}</button></div>
   <div class="chat-msgs" id="chat-msgs">
     <div class="msg ai">
-      <div class="bubble">你好！我能看到你的服务器、任务和实时 GPU 负载。可以直接跟我说：<br><br>
-        · "用一张空卡在 NSEC 上跑 train.py"<br>
-        · "哪几张卡现在是空的？"<br>
-        · "我的任务跑完了吗？"<br>
-        任务失败时，我会读日志用中文告诉你原因。
-      </div>
+      <div class="bubble">{{web-chat-welcome}}</div>
     </div>
   </div>
   <div class="chat-foot">
-    <textarea class="chat-input" id="chat-input" placeholder="问 AI 任何问题…" rows="3"
+    <textarea class="chat-input" id="chat-input" placeholder="{{web-chat-placeholder}}" rows="3"
       onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
     <button class="send-btn" onclick="sendChat()">↑</button>
   </div>
@@ -695,52 +694,52 @@ body.view-research .statusbar .research-only{display:block}
   <span>·</span>
   <span id="sb-tasks">0 tasks</span>
   <span style="margin-left:auto">localhost only · auto GPU refresh 3s</span>
-  <span class="research-only" style="margin-left:auto">本机研究工作区</span>
+  <span class="research-only" style="margin-left:auto">{{web-workspace-local}}</span>
 </div>
 
 <div class="overlay" id="submit" hidden onclick="if(event.target===this)closeSubmit()">
   <div class="modal modal-wide" role="dialog" aria-labelledby="submit-title">
     <div class="modal-head">
-      <h2 id="submit-title">📤 提交任务到服务器</h2>
-      <button class="modal-close" onclick="closeSubmit()" aria-label="关闭">×</button>
+      <h2 id="submit-title">{{web-job-submit-title}}</h2>
+      <button class="modal-close" onclick="closeSubmit()" aria-label="{{web-close}}">×</button>
     </div>
     <div class="modal-body">
       <div class="field">
-        <label for="sb-server">① 在哪台服务器上跑</label>
+        <label for="sb-server">{{web-job-submit-server}}</label>
         <select id="sb-server" onchange="onSubmitServer()"></select>
       </div>
       <div class="field">
-        <label for="sb-env">② 用哪个 Python 环境</label>
+        <label for="sb-env">{{web-job-submit-env}}</label>
         <select id="sb-env" onchange="rememberEnv()"></select>
-        <div class="hint" id="sb-env-hint">装过依赖（torch 等）的环境要选对，否则会报 ModuleNotFoundError。会按项目记住你的选择。</div>
+        <div class="hint" id="sb-env-hint">{{web-job-submit-env-hint}}</div>
       </div>
       <div class="field">
-        <label for="sb-cmd">③ 跑什么</label>
+        <label for="sb-cmd">{{web-job-submit-command}}</label>
         <div class="presets" id="sb-picks"></div>
         <input id="sb-cmd" spellcheck="false" placeholder="python train.py --epochs 10" oninput="autoName(); scheduleCheck()">
-        <div class="hint">在项目文件夹里执行的命令，和你在自己电脑的终端里敲的一样。点上面的文件名可以直接填好。</div>
+        <div class="hint">{{web-job-submit-command-hint}}</div>
         <div class="check-box" id="sb-check" hidden></div>
       </div>
       <div class="field">
-        <label>④ 用哪几张显卡</label>
+        <label>{{web-job-submit-gpus}}</label>
         <div class="gpu-picks" id="sb-gpus"></div>
         <div class="hint" id="sb-gpu-hint"></div>
         <label class="wait-row"><input type="checkbox" id="sb-wait" onchange="syncWait()">
-          排队等空卡：等有 <input type="number" id="sb-wait-n" min="1" max="8" value="1"> 张空卡时自动提交</label>
-        <div class="hint" id="sb-wait-hint" hidden>每 30 秒看一次，凑够就用最空的那几张卡开跑。关掉网页也会继续等，但别退出 yunpao ui。</div>
+          {{web-queue-idle-gpus}} <input type="number" id="sb-wait-n" min="1" max="8" value="1"> {{web-queue-idle-after}}</label>
+        <div class="hint" id="sb-wait-hint" hidden>{{web-job-queue-hint}}</div>
       </div>
       <div class="field">
-        <label for="sb-name">⑤ 任务名</label>
+        <label for="sb-name">{{web-job-submit-name}}</label>
         <input id="sb-name" spellcheck="false" placeholder="train" oninput="nameTouched = true">
-        <div class="hint">只能用英文字母、数字、- 和 _。之后看日志、停止任务都用这个名字。</div>
+        <div class="hint">{{web-job-submit-name-hint}}</div>
       </div>
       <div class="callout" id="sb-upload"></div>
       <div class="callout" id="sb-status" hidden></div>
     </div>
     <div class="modal-foot">
       <span class="path" id="sb-dir"></span>
-      <button class="btn" onclick="closeSubmit()">取消</button>
-      <button class="btn btn-primary" id="sb-go" onclick="doSubmit()">提交</button>
+      <button class="btn" onclick="closeSubmit()">{{web-cancel}}</button>
+      <button class="btn btn-primary" id="sb-go" onclick="doSubmit()">{{web-job-send}}</button>
     </div>
   </div>
 </div>
@@ -748,24 +747,24 @@ body.view-research .statusbar .research-only{display:block}
 <div class="overlay" id="results" hidden onclick="if(event.target===this)closeResults()">
   <div class="modal modal-wide" role="dialog" aria-labelledby="results-title">
     <div class="modal-head">
-      <h2 id="results-title">⬇ 从服务器取回结果</h2>
-      <button class="modal-close" onclick="closeResults()" aria-label="关闭">×</button>
+      <h2 id="results-title">{{web-result-title}}</h2>
+      <button class="modal-close" onclick="closeResults()" aria-label="{{web-close}}">×</button>
     </div>
     <div class="modal-body">
       <div class="field">
-        <label for="rs-session">哪一次的工作目录</label>
+        <label for="rs-session">{{web-result-dir}}</label>
         <select id="rs-session" onchange="loadResults()"></select>
-        <div class="hint">任务在服务器上生成的文件（模型、图片、表格…）会列在这里。标「新」的是你电脑上还没有的。</div>
+        <div class="hint">{{web-result-hint}}</div>
       </div>
-      <label class="check-line"><input type="checkbox" id="rs-all" onchange="renderResults()"> 也显示没有变化的文件</label>
+      <label class="check-line"><input type="checkbox" id="rs-all" onchange="renderResults()"> {{web-result-show-same}}</label>
       <div class="host-list rs-list" id="rs-list"></div>
       <div class="callout" id="rs-status" hidden></div>
       <div class="rs-preview" id="rs-preview"></div>
     </div>
     <div class="modal-foot">
       <span class="path" id="rs-dir"></span>
-      <button class="btn" onclick="closeResults()">关闭</button>
-      <button class="btn btn-primary" id="rs-go" onclick="doPull()">下载选中的文件</button>
+      <button class="btn" onclick="closeResults()">{{web-close}}</button>
+      <button class="btn btn-primary" id="rs-go" onclick="doPull()">{{web-result-download}}</button>
     </div>
   </div>
 </div>
@@ -773,12 +772,12 @@ body.view-research .statusbar .research-only{display:block}
 <div class="overlay" id="terminal" hidden onclick="if(event.target===this)closeTerminal()">
   <div class="modal term-modal" role="dialog" aria-labelledby="term-title">
     <div class="modal-head">
-      <h2 id="term-title">⌨ 服务器终端</h2>
-      <select id="term-server" onchange="connectTerminal()" aria-label="服务器"></select>
-      <button class="btn" onclick="connectTerminal()" title="断开后重新连接">↻ 重连</button>
-      <button class="modal-close" onclick="closeTerminal()" aria-label="关闭">×</button>
+      <h2 id="term-title">{{web-server-terminal}}</h2>
+      <select id="term-server" onchange="connectTerminal()" aria-label="{{web-server}}"></select>
+      <button class="btn" onclick="connectTerminal()" title="{{web-terminal-reconnect-hint}}">{{web-terminal-reconnect}}</button>
+      <button class="modal-close" onclick="closeTerminal()" aria-label="{{web-close}}">×</button>
     </div>
-    <div class="term-hint">直接在服务器上敲命令，打开时已经在这个项目的代码目录里。关掉这个窗口不会断开（再点「⌨ 终端」回来）；要跑很久的训练，用「📤 提交任务」更稳，网页关了也不会停。</div>
+    <div class="term-hint">{{web-terminal-hint}}</div>
     <div id="term-box"></div>
   </div>
 </div>
@@ -786,29 +785,29 @@ body.view-research .statusbar .research-only{display:block}
 <div class="overlay" id="login" hidden onclick="if(event.target===this)closeLogin()">
   <div class="modal" role="dialog" aria-labelledby="login-title">
     <div class="modal-head">
-      <h2 id="login-title">🔑 登录服务器</h2>
-      <button class="modal-close" onclick="closeLogin()" aria-label="关闭">×</button>
+      <h2 id="login-title">{{web-server-login-title}}</h2>
+      <button class="modal-close" onclick="closeLogin()" aria-label="{{web-close}}">×</button>
     </div>
     <form class="modal-body" id="lg-form" onsubmit="event.preventDefault(); doLogin(false)">
       <div id="lg-new">
-        <div class="callout">填管理员发给你的信息就行，一般长这样：<code>ssh -p 22326 zhangsan@202.120.38.31</code> → 地址 202.120.38.31，端口 22326，用户名 zhangsan。</div>
-        <div class="field"><label for="lg-host">服务器地址</label><input id="lg-host" spellcheck="false" autocomplete="off" placeholder="202.120.38.31"></div>
+        <div class="callout">{{web-server-login-example}}</div>
+        <div class="field"><label for="lg-host">{{web-server-host}}</label><input id="lg-host" spellcheck="false" autocomplete="off" placeholder="202.120.38.31"></div>
         <div class="lg-row">
-          <div class="field"><label for="lg-user">用户名</label><input id="lg-user" spellcheck="false" autocomplete="username" placeholder="zhangsan"></div>
-          <div class="field lg-port"><label for="lg-port">端口</label><input id="lg-port" type="number" min="1" max="65535" value="22"></div>
+          <div class="field"><label for="lg-user">{{web-server-user}}</label><input id="lg-user" spellcheck="false" autocomplete="username" placeholder="zhangsan"></div>
+          <div class="field lg-port"><label for="lg-port">{{web-server-port}}</label><input id="lg-port" type="number" min="1" max="65535" value="22"></div>
         </div>
       </div>
       <div class="callout" id="lg-existing" hidden></div>
-      <div class="field"><label for="lg-pw">密码</label><input id="lg-pw" type="password" autocomplete="current-password"></div>
-      <div class="hint">用密钥登录的服务器可以不填密码。密码只用这一次，不会保存。登录后 4 小时内不用再输；过期了再点「登录」就行。</div>
+      <div class="field"><label for="lg-pw">{{web-server-password}}</label><input id="lg-pw" type="password" autocomplete="current-password"></div>
+      <div class="hint">{{web-server-password-hint}}</div>
       <div class="callout" id="lg-hostkey" hidden></div>
       <div class="callout" id="lg-status" hidden></div>
       <button type="submit" hidden></button>
     </form>
     <div class="modal-foot">
       <span class="path"></span>
-      <button class="btn" onclick="closeLogin()">取消</button>
-      <button class="btn btn-primary" id="lg-go" onclick="doLogin(false)">登录</button>
+      <button class="btn" onclick="closeLogin()">{{web-cancel}}</button>
+      <button class="btn btn-primary" id="lg-go" onclick="doLogin(false)">{{web-server-login-go}}</button>
     </div>
   </div>
 </div>
@@ -816,59 +815,81 @@ body.view-research .statusbar .research-only{display:block}
 <div class="overlay" id="import" hidden onclick="if(event.target===this)closeImport()">
   <div class="modal" role="dialog" aria-labelledby="import-title">
     <div class="modal-head">
-      <h2 id="import-title">从 SSH 配置导入服务器</h2>
-      <button class="modal-close" onclick="closeImport()" aria-label="关闭">×</button>
+      <h2 id="import-title">{{web-ssh-import-heading}}</h2>
+      <button class="modal-close" onclick="closeImport()" aria-label="{{web-close}}">×</button>
     </div>
     <div class="modal-body">
-      <div class="callout">这些是你电脑上 <code>~/.ssh/config</code> 里已有的服务器。勾选后导入，yunpao 会沿用你原来的 SSH 设置（密钥、端口等），不用重新配置。</div>
+      <div class="callout">{{web-ssh-import-hint}}</div>
       <div id="host-list" class="host-list"></div>
       <div class="callout" id="im-status" hidden></div>
     </div>
     <div class="modal-foot">
       <span class="path">~/.ssh/config</span>
-      <button class="btn" onclick="closeImport()">取消</button>
-      <button class="btn btn-primary" id="im-go" onclick="doImport()">导入</button>
+      <button class="btn" onclick="closeImport()">{{web-cancel}}</button>
+      <button class="btn btn-primary" id="im-go" onclick="doImport()">{{web-ssh-import-go}}</button>
     </div>
   </div>
 </div>
 
+<dialog class="lib-dialog" id="language-settings" aria-labelledby="language-title">
+  <form id="language-form" data-preference="{{web-preference}}" data-save-error="{{web-language-error}}">
+    <div class="modal-head">
+      <h2 id="language-title">{{web-language-settings}}</h2>
+      <button class="modal-close" type="button" onclick="this.closest('dialog').close()" aria-label="{{web-close}}">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="language-select">{{web-language}}</label>
+        <select id="language-select" name="language">
+          <option value="system">{{web-system-language}}</option>
+          <option value="en" lang="en">English</option>
+          <option value="zh-CN" lang="zh-CN">简体中文</option>
+          <option value="ru" lang="ru">Русский</option>
+        </select>
+      </div>
+      <p class="callout warn" id="language-error" role="alert" hidden></p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-primary" type="submit">{{web-save}}</button></div>
+  </form>
+</dialog>
+
 <div class="overlay" id="settings" hidden onclick="if(event.target===this)closeSettings()">
   <div class="modal" role="dialog" aria-labelledby="settings-title">
     <div class="modal-head">
-      <h2 id="settings-title">⚙ AI 设置</h2>
-      <button class="modal-close" onclick="closeSettings()" aria-label="关闭">×</button>
+      <h2 id="settings-title">{{web-ai-settings}}</h2>
+      <button class="modal-close" onclick="closeSettings()" aria-label="{{web-close}}">×</button>
     </div>
     <div class="modal-body">
-      <div class="callout" id="st-intro">填好 API Key 后，右侧的 AI 助手和 <code>yunpao ask</code> 命令就能用了。只需要设置一次。</div>
-      <div class="callout warn" id="st-env" hidden>你目前用的是终端里的环境变量 <code>OPENAI_API_KEY</code>。在这里保存后，会优先使用这里的设置。</div>
+      <div class="callout" id="st-intro">{{web-ai-setup-intro}}</div>
+      <div class="callout warn" id="st-env" hidden>{{web-ai-setup-env}}</div>
 
       <div class="field">
-        <label>① 你的 Key 是哪里申请的？</label>
+        <label>① {{web-ai-provider}}</label>
         <div class="presets" id="presets"></div>
       </div>
 
       <div class="field">
-        <label for="st-key">② 粘贴 API Key</label>
+        <label for="st-key">② {{web-ai-key}}</label>
         <div class="key-row">
           <input id="st-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…" onchange="refreshModels()">
-          <button class="btn" type="button" onclick="toggleKey(this)">显示</button>
+          <button class="btn" type="button" onclick="toggleKey(this)">{{web-ai-key-show}}</button>
         </div>
-        <div class="hint" id="st-key-hint">一般以 sk- 开头。只保存在你这台电脑上，不会上传。</div>
-        <div class="hint">每次和 AI 对话时，会把这些发给上面的 AI 服务：服务器名称、显卡占用（别人的进程只发用户名和程序名，不发完整命令）、你自己任务的最近几行日志、项目里的脚本名。AI 分析失败原因时，还会发你自己的报错日志和出错位置附近的代码。</div>
+        <div class="hint" id="st-key-hint">{{web-ai-setup-key-hint}}</div>
+        <div class="hint">{{web-ai-setup-privacy}}</div>
       </div>
 
       <div class="field">
-        <label for="st-model">③ 模型</label>
+        <label for="st-model">③ {{web-ai-model}}</label>
         <select id="st-model-sel" onchange="onModelSel()"></select>
-        <input id="st-model" spellcheck="false" placeholder="输入模型名，例如 deepseek-chat" hidden>
-        <div class="hint" id="st-model-hint">不确定就用默认的第一个。</div>
+        <input id="st-model" spellcheck="false" placeholder="{{web-ai-setup-model-example}}" hidden>
+        <div class="hint" id="st-model-hint">{{web-ai-setup-model-hint}}</div>
       </div>
 
       <details>
-        <summary style="cursor:pointer;font-size:12px;color:var(--muted)">高级：API 地址</summary>
+        <summary style="cursor:pointer;font-size:12px;color:var(--muted)">{{web-ai-url}}</summary>
         <div class="field" style="margin-top:8px">
           <input id="st-url" spellcheck="false" placeholder="https://…/v1">
-          <div class="hint">选了上面的服务商会自动填好，一般不用改。</div>
+          <div class="hint">{{web-ai-setup-url-hint}}</div>
         </div>
       </details>
 
@@ -876,8 +897,8 @@ body.view-research .statusbar .research-only{display:block}
     </div>
     <div class="modal-foot">
       <span class="path" id="st-path" title=""></span>
-      <button class="btn" id="st-test" onclick="testSettings()">测试连接</button>
-      <button class="btn btn-primary" id="st-save" onclick="saveSettings()">保存</button>
+      <button class="btn" id="st-test" onclick="testSettings()">{{web-settings-test}}</button>
+      <button class="btn btn-primary" id="st-save" onclick="saveSettings()">{{web-save}}</button>
     </div>
   </div>
 </div>
@@ -885,56 +906,56 @@ body.view-research .statusbar .research-only{display:block}
 <!-- ── Research workflow ── -->
 <div class="rs-page" id="research">
   <aside class="rs-side">
-    <div class="sec-label sec-row">我的研究 <span><button class="sec-btn" onclick="researchLibrary.open()">档案与记忆</button> <button class="sec-btn" onclick="newTopicForm()">+ 新研究</button></span></div>
+    <div class="sec-label sec-row">{{web-my-research}} <span><button class="sec-btn" onclick="researchLibrary.open()">{{web-archives}}</button> <button class="sec-btn" onclick="newTopicForm()">+ {{web-new-topic}}</button></span></div>
     <div class="rs-topics" id="rs-topics"></div>
   </aside>
   <section class="rs-main" id="rs-main"></section>
   <aside class="rs-feed" id="rs-feed" hidden>
-    <div class="rs-feed-head"><span>详细过程</span><span class="sub" id="rs-feed-sub"></span>
-      <span class="sp"><button class="btn" id="rs-prompt-btn" onclick="showPrompt()" hidden title="yunpao 发给智能体的完整指令">提示词</button>
-      <button class="btn log-btn danger" id="rs-stop" onclick="stopStage()" hidden>■ 停止</button>
-      <button class="modal-close" onclick="closeFeed()" aria-label="收起详细过程">×</button></span></div>
-    <div class="rs-events" id="rs-events"><div class="ev-status" data-ph>还没有运行记录</div></div>
+    <div class="rs-feed-head"><span>{{web-run-details}}</span><span class="sub" id="rs-feed-sub"></span>
+      <span class="sp"><button class="btn" id="rs-prompt-btn" onclick="showPrompt()" hidden title="{{web-agent-prompt-full}}">{{web-prompt}}</button>
+      <button class="btn log-btn danger" id="rs-stop" onclick="stopStage()" hidden>■ {{web-stop}}</button>
+      <button class="modal-close" onclick="closeFeed()" aria-label="{{web-collapse-details}}">×</button></span></div>
+    <div class="rs-events" id="rs-events"><div class="ev-status" data-ph>{{web-no-runs}}</div></div>
   </aside>
 </div>
 
 <dialog class="lib-dialog" id="research-library" aria-labelledby="lib-title">
-  <div class="modal-head"><h2 id="lib-title">档案与记忆</h2><button type="button" class="modal-close" aria-label="关闭档案与记忆" onclick="this.closest('dialog').close()">×</button></div>
+  <div class="modal-head"><h2 id="lib-title">{{web-archives}}</h2><button type="button" class="modal-close" aria-label="{{web-archive-dialog-close}}" onclick="this.closest('dialog').close()">×</button></div>
   <div class="modal-body">
-    <nav class="lib-bar" aria-label="记忆范围"><button type="button" class="btn" id="lib-project" onclick="researchLibrary.open('archives')">项目实验档案</button><button type="button" class="btn" id="lib-personal" onclick="researchLibrary.open('memory')">个人记忆库</button></nav>
+    <nav class="lib-bar" aria-label="{{web-notes-scope}}"><button type="button" class="btn" id="lib-project" onclick="researchLibrary.open('archives')">{{web-archive-project}}</button><button type="button" class="btn" id="lib-personal" onclick="researchLibrary.open('memory')">{{web-memory-personal}}</button></nav>
     <div id="lib-content"></div><div id="lib-message" role="status" aria-live="polite"></div>
   </div>
 </dialog>
 
 <div class="overlay" id="rs-agents" hidden onclick="if(event.target===this)closeAgents()">
   <div class="modal modal-wide" role="dialog" aria-labelledby="rs-agents-title">
-    <div class="modal-head"><h2 id="rs-agents-title">每一步由哪个智能体来做</h2>
-      <button class="modal-close" onclick="closeAgents()" aria-label="关闭">×</button></div>
+    <div class="modal-head"><h2 id="rs-agents-title">{{web-agents-by-stage}}</h2>
+      <button class="modal-close" onclick="closeAgents()" aria-label="{{web-close}}">×</button></div>
     <div class="modal-body">
       <div class="field" id="rs-agent-rows"></div>
       <div class="hint" style="font-size:11px;color:var(--muted);line-height:1.6">
-        智能体是装在你电脑上的 AI 命令行工具（codex、claude、gemini、pi），用它们自己的登录和额度。可以让擅长构思的模型想 idea，让写代码严谨的做实验。<br>
-        想换模型或加参数：在下面的配置文件里加 <code>[agents.名字]</code>，写上 <code>command</code> 和 <code>format</code>（codex / claude / gemini / pi / text）。</div>
+        {{web-agent-settings-help}}<br>
+        {{web-agent-settings-custom}}</div>
       <div class="callout" id="rs-agents-status" hidden></div>
     </div>
     <div class="modal-foot"><span class="path" id="rs-agents-path"></span>
-      <button class="btn" onclick="closeAgents()">取消</button>
-      <button class="btn btn-primary" onclick="saveAgents()">保存</button></div>
+      <button class="btn" onclick="closeAgents()">{{web-cancel}}</button>
+      <button class="btn btn-primary" onclick="saveAgents()">{{web-save}}</button></div>
   </div>
 </div>
 
 <div class="overlay" id="rs-runs" hidden onclick="if(event.target===this)this.hidden=true">
   <div class="modal modal-wide" role="dialog" aria-labelledby="rs-runs-title" style="max-width:860px">
-    <div class="modal-head"><h2 id="rs-runs-title">运行记录</h2>
-      <button class="modal-close" onclick="document.getElementById('rs-runs').hidden=true" aria-label="关闭">×</button></div>
+    <div class="modal-head"><h2 id="rs-runs-title">{{web-run-history}}</h2>
+      <button class="modal-close" onclick="document.getElementById('rs-runs').hidden=true" aria-label="{{web-close}}">×</button></div>
     <div class="modal-body" id="rs-runs-body"></div>
   </div>
 </div>
 
 <div class="overlay" id="rs-prompt" hidden onclick="if(event.target===this)this.hidden=true">
   <div class="modal modal-wide" role="dialog" style="max-width:820px">
-    <div class="modal-head"><h2>这次运行发给智能体的提示词</h2>
-      <button class="modal-close" onclick="document.getElementById('rs-prompt').hidden=true" aria-label="关闭">×</button></div>
+    <div class="modal-head"><h2>{{web-run-prompt-title}}</h2>
+      <button class="modal-close" onclick="document.getElementById('rs-prompt').hidden=true" aria-label="{{web-close}}">×</button></div>
     <div class="modal-body"><pre class="rs-json" id="rs-prompt-text" style="max-height:65vh"></pre></div>
   </div>
 </div>
@@ -942,6 +963,41 @@ body.view-research .statusbar .research-only{display:block}
 <script>
 // The backend rejects state-changing requests without x-yunpao (blocks cross-site posts).
 const JSON_HEADERS = { 'Content-Type': 'application/json', 'x-yunpao': '1' };
+
+// Insert runtime values into a localized message, in the order chosen by the catalog.
+function localText(message, ...values) {
+  return message.replace(/%([1-9]\d*)/g, (token, index) => values[Number(index) - 1] ?? token);
+}
+
+// Set the saved preference each time the dialog opens.
+function openLanguageSettings() {
+  const form = document.getElementById('language-form');
+  form.elements.language.value = form.dataset.preference;
+  document.getElementById('language-error').hidden = true;
+  document.getElementById('language-settings').showModal();
+}
+
+// Save the preference independently of the AI settings, then render the new language.
+document.getElementById('language-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  const error = document.getElementById('language-error');
+  button.disabled = true;
+  error.hidden = true;
+  try {
+    const response = await fetch('/api/settings/language', {
+      method: 'POST', headers: JSON_HEADERS,
+      body: JSON.stringify({ language: form.elements.language.value }),
+    });
+    if (!response.ok) throw new Error(form.dataset.saveError);
+    location.reload();
+  } catch {
+    error.textContent = form.dataset.saveError;
+    error.hidden = false;
+    button.disabled = false;
+  }
+});
 async function postJSON(url, body) {
   const r = await fetch(url, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) });
   return r.json();
@@ -1050,10 +1106,10 @@ async function reload() {
   }
 }
 
-const OFFLINE_TEXT = '连不上 yunpao 后台：运行 yunpao ui 的那个终端可能已经关掉或按了 Ctrl+C。请在终端重新运行 yunpao ui，然后刷新这个页面。';
+const OFFLINE_TEXT = {{web-js-offline-text}};
 function setOnline(ok) {
   document.getElementById('pulse').classList.toggle('off', !ok);
-  document.getElementById('pulse').title = ok ? '已连接' : '后台已断开';
+  document.getElementById('pulse').title = ok ? {{web-js-connected}} : {{web-js-backend-disconnected}};
   document.getElementById('offline-msg').hidden = ok;
 }
 
@@ -1062,7 +1118,7 @@ function renderSidebar() {
   const sl = document.getElementById('server-list');
   sl.innerHTML = data.servers.map(s => `
     <div class="srv-item${selectedServer===s.id?' sel':''}" onclick="selectServer('${s.id}')">
-      <div class="srv-dot${gpuErr[s.id] ? ' down' : gpuData[s.id]?.length>0 ? ' up' : ''}" title="${gpuErr[s.id] ? '连不上' : ''}"></div>
+      <div class="srv-dot${gpuErr[s.id] ? ' down' : gpuData[s.id]?.length>0 ? ' up' : ''}" title="${gpuErr[s.id] ? {{web-js-server-unreachable}} : ''}"></div>
       <div class="srv-info">
         <div class="srv-name">${esc(s.label)}</div>
         <div class="srv-addr">${esc(s.user)}@${esc(s.host)}</div>
@@ -1085,7 +1141,7 @@ function selectServer(id) {
   selectedServer = id;
   renderSidebar();
   if (id in gpuData) renderGpu(gpuData[id], gpuErr[id]);
-  else document.getElementById('gpu-grid').innerHTML = '<div class="gpu-no">正在连接服务器…</div>';
+  else document.getElementById('gpu-grid').innerHTML = '<div class="gpu-no">{{web-server-connecting}}</div>';
   connectGpu(id);
   const srv = data.servers.find(s => s.id === id);
   document.getElementById('gpu-server-label').textContent = srv ? `— ${srv.label}` : '';
@@ -1144,11 +1200,11 @@ function renderGpu(gpus, error) {
   const grid = document.getElementById('gpu-grid');
   if (error) {
     const hint = /timed out|No route|Could not resolve|Network is unreachable/i.test(error)
-      ? '服务器没响应，可能需要连校园网或 VPN。'
+      ? {{web-js-server-connection-vpn}}
       : /Permission denied|Host key verification/i.test(error)
-      ? `这台服务器需要输密码登录。<br><button class="btn btn-primary" style="margin:8px 0" onclick="openLogin(selectedServer)">🔑 在这里登录</button>`
+      ? `{{web-server-needs-login}}<br><button class="btn btn-primary" style="margin:8px 0" onclick="openLogin(selectedServer)">{{web-server-login-here}}</button>`
       : '';
-    grid.innerHTML = `<div class="gpu-no gpu-err">连不上这台服务器。${hint}<br><code>${esc(error)}</code></div>`;
+    grid.innerHTML = `<div class="gpu-no gpu-err">{{web-server-cannot-connect}}${hint}<br><code>${esc(error)}</code></div>`;
     return;
   }
   if (!gpus || !gpus.length) {
@@ -1166,7 +1222,7 @@ function renderGpu(gpus, error) {
       <div class="gpu-procs">
         ${g.procs.map(p => `
           <div class="proc-row" title="${esc(`PID ${p.pid}${p.cmd ? ' · ' + p.cmd : ''}`)}">
-            <span class="proc-user${isMine(p) ? ' me' : ''}">${esc(isMine(p) ? '你' : (p.user || '?'))}</span>
+            <span class="proc-user${isMine(p) ? ' me' : ''}">${esc(isMine(p) ? {{web-js-user-self}} : (p.user || '?'))}</span>
             <span class="proc-name">${esc(p.cmd || p.name)}</span>
             <span class="proc-time">${p.elapsed_secs != null ? esc(fmtDur(p.elapsed_secs)) : ''}</span>
             <span class="proc-mem">${(p.mem_mib/1024).toFixed(1)}G</span>
@@ -1205,14 +1261,14 @@ function isMine(p, serverId = selectedServer) {
   return !!p.user && p.user === me;
 }
 function fmtDur(s) {
-  if (s < 60) return `${s}秒`;
-  if (s < 3600) return `${Math.floor(s / 60)}分钟`;
-  if (s < 86400) return `${Math.floor(s / 3600)}小时${Math.floor(s % 3600 / 60)}分`;
-  return `${Math.floor(s / 86400)}天${Math.floor(s % 86400 / 3600)}小时`;
+  if (s < 60) return localText({{web-js-duration-seconds}}, s);
+  if (s < 3600) return localText({{web-js-duration-minutes}}, Math.floor(s / 60));
+  if (s < 86400) return localText({{web-js-duration-hours}}, Math.floor(s / 3600), Math.floor(s % 3600 / 60));
+  return localText({{web-js-duration-days}}, Math.floor(s / 86400), Math.floor(s % 86400 / 3600));
 }
 // "xuyanbo、你" for the people using a GPU.
 function gpuOwners(g, serverId) {
-  const names = [...new Set(g.procs.filter(p => p.mem_mib > 50).map(p => isMine(p, serverId) ? '你' : (p.user || '未知')))];
+  const names = [...new Set(g.procs.filter(p => p.mem_mib > 50).map(p => isMine(p, serverId) ? {{web-js-user-self}} : (p.user || {{web-js-unknown}})))];
   return names.join('、');
 }
 
@@ -1232,17 +1288,17 @@ function statusOf(sid, name) {
   return taskStatus[sid]?.[name] || { state: statusLoaded ? 'unknown' : 'loading', exit_code: null };
 }
 function statusBadge(s) {
-  if (s.state === 'running') return '<span class="st st-run">● 运行中</span>';
-  if (s.state === 'done' && s.exit_code === 0) return '<span class="st st-ok">✓ 完成</span>';
-  if (s.state === 'done' && s.exit_code != null) return `<span class="st st-fail">✗ 失败（退出码 ${s.exit_code}）</span>`;
-  if (s.state === 'done') return '<span class="st st-stop">■ 已停止</span>';
+  if (s.state === 'running') return '<span class="st st-run">● {{web-running}}</span>';
+  if (s.state === 'done' && s.exit_code === 0) return '<span class="st st-ok">✓ {{web-complete}}</span>';
+  if (s.state === 'done' && s.exit_code != null) return `<span class="st st-fail">${esc(localText({{web-js-job-exit-code}}, s.exit_code))}</span>`;
+  if (s.state === 'done') return '<span class="st st-stop">■ {{web-stopped}}</span>';
   if (s.state === 'loading') return '<span class="st st-unk">…</span>';
-  if (s.state === 'gone') return '<span class="st st-unk">日志已清理</span>';
-  if (s.state === 'submitting') return '<span class="st st-run">⏳ 提交中（上传代码）</span>';
-  if (s.state === 'submit_failed') return '<span class="st st-fail">✗ 提交失败，没开始跑</span>';
-  if (s.state === 'interrupted') return '<span class="st st-fail">⚠ 提交中断</span>';
-  if (s.state === 'cancelled') return '<span class="st st-stop">已取消排队</span>';
-  return '<span class="st st-unk">? 连不上服务器</span>';
+  if (s.state === 'gone') return '<span class="st st-unk">{{web-job-log-removed}}</span>';
+  if (s.state === 'submitting') return '<span class="st st-run">{{web-job-uploading}}</span>';
+  if (s.state === 'submit_failed') return '<span class="st st-fail">{{web-job-never-started}}</span>';
+  if (s.state === 'interrupted') return '<span class="st st-fail">{{web-job-submit-interrupted}}</span>';
+  if (s.state === 'cancelled') return '<span class="st st-stop">{{web-job-queue-cancelled}}</span>';
+  return '<span class="st st-unk">{{web-job-server-offline}}</span>';
 }
 // No exit code means the wrapper was stopped (by the user): not a failure worth diagnosing.
 const failed = s => s.state === 'done' && s.exit_code != null && s.exit_code !== 0;
@@ -1254,22 +1310,22 @@ function renderTasks() {
   // Stable order: the backend's maps come back in random order on every refresh.
   rows.sort((a, b) => a.sess.server_label.localeCompare(b.sess.server_label) || a.task.name.localeCompare(b.task.name));
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="4" class="empty-row">还没有任务。点右上角「📤 提交任务」把代码交给服务器去跑。</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-row">{{web-jobs-empty}}</td></tr>';
     return;
   }
   tbody.innerHTML = rows.map(({ sess, task }) => {
     const s = statusOf(sess.id, task.name);
     const key = sess.id + '/' + task.name;
     const attrs = `data-session="${esc(sess.id)}" data-action="${esc(task.name)}"`;
-    const stopLabel = confirmStop === key ? '确认停止？' : (s.state === 'running' ? '停止' : '移除');
+    const stopLabel = confirmStop === key ? {{web-js-job-stop-confirm}} : (s.state === 'running' ? {{web-js-job-stop}} : {{web-js-job-remove}});
     return `
     <tr>
       <td style="color:var(--cyan)">${esc(task.name)}</td>
       <td>${esc(sess.server_label)}</td>
       <td>${statusBadge(s)}${s.state === 'running' ? gpuUseLine(key) : ''}</td>
       <td><div class="row-actions">
-        ${failed(s) ? `<button class="log-btn ai" data-op="diagnose" ${attrs}>✦ AI 分析</button>` : ''}
-        <button class="log-btn" data-op="logs" ${attrs}>日志</button>
+        ${failed(s) ? `<button class="log-btn ai" data-op="diagnose" ${attrs}>{{web-job-diagnose}}</button>` : ''}
+        <button class="log-btn" data-op="logs" ${attrs}>{{web-job-logs}}</button>
         <button class="log-btn${s.state === 'running' ? ' danger' : ''}" data-op="stop" ${attrs}>${stopLabel}</button>
       </div></td>
     </tr>`;
@@ -1296,7 +1352,7 @@ async function stopTask(sid, name) {
   confirmStop = null;
   try {
     const d = await postJSON('/api/jobs/stop', { session_id: sid, name });
-    if (!d.ok) appendMsg('ai', '停止失败：' + d.message, null);
+    if (!d.ok) appendMsg('ai', localText({{web-js-en-job-stop-error}}, d.message), null);
   } catch { setOnline(false); }
   if (openLog?.session_id === sid && openLog?.action === name) closeLogs();
   await reload();
@@ -1350,16 +1406,14 @@ async function loadGpuUsage() {
       if (gpuWarned.has(k)) return;
       gpuWarned.add(k);
       desktopNotify(title, body);
-      appendNotice(html, [{ label: '看日志', fn: () => openLogs(sess.id, u.name) }]);
+      appendNotice(html, [{ label: {{web-js-view-logs}}, fn: () => openLogs(sess.id, u.name) }]);
     };
     if (gpuState(u) === 'nogpu') warn('nogpu',
-      `⚠️ <code>${esc(u.name)}</code> 已经跑了 ${Math.round(u.elapsed_secs / 60)} 分钟，但<b>没有用到显卡</b>，很可能在 CPU 上跑（会慢很多）。`
-      + `常见原因：代码里没写 <code>.to("cuda")</code>，或者环境里装的是 CPU 版 torch。可以在提交窗口里看「训练前体检」。`,
-      `⚠️ ${u.name} 没在用显卡`, '可能在 CPU 上跑，会很慢');
+      esc(localText({{web-js-gpu-cpu-warning}}, u.name, Math.round(u.elapsed_secs / 60))),
+      localText({{web-js-gpu-cpu-title}}, u.name), {{web-js-gpu-cpu-body}});
     else if (gpuState(u) === 'idle') warn('idle',
-      `⚠️ <code>${esc(u.name)}</code> 占着 GPU ${u.on_gpu.map(g => g.gpu).join(', ')}（${fmtMem(u.on_gpu)}），但<b>已经 ${Math.round((Date.now() - u.zeroSince) / 60000)} 分钟没在计算</b>。`
-      + `可能卡在读数据、等输入，或者程序其实已经卡住了。看看日志有没有在动；不需要了就停掉，把卡让出来。`,
-      `⚠️ ${u.name} 占着显卡没在算`, '看看是不是卡住了');
+      esc(localText({{web-js-gpu-idle-warning}}, u.name, u.on_gpu.map(g => g.gpu).join(', '), fmtMem(u.on_gpu), Math.round((Date.now() - u.zeroSince) / 60000))),
+      localText({{web-js-gpu-idle-title}}, u.name), {{web-js-gpu-idle-body}});
   }
   gpuUse = next;
   renderTasks();
@@ -1370,15 +1424,15 @@ function gpuState(u) {
   return u.zeroSince && Date.now() - u.zeroSince >= IDLE_WARN_MS ? 'idle' : 'ok';
 }
 function fmtEta(sec) {
-  if (sec < 60) return '不到 1 分钟';
+  if (sec < 60) return {{web-js-duration-under-minute}};
   const m = Math.round(sec / 60);
-  return m < 60 ? `${m} 分钟` : `${Math.floor(m / 60)} 小时 ${m % 60} 分钟`;
+  return m < 60 ? localText({{web-js-duration-minutes}}, m) : localText({{web-js-duration-hours}}, Math.floor(m / 60), m % 60);
 }
 function progressLine(p) {
   if (!p) return '';
   const pct = Math.min(100, Math.round(p.done / p.total * 100));
-  const what = p.unit === 'epoch' ? `第 ${p.done}/${p.total} 轮` : `${p.done}/${p.total} 步`;
-  const eta = p.eta_secs != null ? ` · 预计还要 ${fmtEta(p.eta_secs)}${p.unit === 'epoch' ? '（按已用时间估算）' : ''}` : '';
+  const what = p.unit === 'epoch' ? localText({{web-js-progress-epoch}}, p.done, p.total) : localText({{web-js-progress-step}}, p.done, p.total);
+  const eta = p.eta_secs != null ? ` · ${localText({{web-js-progress-eta}}, fmtEta(p.eta_secs))}${p.unit === 'epoch' ? ' (' + {{web-js-progress-eta-elapsed}} + ')' : ''}` : '';
   return `<div class="gpu-use prog"><div class="progress"><i style="width:${pct}%"></i></div>${what}${eta}</div>`;
 }
 function gpuUseLine(key) {
@@ -1388,11 +1442,11 @@ function gpuUseLine(key) {
 }
 function gpuLine(u) {
   const st = gpuState(u);
-  if (st === 'nogpu') return '<div class="gpu-use warn">⚠ 没在用显卡</div>';
-  if (st === 'none') return u.expects_gpu ? '<div class="gpu-use">还没用到显卡（可能在下载模型或准备数据）</div>' : '';
+  if (st === 'nogpu') return '<div class="gpu-use warn">{{web-gpu-no-usage}}</div>';
+  if (st === 'none') return u.expects_gpu ? '<div class="gpu-use">{{web-gpu-waiting}}</div>' : '';
   const known = u.on_gpu.filter(g => g.sm != null);
-  const sm = known.length ? Math.max(...known.map(g => g.sm)) + '%' : '利用率读数暂缺';
-  return `<div class="gpu-use${st === 'idle' ? ' warn' : ''}">${st === 'idle' ? '⚠ 占着没在算 · ' : ''}GPU ${u.on_gpu.map(g => g.gpu).join(',')} · ${fmtMem(u.on_gpu)} · ${sm}</div>`;
+  const sm = known.length ? Math.max(...known.map(g => g.sm)) + '%' : {{web-js-gpu-no-samples}};
+  return `<div class="gpu-use${st === 'idle' ? ' warn' : ''}">${st === 'idle' ? {{web-js-gpu-idle-use}} : ''}GPU ${u.on_gpu.map(g => g.gpu).join(',')} · ${fmtMem(u.on_gpu)} · ${sm}</div>`;
 }
 
 // ── History ──────────────────────────────────────────────────────────────────
@@ -1415,20 +1469,20 @@ let historySynced = false, historySyncDone = false;
 async function syncHistory() {
   historySynced = true;
   const btn = document.getElementById('hist-sync'), msg = document.getElementById('hist-sync-msg');
-  btn.disabled = true; btn.textContent = '同步中…';
+  btn.disabled = true; btn.textContent = {{web-js-history-syncing}};
   let d = null;
   try { d = await postJSON('/api/history/sync', {}); } catch { setOnline(false); }
-  btn.disabled = false; btn.textContent = '⟳ 从服务器同步';
+  btn.disabled = false; btn.textContent = {{web-js-history-sync-button}};
   historySyncDone = true;
   if (!d) return renderHistory();
-  msg.textContent = (d.added ? `从服务器同步到 ${d.added} 条新记录。` : '已和服务器同步，没有遗漏的记录。')
-    + (d.failed.length ? ` 有 ${d.failed.length} 台服务器连不上，没同步：${d.failed.map(f => f.split(':')[0]).join('、')}。` : '');
+  msg.textContent = (d.added ? localText({{web-js-history-synced-count}}, d.added) : {{web-js-history-already-synced}})
+    + (d.failed.length ? ' ' + localText({{web-js-history-unreachable-servers}}, d.failed.length, d.failed.map(f => f.split(':')[0]).join(', ')) : '');
   if (d.added) loadHistory(); else renderHistory();
 }
 
 async function loadHistory() {
   const body = document.getElementById('history-body');
-  if (!historyItems.length) body.innerHTML = '<tr><td colspan="5" class="empty-row">读取中…</td></tr>';
+  if (!historyItems.length) body.innerHTML = '<tr><td colspan="5" class="empty-row">{{web-loading}}</td></tr>';
   try { historyItems = await (await fetch('/api/history')).json(); } catch { return; }
   histStatus = Object.fromEntries(historyItems.map(h => [h.run_id, h.status]));
   renderHistory();
@@ -1438,23 +1492,23 @@ async function loadHistory() {
 function fmtWhen(ts) {
   const d = new Date(ts * 1000), now = new Date();
   const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  return d.toDateString() === now.toDateString() ? `今天 ${hm}` : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
+  return d.toDateString() === now.toDateString() ? localText({{web-js-history-today}}, hm) : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
 }
-const envLabel = p => p ? p.replace(/\/+$/, '').split('/').pop() : '系统 Python';
+const envLabel = p => p ? p.replace(/\/+$/, '').split('/').pop() : {{web-js-system-python}};
 
 // "⬇ 已取回 3 个文件 · 今天 15:01", file names in the tooltip.
 function pullsLine(pulls) {
   if (!pulls?.length) return '';
   const files = [...new Set(pulls.flatMap(p => p.files))];
   const last = Math.max(...pulls.map(p => p.time));
-  return `<div class="hist-pull" title="${esc(files.join('\n'))}">⬇ 已取回 ${files.length} 个文件 · ${esc(fmtWhen(last))}</div>`;
+  return `<div class="hist-pull" title="${esc(files.join('\n'))}">${esc(localText({{web-js-history-download-count}}, files.length, fmtWhen(last)))}</div>`;
 }
 
 function sourceTag(h) {
   const tags = [];
-  if (h.source === 'cli') tags.push('终端');
-  if (h.source === 'server') tags.push('同步');
-  if (h.foreign) tags.push('其他项目/电脑');
+  if (h.source === 'cli') tags.push({{web-js-history-cli}});
+  if (h.source === 'server') tags.push({{web-js-history-synced}});
+  if (h.foreign) tags.push({{web-js-history-foreign}});
   return tags.map(t => `<span class="src-tag">${t}</span>`).join('');
 }
 
@@ -1463,19 +1517,18 @@ const NOT_RUN = new Set(['submitting', 'submit_failed', 'interrupted', 'cancelle
 
 // Raw ssh / rsync errors → what a beginner can act on.
 function friendlySubmitError(msg, serverLabel = '') {
-  if (/Permission denied|Host key verification/i.test(msg)) return `登录服务器失败：密码登录的服务器要先在左侧点「🔑 登录」${serverLabel ? `（${serverLabel}）` : ''}，或者在终端运行 ssh 登录一次。`;
-  if (/timed out|No route|Could not resolve|Network is unreachable|Connection refused/i.test(msg)) return '连不上服务器：校内服务器要连校园网或 VPN。';
-  if (/No space left|Disk quota/i.test(msg)) return '服务器磁盘满了（或超出配额），删掉一些旧文件再试。';
-  if (/主目录或更上层/.test(msg)) return msg;
-  if (/rsync/i.test(msg)) return '上传代码失败：' + msg;
+  if (/Permission denied|Host key verification/i.test(msg)) return localText({{web-js-en-login-history-error}}, serverLabel || '?');
+  if (/timed out|No route|Could not resolve|Network is unreachable|Connection refused/i.test(msg)) return {{web-js-en-server-needs-network}};
+  if (/No space left|Disk quota/i.test(msg)) return {{web-js-en-server-disk-full}};
+  if (/rsync/i.test(msg)) return localText({{web-js-en-job-upload-error}}, msg);
   return msg;
 }
 
 function historyReason(h) {
-  if (h.status.state === 'submit_failed') return `<div class="hist-err">原因：${esc(friendlySubmitError(h.error || '未知错误', h.server_label))}</div>`;
-  if (h.status.state === 'interrupted') return '<div class="hist-err">上传到一半时 yunpao ui 被关掉了，任务没有开始。点「再试一次」重新提交。</div>';
+  if (h.status.state === 'submit_failed') return `<div class="hist-err">${esc(localText({{web-js-en-job-failure-reason}}, friendlySubmitError(h.error || {{web-js-en-job-unknown-error}}, h.server_label)))}</div>`;
+  if (h.status.state === 'interrupted') return '<div class="hist-err">{{web-history-submit-interrupted}}</div>';
   if (h.status.state === 'cancelled') return `<div class="hist-note">${esc(h.error || '')}</div>`;
-  if (h.status.state === 'submitting') return '<div class="hist-note">正在把代码传到服务器，传完就开始跑。</div>';
+  if (h.status.state === 'submitting') return '<div class="hist-note">{{web-history-upload}}</div>';
   return '';
 }
 
@@ -1483,8 +1536,8 @@ function renderHistory() {
   const body = document.getElementById('history-body');
   if (!historyItems.length) {
     body.innerHTML = `<tr><td colspan="5" class="empty-row">${historySyncDone
-      ? '这个项目还没有任何提交记录，服务器上也没找到运行过的任务。<br>点右上角「📤 提交任务」跑一次；以后不管是网页、终端（yunpao run）还是别的电脑提交的，都会记在这里，成功失败都有。'
-      : '正在和服务器同步历史记录…'}</td></tr>`;
+      ? '{{web-history-empty}}'
+      : {{web-js-history-loading}}}</td></tr>`;
     return;
   }
   body.innerHTML = historyItems.map((h, i) => {
@@ -1496,10 +1549,10 @@ function renderHistory() {
       <td style="font-size:11px">${esc(where)}</td>
       <td>${statusBadge(h.status)}</td>
       <td><div class="row-actions">
-        ${failed(h.status) && !h.foreign ? `<button class="log-btn ai" data-op="diagnose" data-i="${i}">✦ AI 分析</button>` : ''}
-        ${h.status.state === 'submit_failed' ? `<button class="log-btn ai" data-op="ask" data-i="${i}">✦ 问 AI</button>` : ''}
-        ${h.run_id && !NOT_RUN.has(h.status.state) && h.status.state !== 'gone' ? `<button class="log-btn" data-op="logs" data-i="${i}">日志</button>` : ''}
-        ${h.status.state !== 'submitting' && !h.foreign ? `<button class="log-btn" data-op="rerun" data-i="${i}">${NOT_RUN.has(h.status.state) ? '↻ 再试一次' : '↻ 再跑一次'}</button>` : ''}
+        ${failed(h.status) && !h.foreign ? `<button class="log-btn ai" data-op="diagnose" data-i="${i}">{{web-job-diagnose}}</button>` : ''}
+        ${h.status.state === 'submit_failed' ? `<button class="log-btn ai" data-op="ask" data-i="${i}">{{web-job-ask}}</button>` : ''}
+        ${h.run_id && !NOT_RUN.has(h.status.state) && h.status.state !== 'gone' ? `<button class="log-btn" data-op="logs" data-i="${i}">{{web-job-logs}}</button>` : ''}
+        ${h.status.state !== 'submitting' && !h.foreign ? `<button class="log-btn" data-op="rerun" data-i="${i}">${NOT_RUN.has(h.status.state) ? {{web-js-job-retry}} : {{web-js-job-rerun}}}</button>` : ''}
       </div></td>
     </tr>`;
   }).join('');
@@ -1515,7 +1568,7 @@ document.getElementById('history-body').addEventListener('click', e => {
   else if (b.dataset.op === 'rerun') openSubmit({ serverId: h.server_id, command: h.command, name: h.name, gpus: h.gpus, pythonEnv: h.python_env });
   else if (b.dataset.op === 'ask') {
     const input = document.getElementById('chat-input');
-    input.value = `我在 ${h.server_label} 上提交任务「${h.name}」（${h.command}）失败了，还没开始跑。报错是：${h.error}\n这是什么意思？我该怎么办？`;
+    input.value = localText({{web-js-task-submit-question}}, h.server_label, h.name, h.command, h.error);
     sendChat();
   }
 });
@@ -1541,32 +1594,32 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function notifyFinished(sess, name, s) {
-  if (s.exit_code === 0) desktopNotify(`✅ ${name} 跑完了`, `${sess.server_label} · 可以取回结果了`);
-  else if (s.exit_code != null) desktopNotify(`⚠️ ${name} 失败了`, `${sess.server_label} · 退出码 ${s.exit_code}，打开看看 AI 的分析`);
+  if (s.exit_code === 0) desktopNotify(localText({{web-js-job-finished-title}}, name), localText({{web-js-job-finished-body}}, sess.server_label));
+  else if (s.exit_code != null) desktopNotify(localText({{web-js-job-failed-title}}, name), localText({{web-js-job-failed-body}}, sess.server_label, s.exit_code));
   if (s.exit_code === 0) {
-    appendNotice(`✅ 任务 <code>${esc(name)}</code> 在 ${esc(sess.server_label)} 上跑完了。`, [
-      { label: '⬇ 取回结果', fn: () => openResults(sess.id) },
-      { label: '看日志', fn: () => openLogs(sess.id, name) },
+    appendNotice(`${esc(localText({{web-js-job-finished-notice}}, name, sess.server_label))}`, [
+      { label: {{web-js-fetch-results-button}}, fn: () => openResults(sess.id) },
+      { label: {{web-js-view-logs}}, fn: () => openLogs(sess.id, name) },
     ]);
   } else if (s.exit_code != null) {
     // Start the diagnosis right away; the notice fills in as the AI writes.
     const n = appendNotice(
-      `⚠️ 任务 <code>${esc(name)}</code> 在 ${esc(sess.server_label)} 上失败了（退出码 ${s.exit_code}）。<div class="diag-live">✦ AI 正在读日志和代码分析原因…</div>`,
-      [{ label: '看日志', fn: () => openLogs(sess.id, name) }]);
+      `${esc(localText({{web-js-job-failed-notice}}, name, sess.server_label, s.exit_code))}<div class="diag-live">{{web-ai-diagnosis-progress}}</div>`,
+      [{ label: {{web-js-view-logs}}, fn: () => openLogs(sess.id, name) }]);
     const live = n.body.querySelector('.diag-live');
     fetchDiagnosis(sess.id, name, null, p => {
       if (p.summary) live.innerHTML = `✦ ${codeify(p.summary)}` + (p.cause ? `<div style="color:var(--muted)">${codeify(p.cause)}</div>` : '');
     }).then(d => {
       if (!d.ok) {
-        live.textContent = /No AI API key/i.test(d.message) ? '（还没有配置 AI 的 API Key，没法自动分析。点右上角「⚙ 设置」。）' : 'AI 分析失败：' + friendlyError(d.message);
+        live.textContent = /No AI API key/i.test(d.message) ? {{web-js-en-ai-key-required-job}} : localText({{web-js-en-ai-diagnosis-error}}, friendlyError(d.message));
         n.save();
         return;
       }
       const g = d.diagnosis;
       live.innerHTML = `✦ <b>${codeify(g.summary)}</b>` + (g.cause ? `<div>${codeify(g.cause)}</div>` : '');
       n.save();
-      const acts = [{ label: '查看怎么改', fn: () => openLogs(sess.id, name, true) }];
-      if (g.retry_command) acts.push({ label: '📤 改好后重新提交', fn: () => openSubmit({ serverId: sess.server_id, command: g.retry_command, name }) });
+      const acts = [{ label: {{web-js-logs-diagnosis-fix}}, fn: () => openLogs(sess.id, name, true) }];
+      if (g.retry_command) acts.push({ label: {{web-js-job-submit-fix}}, fn: () => openSubmit({ serverId: sess.server_id, command: g.retry_command, name }) });
       n.setActions(acts);
     });
   }
@@ -1603,7 +1656,7 @@ function fetchDiagnosis(sid, name, run, onPartial) {
         job.listeners.forEach(f => f(p));
       } else if (type === 'done') result = d;
     })
-    .then(() => result || { ok: false, message: 'AI 没有返回结果' },
+    .then(() => result || { ok: false, message: {{web-js-en-ai-diagnosis-empty}} },
           () => { setOnline(false); return { ok: false, message: OFFLINE_TEXT }; })
     .then(r => { delete diagInflight[key]; if (r.ok) diagCache[key] = r; return r; });
   return job.promise;
@@ -1615,7 +1668,7 @@ async function openLogs(sid, name, diagnose = false, run = null, when = '') {
   openLog = { session_id: sid, action: name, run };
   document.getElementById('log-panel').hidden = false;
   document.getElementById('log-title').textContent = name + (when ? ` · ${when}` : '');
-  document.getElementById('log-viewer').textContent = '读取日志中…';
+  document.getElementById('log-viewer').textContent = {{web-js-logs-loading}};
   document.getElementById('diag').hidden = true;
   renderLogState();
   document.getElementById('log-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1649,9 +1702,9 @@ async function refreshLog() {
     const d = await (await fetch(`/api/logs?${q}`)).json();
     if (!sameLog(session_id, action, run)) return;
     const atBottom = lv.scrollHeight - lv.scrollTop - lv.clientHeight < 30;
-    lv.textContent = d.lines.join('\n') || '（日志还是空的）';
+    lv.textContent = d.lines.join('\n') || {{web-js-logs-empty}};
     if (atBottom || lv.textContent.length < 2000) lv.scrollTop = lv.scrollHeight;
-  } catch { lv.textContent = '读取日志失败。'; }
+  } catch { lv.textContent = {{web-js-en-logs-read-error}}; }
 }
 // Follow the log of a running task.
 setInterval(() => {
@@ -1671,7 +1724,7 @@ async function runDiagnose() {
   box.hidden = false;
   const key = diagKey(sid, name, run);
   if (diagCache[key]) return renderDiagnosis(diagCache[key], sid, name);
-  box.innerHTML = '<div class="diag-sum cursor">✦ AI 正在读日志和代码分析原因…</div>';
+  box.innerHTML = '<div class="diag-sum cursor">{{web-ai-diagnosis-progress}}</div>';
   const d = await fetchDiagnosis(sid, name, run, p => {
     if (!sameLog(sid, name, run) || !p.summary) return;
     box.innerHTML = `<div class="diag-sum cursor">✦ ${codeify(p.summary)}</div>` + (p.cause ? `<div class="diag-cause">${codeify(p.cause)}</div>` : '');
@@ -1679,8 +1732,8 @@ async function runDiagnose() {
   if (!sameLog(sid, name, run)) return;
   if (!d.ok) {
     box.innerHTML = /No AI API key/i.test(d.message)
-      ? '还没有配置 AI 的 API Key。点右上角「⚙ 设置」填一下就能用了。'
-      : `<div>AI 分析失败：${esc(friendlyError(d.message))}</div>`;
+      ? {{web-js-en-ai-key-required}}
+      : `<div>${esc(localText({{web-js-en-ai-diagnosis-error}}, friendlyError(d.message)))}</div>`;
     return;
   }
   renderDiagnosis(d, sid, name);
@@ -1696,7 +1749,7 @@ function renderDiagnosis(d, sid, name) {
     <div class="diag-sum">✦ ${codeify(g.summary)}</div>
     ${g.cause ? `<div class="diag-cause">${codeify(g.cause)}</div>` : ''}
     ${g.steps?.length ? `<ol>${g.steps.map(x => `<li>${codeify(x)}</li>`).join('')}</ol>` : ''}
-    ${g.retry_command ? `<div class="diag-retry"><button class="btn btn-primary" id="diag-retry">📤 改好后用这个命令重新提交</button><code></code></div>` : ''}`;
+    ${g.retry_command ? `<div class="diag-retry"><button class="btn btn-primary" id="diag-retry">{{web-job-submit-fix-command}}</button><code></code></div>` : ''}`;
   if (g.retry_command) {
     box.querySelector('.diag-retry code').textContent = g.retry_command;
     const sess = data.sessions.find(x => x.id === sid);
@@ -1727,10 +1780,10 @@ function injectContext() {
   const ctx = buildGpuContext();
   const input = document.getElementById('chat-input');
   if (ctx) {
-    input.value = '分析我当前的 GPU 使用情况，我在做什么？有什么需要注意的吗？';
+    input.value = {{web-js-ai-gpu-question}};
     input.focus();
   } else {
-    input.value = '我当前有哪些会话和任务？';
+    input.value = {{web-js-ai-jobs-question}};
     input.focus();
   }
 }
@@ -1773,12 +1826,12 @@ async function sendChat() {
   live.remove();
   if (err) {
     if (/No AI API key/i.test(err)) {
-      appendMsg('ai', '还没有配置 API Key，点右上角「⚙ 设置」填一下就能用了。', null);
+      appendMsg('ai', {{web-js-en-ai-key-required-chat}}, null);
       openSettings();
-    } else appendMsg('ai', '出错了：' + friendlyError(err), null);
+    } else appendMsg('ai', localText({{web-js-en-ai-chat-error}}, friendlyError(err)), null);
     return;
   }
-  if (!final) { appendMsg('ai', 'AI 没有返回内容，请再问一次。', null); return; }
+  if (!final) { appendMsg('ai', {{web-js-en-ai-chat-empty}}, null); return; }
   appendMsg('ai', final.reply, final.command, final.job);
   chatHistory.push({ role: 'user', content: msg });
   chatHistory.push({ role: 'assistant', content: final.reply
@@ -1845,13 +1898,13 @@ function appendJobCard(container, job) {
   const card = document.createElement('div');
   card.className = 'job-card';
   const dl = document.createElement('dl');
-  for (const [k, v] of [['服务器', job.server], ['命令', job.command], ['显卡', job.gpus ? `${job.gpus} 张空闲的卡（自动挑）` : '不指定'], ['任务名', job.name || '—']]) {
+  for (const [k, v] of [[{{web-js-server}}, job.server], [{{web-js-job-command}}, job.command], [{{web-js-job-gpu}}, job.gpus ? localText({{web-js-job-suggested-gpus}}, job.gpus) : {{web-js-job-gpu-unset}}], [{{web-js-job-name}}, job.name || '—']]) {
     const dt = document.createElement('dt'); dt.textContent = k;
     const dd = document.createElement('dd'); dd.textContent = v;
     dl.append(dt, dd);
   }
   const b = document.createElement('button'); b.className = 'btn btn-primary'; b.type = 'button';
-  b.textContent = '📤 填入提交表单';
+  b.textContent = {{web-js-job-insert-form}};
   b.onclick = () => {
     const srv = data.servers.find(s => s.label === job.server) || data.servers.find(s => s.label.toLowerCase() === String(job.server).toLowerCase());
     openSubmit({ serverId: srv?.id, command: job.command, gpuCount: job.gpus || 0, name: job.name });
@@ -1866,12 +1919,12 @@ function appendMsg(role, text, cmd, job, restoring = false) {
   div.className = 'msg ' + role;
   if (!restoring) { chatLog.push({ role, text, cmd: cmd || null, job: job || null }); saveChat(); }
   let html = `<div class="bubble">${role === 'ai' ? md(text) : esc(text).replace(/\n/g,'<br>')}</div>`;
-  if (cmd) html += `<div class="cmd-block"><span class="cmd-text">$ ${esc(cmd)}</span><button class="cmd-copy" type="button">复制</button></div>`;
+  if (cmd) html += `<div class="cmd-block"><span class="cmd-text">$ ${esc(cmd)}</span><button class="cmd-copy" type="button">{{web-copy-cmd-html}}</button></div>`;
   div.innerHTML = html;
   if (cmd) {
     div.querySelector('.cmd-copy').onclick = e => {
       const b = e.currentTarget;
-      const done = () => { b.textContent = '已复制 ✓'; setTimeout(() => b.textContent = '复制', 1500); };
+      const done = () => { b.textContent = {{web-js-copy-cmd-done}}; setTimeout(() => b.textContent = {{web-js-copy-cmd}}, 1500); };
       navigator.clipboard.writeText(cmd).then(done).catch(() => {
         const r = document.createRange(); r.selectNodeContents(div.querySelector('.cmd-text'));
         getSelection().removeAllRanges(); getSelection().addRange(r);
@@ -1900,7 +1953,7 @@ function scriptCommand(f) { return f.endsWith('.sh') ? `bash ${f}` : `python ${f
 // Started in the home directory: a submit would upload everything, SSH keys included.
 function tooBroadNotice() {
   if (!projectInfo?.too_broad) return false;
-  appendNotice(`⛔ ${esc(projectInfo.too_broad)}<br>在终端里按 Ctrl+C 关掉 yunpao ui，然后运行：<code>cd 你的项目文件夹 && yunpao ui</code>`, []);
+  appendNotice(`⛔ ${esc(projectInfo.too_broad)}<br>{{web-project-unsafe-hint}}`, []);
   return true;
 }
 
@@ -1908,7 +1961,7 @@ async function openSubmit(prefill = {}) {
   if (!projectInfo) await loadProject();
   if (tooBroadNotice()) return;
   if (!data.servers.length) {
-    appendNotice('还没有服务器。先点左侧「+ 从 SSH 导入」把服务器加进来。', [{ label: '+ 从 SSH 导入', fn: openImport }]);
+    appendNotice({{web-js-no-servers-import}}, [{ label: {{web-js-ssh-import-button}}, fn: openImport }]);
     return;
   }
   if (!projectInfo) await loadProject();
@@ -1924,7 +1977,7 @@ async function openSubmit(prefill = {}) {
     b.textContent = c; b.onclick = () => { document.getElementById('sb-cmd').value = c; nameTouched = false; autoName(); scheduleCheck(); };
     picks.append(b);
   }
-  if (!cmds.length) picks.innerHTML = '<span class="hint">项目文件夹里没找到 .py / .sh 文件，直接在下面输入命令。</span>';
+  if (!cmds.length) picks.innerHTML = '<span class="hint">{{web-job-no-scripts}}</span>';
 
   document.getElementById('sb-cmd').value = prefill.command || '';
   document.getElementById('sb-check').hidden = true;
@@ -1955,7 +2008,7 @@ let submitting = false;
 function closeSubmit() {
   if (submitting) {
     const st = document.getElementById('sb-status');
-    if (!/关闭/.test(st.dataset.note || '')) { st.dataset.note = '关闭'; st.insertAdjacentHTML('beforeend', '<div class="hint">正在上传，传完再关；想看别的可以先切到别处，这个窗口会保留。</div>'); }
+    if (!st.dataset.uploadWarning) { st.dataset.uploadWarning = 'true'; st.insertAdjacentHTML('beforeend', '<div class="hint">{{web-job-upload-in-progress}}</div>'); }
     return;
   }
   document.getElementById('submit').hidden = true; pruneGpu();
@@ -1979,7 +2032,7 @@ const envPrefKey = sid => `yunpao-env-${data.project_id}-${sid}`;
 async function loadEnvs(sid) {
   const sel = document.getElementById('sb-env');
   const hint = document.getElementById('sb-env-hint');
-  sel.innerHTML = '<option>读取服务器上的 Python 环境…</option>';
+  sel.innerHTML = '<option>{{web-job-env-loading}}</option>';
   sel.disabled = true;
   let envs = envCache[sid];
   if (!envs) {
@@ -1987,13 +2040,13 @@ async function loadEnvs(sid) {
       const d = await (await fetch(`/api/envs?${new URLSearchParams({ server_id: sid })}`)).json();
       envs = d.ok ? d.envs : [];
       if (d.ok) envCache[sid] = envs;
-      else hint.textContent = '读取不到这台服务器上的环境，会用系统自带的 Python。';
+      else hint.textContent = {{web-js-python-env-unavailable}};
     } catch { envs = []; }
   }
   if (document.getElementById('sb-server').value !== sid) return;
   sel.innerHTML = envs.length
-    ? envs.map(e => `<option value="${esc(e.path || '')}">${esc(e.kind === 'system' ? `系统自带 · ${e.version}` : `${e.name}（${e.kind} · ${e.version}）`)}</option>`).join('')
-    : '<option value="">系统自带 Python</option>';
+    ? envs.map(e => `<option value="${esc(e.path || '')}">${esc(e.kind === 'system' ? `{{web-system-python}} · ${e.version}` : `${e.name}（${e.kind} · ${e.version}）`)}</option>`).join('')
+    : '<option value="">{{web-system-python-option}}</option>';
   let remembered = null;
   try { remembered = localStorage.getItem(envPrefKey(sid)); } catch {}
   const want = pendingEnv !== undefined ? pendingEnv : remembered;
@@ -2003,8 +2056,8 @@ async function loadEnvs(sid) {
   scheduleCheck();   // the env (and server) decide which packages are there
   const n = envs.filter(e => e.kind !== 'system').length;
   hint.textContent = n
-    ? `这台服务器上找到 ${n} 个 conda / venv 环境。装过依赖（torch 等）的环境要选对，否则会报 ModuleNotFoundError。会按项目记住你的选择。`
-    : '这台服务器上没找到 conda / venv 环境，会用系统自带的 Python。';
+    ? localText({{web-js-python-env-count}}, n)
+    : {{web-js-python-env-none}};
 }
 function rememberEnv() {
   const sid = document.getElementById('sb-server').value;
@@ -2022,10 +2075,10 @@ async function runCheck() {
   const box = document.getElementById('sb-check');
   const command = document.getElementById('sb-cmd').value.trim();
   const env = document.getElementById('sb-env');
-  if (!command || env.disabled) { box.hidden = !command; if (command) box.innerHTML = '<div class="check-head">训练前体检：等 Python 环境读完…</div>'; return; }
+  if (!command || env.disabled) { box.hidden = !command; if (command) box.innerHTML = '<div class="check-head">{{web-check-wait}}</div>'; return; }
   const my = ++checkReq;
   box.hidden = false;
-  box.innerHTML = '<div class="check-head">训练前体检：检查中…</div>';
+  box.innerHTML = '<div class="check-head">{{web-check-running}}</div>';
   let d;
   try {
     d = await postJSON('/api/jobs/check', { server_id: document.getElementById('sb-server').value, command, python_env: env.value || null, gpus: selectedGpus.size,
@@ -2033,14 +2086,14 @@ async function runCheck() {
   } catch { if (my === checkReq) box.hidden = true; return; }
   if (my !== checkReq) return;
   const bad = d.checks.filter(c => c.level === 'bad').length, warn = d.checks.filter(c => c.level === 'warn').length;
-  const head = bad ? `训练前体检：发现 ${bad} 个会让任务失败的问题` + (warn ? `，${warn} 个提醒` : '')
-    : warn ? `训练前体检：${warn} 个提醒，可以提交但建议看一下` : '训练前体检：没发现问题 ✓';
+  const head = bad ? localText({{web-js-check-errors}}, bad, warn)
+    : warn ? localText({{web-js-check-warnings}}, warn) : {{web-js-check-passed}};
   lastChecks = d.checks;
   box.innerHTML = `<div class="check-head">${esc(head)}</div>` + d.checks.map((c, i) => `
     <div class="chk ${c.level}">
       <span class="ico">${{ ok: '✓', warn: '!', bad: '✗', info: 'i' }[c.level]}</span>
       <div><div class="t">${codeify(c.title)}</div>${c.detail ? `<div class="d">${codeify(c.detail)}</div>` : ''}
-      ${c.install ? `<div class="chk-install"><button class="btn btn-warn" data-chk="${i}" onclick="installPkgs(this)">帮我装上 ${esc(c.install.join(' '))}</button><pre class="pip-log" hidden></pre></div>` : ''}</div>
+      ${c.install ? `<div class="chk-install"><button class="btn btn-warn" data-chk="${i}" onclick="installPkgs(this)">${esc(localText({{web-js-check-install}}, c.install.join(' ')))}</button><pre class="pip-log" hidden></pre></div>` : ''}</div>
     </div>`).join('');
 }
 
@@ -2052,7 +2105,7 @@ async function installPkgs(btn) {
   const log = btn.parentElement.querySelector('.pip-log');
   const big = c.install.some(p => ['torch', 'tensorflow', 'jax'].includes(p));
   btn.disabled = true;
-  btn.textContent = big ? '安装中…（torch 这类大包要几分钟，关掉网页也会继续装）' : '安装中…';
+  btn.textContent = big ? {{web-js-check-install-big}} : {{web-js-check-install-working}};
   log.hidden = false; log.textContent = '';
   const add = t => { log.textContent += t + '\n'; log.scrollTop = log.scrollHeight; };
   let result = null;
@@ -2065,14 +2118,14 @@ async function installPkgs(btn) {
       if (type === 'line') add(data.text);
       else result = { type, ...data };
     });
-  } catch { result = { type: 'error', message: '连不上本地 yunpao' }; }
+  } catch { result = { type: 'error', message: {{web-js-en-check-install-offline}} }; }
   if (result?.type === 'done' && result.ok) {
-    btn.textContent = '装好了 ✓ 重新体检中…';
+    btn.textContent = {{web-js-check-install-done}};
     setTimeout(runCheck, 800);
   } else {
     btn.disabled = false;
-    btn.textContent = '重试安装';
-    add(result?.type === 'done' ? `安装失败（pip 退出码 ${result.code}）。可以把上面的报错复制给 AI 助手问问。` : `出错了：${result?.message || '连接中断'}`);
+    btn.textContent = {{web-js-check-install-retry}};
+    add(result?.type === 'done' ? localText({{web-js-en-check-install-failed}}, result.code) : localText({{web-js-en-ai-chat-error}}, result?.message || {{web-js-en-connection-lost}}));
   }
 }
 
@@ -2081,21 +2134,21 @@ let previewReq = 0;
 async function loadUploadPreview(sid) {
   const box = document.getElementById('sb-upload');
   const my = ++previewReq;
-  const ignoreNote = projectInfo?.has_gitignore ? ' .gitignore 里列出的文件不会上传（数据集如果被忽略了，服务器上就找不到）。' : '';
+  const ignoreNote = projectInfo?.has_gitignore ? {{web-js-upload-ignore}} : '';
   box.className = 'callout';
-  box.textContent = '正在计算这次要上传哪些文件…';
+  box.textContent = {{web-js-upload-estimating}};
   let d;
   try { d = await postJSON('/api/jobs/preview', { server_id: sid }); } catch { return; }
   if (my !== previewReq) return;
-  if (!d.ok) { box.textContent = '提交时会先把项目文件夹上传到服务器（只传有变化的文件）。' + ignoreNote; return; }
-  if (!d.files) { box.textContent = '代码和服务器上的一致，这次不用上传，提交后马上开始跑。'; return; }
+  if (!d.ok) { box.textContent = {{web-js-upload-project-note}} + ignoreNote; return; }
+  if (!d.files) { box.textContent = {{web-js-upload-no-changes}}; return; }
   const big = d.bytes > 200 * 1024 * 1024;
   const risky = d.sensitive?.length || d.junk_dir;
   box.className = 'callout' + (big || risky ? ' warn' : '');
   box.innerHTML = (d.junk_dir ? `<div class="upload-big">⚠️ ${esc(d.junk_dir)}</div>` : '')
-    + (d.sensitive?.length ? `<div class="upload-big">⚠️ 这些看起来是密码 / 密钥文件，也会传到服务器上：<b>${d.sensitive.map(esc).join('、')}</b>。不需要的话写进 .gitignore（服务器上别人可能看得到）。</div>` : '')
-    + `这次要上传 <b>${d.files}</b> 个文件，共 <b>${fmtSize(d.bytes)}</b>。`
-    + (big ? '<span class="upload-big"> ⚠️ 比较大，可能要传很久。用不到的数据集、模型可以写进 .gitignore 跳过。</span>' : '')
+    + (d.sensitive?.length ? `<div class="upload-big">${esc(localText({{web-js-upload-sensitive}}, d.sensitive.join(', ')))}</div>` : '')
+    + `${esc(localText({{web-js-upload-estimate}}, d.files, fmtSize(d.bytes)))}`
+    + (big ? '<span class="upload-big">{{web-upload-large}}</span>' : '')
     + esc(ignoreNote)
     + (big || d.files > 3 ? `<ul class="upload-list">${d.largest.slice(0, big ? 5 : 3).map(([p, n]) => `<li>${esc(p)} · ${fmtSize(n)}</li>`).join('')}</ul>` : '');
 }
@@ -2115,9 +2168,9 @@ function renderGpuPicks() {
   const hint = document.getElementById('sb-gpu-hint');
   const gpus = gpuData[id];
   box.replaceChildren();
-  if (gpuErr[id]) { hint.textContent = '连不上这台服务器，看不到显卡。可以先不选，直接提交会失败的话请先解决连接问题。'; return; }
-  if (!gpus) { hint.textContent = '正在读取这台服务器的显卡…'; return; }
-  if (!gpus.length) { hint.textContent = '这台服务器没有检测到 NVIDIA 显卡，任务会用 CPU 跑。'; return; }
+  if (gpuErr[id]) { hint.textContent = {{web-js-gpus-unreachable}}; return; }
+  if (!gpus) { hint.textContent = {{web-js-gpus-loading}}; return; }
+  if (!gpus.length) { hint.textContent = {{web-js-gpus-none}}; return; }
   if (pendingGpuList) {
     pendingGpuList.filter(i => gpus.some(g => g.index === i)).forEach(i => selectedGpus.add(i));
     pendingGpuList = null;
@@ -2135,18 +2188,18 @@ function renderGpuPicks() {
     const t = document.createElement('b'); t.textContent = `GPU ${g.index}`;
     const owners = gpuOwners(g, id);
     b.append(t, document.createTextNode(isFree(g)
-      ? `${(g.mem_total/1024).toFixed(0)}G 显存`
-      : `${owners ? owners + ' 在用' : '占用'} · ${(g.mem_used/1024).toFixed(1)}/${(g.mem_total/1024).toFixed(0)}G`));
+      ? localText({{web-js-gpu-memory-gb}}, (g.mem_total/1024).toFixed(0))
+      : `${owners ? localText({{web-js-gpu-owner}}, owners) : {{web-js-gpu-memory-used}}} · ${(g.mem_used/1024).toFixed(1)}/${(g.mem_total/1024).toFixed(0)}G`));
     b.title = g.profile ? `${g.name}\n${g.profile.blurb}` : g.name;
     b.onclick = () => { selectedGpus.has(g.index) ? selectedGpus.delete(g.index) : selectedGpus.add(g.index); renderGpuPicks(); scheduleCheck(); };
     box.append(b);
   }
   const free = gpus.filter(isFree).length;
   const busyPicked = [...selectedGpus].some(i => { const g = gpus.find(x => x.index === i); return g && !isFree(g); });
-  hint.textContent = (selectedGpus.size ? `已选 GPU ${[...selectedGpus].sort((a,b)=>a-b).join(', ')}。` : '不选就由程序自己决定（通常会用 GPU 0，可能和别人抢卡）。')
-    + ` 现在有 ${free} 张空闲。`
-    + (busyPicked ? ' ⚠️ 你选了别人正在用的卡，显存可能不够。' : '')
-    + (hint.dataset.short ? ' 空闲的卡不够 AI 建议的数量，已尽量挑了。' : '');
+  hint.textContent = (selectedGpus.size ? localText({{web-js-gpus-picked}}, [...selectedGpus].sort((a,b)=>a-b).join(', ')) : {{web-js-gpus-no-choice}})
+    + ' ' + localText({{web-js-gpus-free-count}}, free)
+    + (busyPicked ? {{web-js-gpus-busy-picked}} : '')
+    + (hint.dataset.short ? {{web-js-gpus-short}} : '');
   delete hint.dataset.short;
   // What each picked card is good for (or, before picking, the distinct models on this server).
   const shown = selectedGpus.size ? gpus.filter(g => selectedGpus.has(g.index)) : gpus;
@@ -2163,15 +2216,15 @@ async function doSubmit() {
   const st = document.getElementById('sb-status');
   const go = document.getElementById('sb-go');
   const fail = msg => { st.className = 'callout err'; st.textContent = msg; st.hidden = false; };
-  if (!command) return fail('先填要运行的命令，或点上面的文件名。');
-  if (!/^[A-Za-z0-9._-]+$/.test(name)) return fail('任务名只能用英文字母、数字、-、_ 和 .');
+  if (!command) return fail({{web-js-submit-command-required}});
+  if (!/^[A-Za-z0-9._-]+$/.test(name)) return fail({{web-js-submit-name-invalid}});
   askNotifyPermission();
   if (document.getElementById('sb-wait').checked) return enqueue(server_id, command, name);
   setTimeout(loadHistory, 800);   // the attempt shows up as 「提交中」 right away
-  submitting = true; delete document.getElementById('sb-status').dataset.note;
-  go.disabled = true; go.textContent = '提交中…';
+  submitting = true; delete document.getElementById('sb-status').dataset.uploadWarning;
+  go.disabled = true; go.textContent = {{web-js-submit-working}};
   st.className = 'callout'; st.hidden = false;
-  const phaseText = { check: '检查服务器和同名任务…', upload: '准备上传代码…', start: '在服务器上启动任务…' };
+  const phaseText = { check: {{web-js-submit-check-server}}, upload: {{web-js-submit-prepare}}, start: {{web-js-submit-start}} };
   st.textContent = phaseText.check;
   const python_env = document.getElementById('sb-env').value || null;
   let d = null;
@@ -2181,36 +2234,36 @@ async function doSubmit() {
       else if (type === 'upload') {
         const pct = e.bytes_total ? e.bytes_done / e.bytes_total * 100 : (e.total ? e.done / e.total * 100 : 100);
         st.innerHTML = e.total
-          ? `上传代码：${e.done} / ${e.total} 个文件 · ${fmtSize(e.bytes_done)} / ${fmtSize(e.bytes_total)}<div class="progress"><i style="width:${pct.toFixed(1)}%"></i></div>`
+          ? `${esc(localText({{web-js-submit-upload-progress}}, e.done, e.total, fmtSize(e.bytes_done), fmtSize(e.bytes_total)))}<div class="progress"><i style="width:${pct.toFixed(1)}%"></i></div>`
             + (e.file ? `<div class="hint">${esc(e.file)}</div>` : '')
-          : '代码没有变化，不用上传。';
+          : {{web-js-submit-upload-skipped}};
       } else if (type === 'done') d = e;
     });
-  } catch { submitting = false; setOnline(false); go.disabled = false; go.textContent = '提交'; return fail(OFFLINE_TEXT); }
+  } catch { submitting = false; setOnline(false); go.disabled = false; go.textContent = {{web-js-job-send}}; return fail(OFFLINE_TEXT); }
   submitting = false;
-  go.disabled = false; go.textContent = '提交';
+  go.disabled = false; go.textContent = {{web-js-job-send}};
   loadHistory();
-  if (!d) return fail('提交没有完成，请再试一次。');
+  if (!d) return fail({{web-js-en-submit-no-response}});
   if (d.code === 'running') {
     // Two runs with one name would share a log file, so suggest a fresh name instead.
     const taken = new Set(data.sessions.flatMap(s => s.tasks.map(t => t.name)));
     let i = 2; while (taken.has(`${name}-${i}`)) i++;
     document.getElementById('sb-name').value = `${name}-${i}`; nameTouched = true;
-    return fail(`${d.message}。已把任务名改成「${name}-${i}」，再点一次「提交」就会另开一个；想替换旧的，就先在任务列表里停止它。`);
+    return fail(localText({{web-js-en-submit-new-name}}, d.message, `${name}-${i}`));
   }
   if (!d.ok) {
     const srv = data.servers.find(s => s.id === server_id);
-    if (/Permission denied|Host key verification/i.test(d.message)) return fail(`登录这台服务器失败。先在左侧点「🔑 登录」（${srv?.label || ''}）登录一次，再回来提交。（${d.message}）`);
-    if (/timed out|No route|Could not resolve/i.test(d.message)) return fail(`连不上这台服务器，可能需要连校园网或 VPN。（${d.message}）`);
-    return fail('提交失败：' + d.message);
+    if (/Permission denied|Host key verification/i.test(d.message)) return fail(localText({{web-js-en-submit-login-required}}, srv?.label || '?', d.message));
+    if (/timed out|No route|Could not resolve/i.test(d.message)) return fail(localText({{web-js-en-submit-network-error}}, d.message));
+    return fail(localText({{web-js-en-submit-failed}}, d.message));
   }
   closeSubmit();
   rememberEnv();
   const srv = data.servers.find(s => s.id === server_id);
   const envName = document.getElementById('sb-env').selectedOptions[0]?.textContent || '';
-  appendNotice(`📤 已把 <code>${esc(name)}</code> 提交到 ${esc(srv?.label || '')}`
+  appendNotice(`${esc(localText({{web-js-submit-ok}}, name, srv?.label || '?'))}`
     + (selectedGpus.size ? `（GPU ${[...selectedGpus].join(', ')}）` : '')
-    + (python_env ? `，用 ${esc(envName)}` : '') + '，下面的日志会自动刷新。', []);
+    + (python_env ? ' · ' + esc(localText({{web-js-submit-python-env}}, envName)) : '') + ' ' + {{web-js-submit-logs-refresh}}, []);
   await reload();
   await loadStatus();
   if (tasksView === 'history') loadHistory();
@@ -2222,7 +2275,7 @@ function syncWait() {
   const on = document.getElementById('sb-wait').checked;
   document.getElementById('sb-wait-hint').hidden = !on;
   if (on && selectedGpus.size) document.getElementById('sb-wait-n').value = selectedGpus.size;
-  document.getElementById('sb-go').textContent = on ? '加入排队' : '提交';
+  document.getElementById('sb-go').textContent = on ? {{web-js-queue-add}} : {{web-js-job-send}};
 }
 
 async function enqueue(server_id, command, name) {
@@ -2236,7 +2289,7 @@ async function enqueue(server_id, command, name) {
   closeSubmit();
   rememberEnv();
   const srv = data.servers.find(s => s.id === server_id);
-  appendNotice(`⏳ <code>${esc(name)}</code> 在排队：${esc(srv?.label || '')} 上一有 ${n} 张空卡就自动开跑，到时会通知你。`, []);
+  appendNotice(`${esc(localText({{web-js-queue-added}}, name, srv?.label || '?', n))}`, []);
   loadQueue();
 }
 
@@ -2250,13 +2303,13 @@ async function loadQueue() {
     queueSeen[q.id] = q.state;
     if (first || was === q.state) continue;
     if (q.state === 'started') {
-      desktopNotify(`🚀 ${q.name} 开始跑了`, `${q.server_label} · GPU ${q.gpus.join(', ')}`);
-      appendNotice(`🚀 排队的 <code>${esc(q.name)}</code> 等到了空卡（GPU ${q.gpus.join(', ')}），已经在 ${esc(q.server_label)} 上开跑。`,
-        [{ label: '看日志', fn: () => openLogs(q.session_id, q.name) }]);
+      desktopNotify(localText({{web-js-queue-started-title}}, q.name), `${q.server_label} · GPU ${q.gpus.join(', ')}`);
+      appendNotice(`${esc(localText({{web-js-queue-started-notice}}, q.name, q.server_label, q.gpus.join(', ')))}`,
+        [{ label: {{web-js-view-logs}}, fn: () => openLogs(q.session_id, q.name) }]);
       reload().then(loadStatus);
     } else if (q.state === 'failed') {
-      desktopNotify(`⚠️ ${q.name} 排到了但没提交成功`, q.message);
-      appendNotice(`⚠️ 排队的 <code>${esc(q.name)}</code> 等到了空卡，但提交失败：${esc(q.message)}`, []);
+      desktopNotify(localText({{web-js-en-queue-failed-title}}, q.name), q.message);
+      appendNotice(`${esc(localText({{web-js-en-queue-failed-notice}}, q.name, q.message))}`, []);
     }
   }
   renderQueue();
@@ -2266,12 +2319,12 @@ function renderQueue() {
   const box = document.getElementById('queue-box');
   const show = queueItems.filter(q => q.state !== 'started');
   box.hidden = !show.length;
-  const label = { waiting: '⏳ 排队中', starting: '🚀 正在提交', failed: '⚠️ 提交失败' };
+  const label = { waiting: {{web-js-queue-waiting}}, starting: {{web-js-queue-starting}}, failed: {{web-js-queue-failed}} };
   box.innerHTML = show.map(q => `
     <div class="queue-item ${q.state}">
-      <div><b>${esc(q.name)}</b> <span class="muted">· ${esc(q.server_label)} · 等 ${q.want} 张空卡 · ${esc(fmtWhen(q.created))} 加入</span>
+      <div><b>${esc(q.name)}</b> <span class="muted">· ${esc(localText({{web-js-queue-summary}}, q.server_label, q.want, fmtWhen(q.created)))}</span>
         <div class="muted">${label[q.state] || q.state}${q.message ? '：' + esc(q.message) : ''}</div></div>
-      ${q.state !== 'starting' ? `<button class="log-btn${q.state === 'waiting' ? ' danger' : ''}" data-q="${q.id}">${q.state === 'waiting' ? '取消排队' : '移除'}</button>` : ''}
+      ${q.state !== 'starting' ? `<button class="log-btn${q.state === 'waiting' ? ' danger' : ''}" data-q="${q.id}">${q.state === 'waiting' ? {{web-js-queue-cancel}} : {{web-js-job-remove}}}</button>` : ''}
     </div>`).join('');
 }
 document.getElementById('queue-box').addEventListener('click', async e => {
@@ -2296,12 +2349,12 @@ async function openResults(sessionId) {
   const withWork = data.sessions;
   const sel = document.getElementById('rs-session');
   if (!withWork.length) {
-    appendNotice('还没有在任何服务器上跑过任务，所以没有可以取回的结果。', [{ label: '📤 提交任务', fn: () => openSubmit() }]);
+    appendNotice({{web-js-results-no-jobs}}, [{ label: {{web-js-submit-button}}, fn: () => openSubmit() }]);
     return;
   }
-  sel.innerHTML = withWork.map(s => `<option value="${esc(s.id)}">${esc(s.server_label)} · ${esc(s.name)}${s.is_current ? '（当前）' : ''}</option>`).join('');
+  sel.innerHTML = withWork.map(s => `<option value="${esc(s.id)}">${esc(s.server_label)} · ${esc(s.name)}${s.is_current ? {{web-js-current-job}} : ''}</option>`).join('');
   sel.value = sessionId || (withWork.find(s => s.is_current) || withWork[0]).id;
-  document.getElementById('rs-dir').textContent = '保存到 ' + (projectInfo?.dir || '项目文件夹');
+  document.getElementById('rs-dir').textContent = localText({{web-js-save-to-path}}, projectInfo?.dir || {{web-js-project-folder-label}});
   document.getElementById('rs-preview').replaceChildren();
   document.getElementById('results').hidden = false;
   loadResults();
@@ -2312,13 +2365,13 @@ async function loadResults() {
   const sid = document.getElementById('rs-session').value;
   const list = document.getElementById('rs-list');
   const st = document.getElementById('rs-status');
-  list.innerHTML = '<div class="host-row done">正在读取服务器上的文件…</div>';
+  list.innerHTML = '<div class="host-row done">{{web-results-loading}}</div>';
   st.hidden = true;
   let d;
   try { d = await (await fetch(`/api/results?${new URLSearchParams({ session_id: sid })}`)).json(); }
   catch { setOnline(false); list.innerHTML = ''; return; }
   if (document.getElementById('rs-session').value !== sid) return;
-  if (!d.ok) { list.innerHTML = ''; st.className = 'callout err'; st.textContent = '读取失败：' + d.message; st.hidden = false; return; }
+  if (!d.ok) { list.innerHTML = ''; st.className = 'callout err'; st.textContent = localText({{web-js-en-results-fetch-error}}, d.message); st.hidden = false; return; }
   resultFiles = d.files;
   // Pre-select only what a job wrote (not uploads / stale copies / datasets), and nothing huge.
   resultChecked = new Set(d.files.filter(f => (f.state === 'new' || f.state === 'changed') && f.produced && f.size < 1 << 30).map(f => f.path));
@@ -2331,7 +2384,7 @@ function renderResults() {
   const shown = resultFiles.filter(f => all || f.state === 'new' || f.state === 'changed');
   list.replaceChildren();
   if (!shown.length) {
-    list.innerHTML = `<div class="host-row done">${resultFiles.length ? '没有新文件：服务器上的文件你电脑上都有了。' : '服务器上这个工作目录是空的。'}</div>`;
+    list.innerHTML = `<div class="host-row done">${resultFiles.length ? {{web-js-results-no-new}} : {{web-js-results-folder-empty}}}</div>`;
   }
   for (const f of shown) {
     const row = document.createElement('label'); row.className = 'rs-row';
@@ -2340,10 +2393,10 @@ function renderResults() {
     const p = document.createElement('span'); p.className = 'rs-path'; p.textContent = f.path; p.title = f.path;
     const tag = document.createElement('span');
     tag.className = 'st ' + (f.state === 'new' ? 'st-run' : f.state === 'changed' ? 'st-ok' : 'st-unk');
-    tag.textContent = { new: '新', changed: '服务器上更新', local_newer: '你本地改过' }[f.state] || '相同';
-    if (f.state === 'local_newer') row.title = '你在本地改过这个文件，比服务器上的新。勾选也不会被覆盖。';
-    if (f.state === 'new' && !f.produced) { tag.textContent = '旧文件'; tag.className = 'st st-unk'; row.title = '不是最近一次运行产生的：可能是以前上传、你本地已经删掉的文件，之前几次运行的输出，或者手动放到服务器上的数据。需要的话自己勾选。'; }
-    else if (f.size >= 1 << 30 && !resultChecked.has(f.path)) row.title = '文件超过 1GB，默认没勾选，需要的话自己勾选。';
+    tag.textContent = { new: {{web-js-results-new}}, changed: {{web-js-results-changed}}, local_newer: {{web-js-results-local-newer}} }[f.state] || {{web-js-results-same}};
+    if (f.state === 'local_newer') row.title = {{web-js-results-no-overwrite}};
+    if (f.state === 'new' && !f.produced) { tag.textContent = {{web-js-results-old-file}}; tag.className = 'st st-unk'; row.title = {{web-js-results-old-file-hint}}; }
+    else if (f.size >= 1 << 30 && !resultChecked.has(f.path)) row.title = {{web-js-results-large-file-hint}};
     const sz = document.createElement('span'); sz.className = 'rs-size'; sz.textContent = fmtSize(f.size);
     row.append(cb, p, tag, sz); list.append(row);
   }
@@ -2353,7 +2406,7 @@ function updatePullBtn() {
   const n = resultChecked.size;
   const b = document.getElementById('rs-go');
   b.disabled = !n;
-  b.textContent = n ? `下载选中的 ${n} 个文件` : '下载选中的文件';
+  b.textContent = n ? localText({{web-js-results-download-count}}, n) : {{web-js-results-download-selected}};
 }
 
 async function doPull() {
@@ -2362,14 +2415,14 @@ async function doPull() {
   const st = document.getElementById('rs-status');
   const b = document.getElementById('rs-go');
   const big = resultFiles.filter(f => resultChecked.has(f.path)).reduce((n, f) => n + f.size, 0);
-  b.disabled = true; b.textContent = '下载中…';
-  st.className = 'callout'; st.textContent = `正在下载 ${paths.length} 个文件（共 ${fmtSize(big)}）…`; st.hidden = false;
+  b.disabled = true; b.textContent = {{web-js-results-downloading}};
+  st.className = 'callout'; st.textContent = localText({{web-js-results-downloading-count}}, paths.length, fmtSize(big)); st.hidden = false;
   let d;
   try { d = await postJSON('/api/results/pull', { session_id: sid, paths }); }
   catch { setOnline(false); updatePullBtn(); return; }
-  if (!d.ok) { st.className = 'callout err'; st.textContent = '下载失败：' + d.message; updatePullBtn(); return; }
+  if (!d.ok) { st.className = 'callout err'; st.textContent = localText({{web-js-en-results-download-error}}, d.message); updatePullBtn(); return; }
   st.className = 'callout ok';
-  st.textContent = `✓ 已下载 ${d.pulled.length} 个文件到项目文件夹。可以预览的在下面。`;
+  st.textContent = localText({{web-js-results-download-done}}, d.pulled.length);
   showPreviews(d.pulled);
   await loadResults();
   st.hidden = false;
@@ -2389,7 +2442,7 @@ async function showPreviews(paths) {
     } else if (/\.(txt|csv|tsv|log|json|md|ya?ml|out)$/i.test(p)) {
       try {
         const t = await (await fetch(url)).json();
-        const pre = document.createElement('pre'); pre.textContent = t.text || '（空文件）';
+        const pre = document.createElement('pre'); pre.textContent = t.text || {{web-js-results-empty-file}};
         fig.append(cap, pre); box.append(fig);
       } catch {}
     }
@@ -2421,21 +2474,21 @@ function emptyServersCard() {
   const fresh = (sshHosts || []).filter(h => !h.imported);
   if (fresh.length) {
     return `<div class="empty-card">
-      <span>在你的 SSH 配置里发现 <strong>${fresh.length}</strong> 台服务器：<strong>${fresh.map(h => esc(h.alias)).join('、')}</strong></span>
-      <button class="btn btn-primary" onclick="openImport()">一键导入</button>
+      <span>${esc(localText({{web-js-ssh-hosts-found}}, fresh.length, fresh.map(host => host.alias).join(', ')))}</span>
+      <button class="btn btn-primary" onclick="openImport()">{{web-ssh-import-shortcut}}</button>
     </div>`;
   }
   return `<div class="empty-card">
-    <span>还没有服务器。填上管理员给你的地址、账号和密码就能用。</span>
-    <button class="btn btn-primary" onclick="openLogin()">🔑 登录服务器</button>
+    <span>{{web-ssh-empty-setup}}</span>
+    <button class="btn btn-primary" onclick="openLogin()">{{web-server-login-title}}</button>
   </div>`;
 }
 
 function renderHostList() {
   const box = document.getElementById('host-list');
-  if (!sshHosts) { box.innerHTML = '<div class="host-row done">读取中…</div>'; return; }
+  if (!sshHosts) { box.innerHTML = '<div class="host-row done">{{web-loading}}</div>'; return; }
   if (!sshHosts.length) {
-    box.innerHTML = '<div class="host-row done">~/.ssh/config 里没有找到服务器。</div>';
+    box.innerHTML = '<div class="host-row done">{{web-ssh-config-empty}}</div>';
     document.getElementById('im-go').disabled = true;
     return;
   }
@@ -2446,7 +2499,7 @@ function renderHostList() {
         <div class="host-alias">${esc(h.alias)}</div>
         <div class="host-addr">${esc(h.user)}@${esc(h.hostname)}:${h.port}</div>
       </div>
-      ${h.imported ? '<span class="host-tag">已添加 ✓</span>' : ''}
+      ${h.imported ? '<span class="host-tag">{{web-ssh-imported-tag}}</span>' : ''}
     </label>`).join('');
   updateImportBtn();
 }
@@ -2459,7 +2512,7 @@ function updateImportBtn() {
   const n = selectedAliases().length;
   const btn = document.getElementById('im-go');
   btn.disabled = n === 0;
-  btn.textContent = n ? `导入 ${n} 台` : '导入';
+  btn.textContent = n ? localText({{web-js-ssh-import-count}}, n) : {{web-js-ssh-import-go}};
 }
 
 async function openImport() {
@@ -2477,7 +2530,7 @@ function loadScript(src) {
 }
 async function openTerminal() {
   if (!data.servers.length) {
-    appendNotice('还没有服务器。先在左侧「🔑 登录」或「+ 从 SSH 导入」。', [{ label: '🔑 登录', fn: () => openLogin() }]);
+    appendNotice({{web-js-ssh-no-servers}}, [{ label: {{web-js-login-button}}, fn: () => openLogin() }]);
     return;
   }
   const sel = document.getElementById('term-server');
@@ -2509,13 +2562,13 @@ function connectTerminal() {
   const id = document.getElementById('term-server').value;
   const label = data.servers.find(s => s.id === id)?.label || '';
   term.reset();
-  term.write(`\x1b[2m正在连接 ${label}…\x1b[0m\r\n`);
+  term.write(`\x1b[2m${localText({{web-js-terminal-connecting}}, label)}\x1b[0m\r\n`);
   termFit.fit();
   const ws = new WebSocket(`ws://${location.host}/api/terminal/${encodeURIComponent(id)}?cols=${term.cols}&rows=${term.rows}`);
   ws.binaryType = 'arraybuffer';
   ws.serverId = id;
   ws.onmessage = e => term.write(typeof e.data === 'string' ? e.data : new Uint8Array(e.data));
-  ws.onclose = () => { if (termWs === ws) term.write('\r\n\x1b[2m[已断开，点「↻ 重连」重新连接]\x1b[0m\r\n'); };
+  ws.onclose = () => { if (termWs === ws) term.write('\r\n\x1b[2m' + {{web-js-terminal-closed}} + '\x1b[0m\r\n'); };
   termWs = ws;
   term.focus();
 }
@@ -2529,11 +2582,11 @@ function openLogin(serverId = null) {
   document.getElementById('lg-new').hidden = !!srv;
   const ex = document.getElementById('lg-existing');
   ex.hidden = !srv;
-  if (srv) ex.innerHTML = `登录 <b>${esc(srv.label)}</b>（${esc(srv.user)}@${esc(srv.host)}）`;
+  if (srv) ex.textContent = localText({{web-js-ssh-login-target}}, srv.label, srv.user, srv.host);
   for (const id of ['lg-pw']) document.getElementById(id).value = '';
   document.getElementById('lg-hostkey').hidden = true;
   document.getElementById('lg-status').hidden = true;
-  document.getElementById('lg-go').textContent = '登录';
+  document.getElementById('lg-go').textContent = {{web-js-login}};
   document.getElementById('lg-go').disabled = false;
   document.getElementById('login').hidden = false;
   document.getElementById(srv ? 'lg-pw' : 'lg-host').focus();
@@ -2552,22 +2605,22 @@ async function doLogin(acceptHostKey) {
     user: document.getElementById('lg-user').value.trim(),
     port: +document.getElementById('lg-port').value || 22,
   });
-  if (!loginServer && (!body.host || !body.user)) return show('请填服务器地址和用户名。');
+  if (!loginServer && (!body.host || !body.user)) return show({{web-js-ssh-login-missing}});
   // Key-based servers only need the fingerprint confirmed: an empty password is fine.
-  go.disabled = true; go.textContent = '登录中…';
-  show('正在连接服务器…', false);
+  go.disabled = true; go.textContent = {{web-js-ssh-login-working}};
+  show({{web-js-server-connecting}}, false);
   let d;
   try { d = await postJSON('/api/login', body); }
-  catch { setOnline(false); go.disabled = false; go.textContent = '登录'; return show(OFFLINE_TEXT); }
-  go.disabled = false; go.textContent = '登录';
+  catch { setOnline(false); go.disabled = false; go.textContent = {{web-js-login}}; return show(OFFLINE_TEXT); }
+  go.disabled = false; go.textContent = {{web-js-login}};
   if (d.code === 'hostkey') {
     // First contact: ssh wants the person to vouch for the server's identity.
     st.hidden = true;
     const hk = document.getElementById('lg-hostkey');
     hk.hidden = false;
-    hk.innerHTML = `${esc(d.message)}它的指纹是：<br><code>${esc(d.fingerprint)}</code><br>`
-      + `如果管理员给过你指纹，对一下是否一致；在校内第一次连接通常可以直接确认。`
-      + `<br><button type="button" class="btn btn-primary" style="margin-top:6px" onclick="doLogin(true)">确认是这台服务器，继续登录</button>`;
+    hk.innerHTML = `${esc(d.message)}<br>{{web-ssh-fingerprint}}<br><code>${esc(d.fingerprint)}</code><br>`
+      + `{{web-ssh-fingerprint-check}}`
+      + `<br><button type="button" class="btn btn-primary" style="margin-top:6px" onclick="doLogin(true)">{{web-ssh-trust-host}}</button>`;
     return;
   }
   if (!d.ok) return show(d.message);
@@ -2578,7 +2631,7 @@ async function doLogin(acceptHostKey) {
   if (gpuSources[id]) { gpuSources[id].close(); delete gpuSources[id]; }
   selectServer(id);
   const srv = data.servers.find(s => s.id === id);
-  appendNotice(`🔑 已登录 <b>${esc(srv?.label || '')}</b>。4 小时内不用再输密码，现在可以直接提交任务了。`, [{ label: '📤 提交任务', fn: () => openSubmit({ serverId: id }) }]);
+  appendNotice(`${esc(localText({{web-js-ssh-login-done}}, srv?.label || '?'))}`, [{ label: {{web-js-submit-button}}, fn: () => openSubmit({ serverId: id }) }]);
 }
 
 function closeImport() {
@@ -2597,7 +2650,7 @@ async function doImport() {
     })).json();
     if (!d.ok) throw new Error(d.message);
     st.className = 'callout ok';
-    st.textContent = d.added.length ? `✓ 已导入：${d.added.join('、')}` : '这些服务器之前已经导入过了。';
+    st.textContent = d.added.length ? localText({{web-js-ssh-import-done}}, d.added.join(', ')) : {{web-js-ssh-import-already}};
     st.hidden = false;
     await reload();
     await loadSshHosts();
@@ -2605,7 +2658,7 @@ async function doImport() {
     setTimeout(closeImport, 1200);
   } catch (e) {
     st.className = 'callout err';
-    st.textContent = '导入失败：' + e.message;
+    st.textContent = localText({{web-js-en-ssh-import-fail}}, e.message);
     st.hidden = false;
     btn.disabled = false;
   }
@@ -2613,13 +2666,13 @@ async function doImport() {
 
 // ── Settings ─────────────────────────────────────────────────────────────────
 const PRESETS = [
-  { id: 'sjtu',     label: '交大 SJTU',  url: 'https://models.sjtu.edu.cn/api/v1',
+  { id: 'sjtu',     label: {{web-js-ai-provider-sjtu}},  url: 'https://models.sjtu.edu.cn/api/v1',
     models: ['deepseek-chat', 'deepseek-reasoner'] },
   { id: 'deepseek', label: 'DeepSeek',  url: 'https://api.deepseek.com/v1',
     models: ['deepseek-chat', 'deepseek-reasoner'] },
   { id: 'openai',   label: 'OpenAI',    url: 'https://api.openai.com/v1',
     models: ['gpt-4o-mini', 'gpt-4o'] },
-  { id: 'custom',   label: '其他',       url: '', models: [] },
+  { id: 'custom',   label: {{web-js-ai-provider-other}},       url: '', models: [] },
 ];
 let settingsInfo = null;
 
@@ -2641,14 +2694,14 @@ function pickPreset(id, keepModel) {
   if (p.url) document.getElementById('st-url').value = p.url;
   if (id === 'custom') document.querySelector('#settings details').open = true;
   fillModels(p.models, keepModel ? document.getElementById('st-model').value : (p.models[0] || ''));
-  document.getElementById('st-model-hint').textContent = '不确定就用默认的第一个。';
+  document.getElementById('st-model-hint').textContent = {{web-js-ai-model-default-hint}};
   refreshModels();
 }
 
 function fillModels(models, want) {
   const sel = document.getElementById('st-model-sel');
   sel.innerHTML = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')
-    + `<option value="${CUSTOM_MODEL}">其他（手动输入）</option>`;
+    + `<option value="${CUSTOM_MODEL}">{{web-ai-model-custom}}</option>`;
   sel.hidden = models.length === 0;
   setModel(want);
 }
@@ -2660,22 +2713,22 @@ async function refreshModels() {
   if (!p.api_key && needsNewKey(p)) return;
   const my = ++modelsReq;
   const hint = document.getElementById('st-model-hint');
-  hint.textContent = '正在查询你的 Key 能用哪些模型…';
+  hint.textContent = {{web-js-ai-model-loading}};
   try {
     const d = await (await fetch('/api/settings/models', {
       method: 'POST', headers: JSON_HEADERS,
       body: JSON.stringify({ api_key: p.api_key, base_url: p.base_url, model: '' }),
     })).json();
     if (my !== modelsReq) return;
-    if (!d.ok || !d.models.length) { hint.textContent = '没能获取模型列表，先用下面的默认选项。'; return; }
+    if (!d.ok || !d.models.length) { hint.textContent = {{web-js-ai-model-fallback}}; return; }
     const preset = presetFor(p.base_url).models;
     const current = document.getElementById('st-model').value;
     const want = d.models.includes(current) ? current
       : preset.find(m => d.models.includes(m)) || d.models[0];
     fillModels(d.models, want);
-    hint.textContent = `已从服务商获取 ${d.models.length} 个你可以用的模型。不确定就用 ${preset[0] && d.models.includes(preset[0]) ? preset[0] : '默认选中的'}。`;
+    hint.textContent = localText({{web-js-ai-model-count}}, d.models.length, preset[0] && d.models.includes(preset[0]) ? preset[0] : {{web-js-ai-model-default}});
   } catch {
-    if (my === modelsReq) hint.textContent = '没能获取模型列表，先用下面的默认选项。';
+    if (my === modelsReq) hint.textContent = {{web-js-ai-model-fallback}};
   }
 }
 
@@ -2707,7 +2760,7 @@ async function loadSettings() {
   } catch { return; }
   const btn = document.getElementById('settings-btn');
   btn.classList.toggle('btn-warn', settingsInfo.key_source === 'none');
-  btn.textContent = settingsInfo.key_source === 'none' ? '⚙ 设置 API Key' : '⚙ 设置';
+  btn.textContent = settingsInfo.key_source === 'none' ? btn.dataset.keyLabel : btn.dataset.label;
 }
 
 async function openSettings() {
@@ -2719,9 +2772,9 @@ async function openSettings() {
   // Brand-new user (nothing configured anywhere) → suggest SJTU; otherwise keep what they have.
   const fresh = s.key_source === 'none' && s.base_url === 'https://api.openai.com/v1';
   pickPreset(fresh ? 'sjtu' : presetFor(s.base_url).id, !fresh);
-  document.getElementById('st-key').placeholder = s.key_hint ? `已保存：${s.key_hint}（留空 = 不修改）` : 'sk-…';
+  document.getElementById('st-key').placeholder = s.key_hint ? localText({{web-js-ai-key-saved}}, s.key_hint) : 'sk-…';
   document.getElementById('st-env').hidden = s.key_source !== 'env';
-  document.getElementById('st-path').textContent = s.path ? '保存到 ' + s.path : '';
+  document.getElementById('st-path').textContent = s.path ? localText({{web-js-save-to-path}}, s.path) : '';
   document.getElementById('st-path').title = s.path || '';
   showStatus(null);
   document.getElementById('settings').hidden = false;
@@ -2735,7 +2788,7 @@ function closeSettings() {
 function toggleKey(btn) {
   const el = document.getElementById('st-key');
   el.type = el.type === 'password' ? 'text' : 'password';
-  btn.textContent = el.type === 'password' ? '显示' : '隐藏';
+  btn.textContent = el.type === 'password' ? {{web-js-password-show}} : {{web-js-password-hide}};
 }
 
 function settingsPayload() {
@@ -2760,48 +2813,48 @@ function showStatus(kind, text) {
 }
 
 function friendlyError(msg) {
-  if (/403|not allowed to access model|model_access_denied/i.test(msg)) return '你的 Key 没有这个模型的使用权限，换下拉框里的其他模型试试。';
-  if (/401|unauthori|invalid.*key|incorrect api key/i.test(msg)) return 'Key 不对或已失效，请检查有没有复制完整（前后不要有空格）。';
-  if (/404/.test(msg)) return '找不到这个接口：API 地址或模型名可能写错了。';
-  if (/model/i.test(msg) && /not|exist|found/i.test(msg)) return '这个模型名不可用，换一个试试。';
-  if (/reach|connect|dns|timed? ?out/i.test(msg)) return '连不上服务器：检查网络；交大的接口可能需要校园网或 VPN。';
+  if (/403|not allowed to access model|model_access_denied/i.test(msg)) return {{web-js-en-ai-model-forbidden}};
+  if (/401|unauthori|invalid.*key|incorrect api key/i.test(msg)) return {{web-js-en-ai-key-invalid}};
+  if (/404/.test(msg)) return {{web-js-en-ai-endpoint-missing}};
+  if (/model/i.test(msg) && /not|exist|found/i.test(msg)) return {{web-js-en-ai-model-unavailable}};
+  if (/reach|connect|dns|timed? ?out/i.test(msg)) return {{web-js-en-ai-provider-unreachable}};
   return msg;
 }
 
 async function testSettings() {
   const p = settingsPayload();
-  if (!p.api_key && needsNewKey(p)) { showStatus('err', settingsInfo?.key_hint ? '换了服务商，请粘贴这个服务商的 API Key。' : '请先粘贴 API Key。'); return; }
+  if (!p.api_key && needsNewKey(p)) { showStatus('err', settingsInfo?.key_hint ? {{web-js-ai-key-new-provider}} : {{web-js-ai-key-missing}}); return; }
   const btn = document.getElementById('st-test');
-  btn.disabled = true; btn.textContent = '测试中…';
-  showStatus('callout', '正在连接，大约几秒钟…');
+  btn.disabled = true; btn.textContent = {{web-js-ai-test-running}};
+  showStatus('callout', {{web-js-ai-test-wait}});
   try {
     const d = await (await fetch('/api/settings/test', {
       method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(p),
     })).json();
-    d.ok ? showStatus('ok', '✓ 连接成功！记得点「保存」。')
+    d.ok ? showStatus('ok', {{web-js-ai-test-success}})
          : showStatus('err', '✗ ' + friendlyError(d.message));
   } catch (e) {
     showStatus('err', '✗ ' + e.message);
   } finally {
-    btn.disabled = false; btn.textContent = '测试连接';
+    btn.disabled = false; btn.textContent = {{web-js-ai-test-button}};
   }
 }
 
 async function saveSettings() {
   const p = settingsPayload();
-  if (!p.api_key && needsNewKey(p)) { showStatus('err', settingsInfo?.key_hint ? '换了服务商，请粘贴这个服务商的 API Key。' : '请先粘贴 API Key。'); return; }
+  if (!p.api_key && needsNewKey(p)) { showStatus('err', settingsInfo?.key_hint ? {{web-js-ai-key-new-provider}} : {{web-js-ai-key-missing}}); return; }
   const btn = document.getElementById('st-save');
   btn.disabled = true;
   try {
     const d = await (await fetch('/api/settings', {
       method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(p),
     })).json();
-    if (!d.ok) { showStatus('err', '保存失败：' + d.message); return; }
+    if (!d.ok) { showStatus('err', localText({{web-js-en-settings-save-error}}, d.message)); return; }
     await loadSettings();
-    showStatus('ok', '✓ 已保存。现在可以在右侧和 AI 聊天了。');
+    showStatus('ok', {{web-js-ai-settings-saved}});
     setTimeout(closeSettings, 1200);
   } catch (e) {
-    showStatus('err', '保存失败：' + e.message);
+    showStatus('err', localText({{web-js-en-settings-save-error}}, e.message));
   } finally {
     btn.disabled = false;
   }
@@ -2821,33 +2874,33 @@ setInterval(() => reload().then(() => { loadStatus(); loadQueue(); if (tasksView
 // A guided flow: question → papers → idea → experiments → conclusions. Each stage is run by an
 // external agent CLI; stages hand off through files that the pages below show.
 const RS_STAGES = [
-  { key: 'papers', label: '找论文' },
-  { key: 'ideas', label: '选 idea' },
-  { key: 'experiments', label: '做实验' },
+  { key: 'papers', label: {{web-js-papers}} },
+  { key: 'ideas', label: {{web-js-ideas}} },
+  { key: 'experiments', label: {{web-js-experiments}} },
 ];
 const RS_STEPS = [
-  { key: 'question', label: '研究问题' },
-  { key: 'papers', label: '找论文' },
-  { key: 'ideas', label: '选 idea' },
-  { key: 'experiments', label: '做实验' },
-  { key: 'report', label: '看结论' },
+  { key: 'question', label: {{web-js-question}} },
+  { key: 'papers', label: {{web-js-papers}} },
+  { key: 'ideas', label: {{web-js-ideas}} },
+  { key: 'experiments', label: {{web-js-experiments}} },
+  { key: 'report', label: {{web-js-report}} },
 ];
 const RS_INFO = {
-  papers: { verb: '找论文', what: '智能体会检索、下载并阅读相关论文，整理每篇的方法、发现和局限，再总结出还没人解决的「研究空白」。',
-    time: '通常 5–15 分钟', start: '开始找论文', hint: '例如：多找 2024 年以后的工作；只要顶会论文' },
-  ideas: { verb: '想 idea', what: '智能体根据论文和研究空白提出几个候选 idea，比较优缺点并推荐一个。你来选，也可以提意见让它改。',
-    time: '通常 5–10 分钟', start: '开始想 idea', hint: '例如：idea 要能在单卡一天内跑完；候选不超过 3 个' },
-  experiments: { verb: '做实验', what: '智能体按选定的方案写代码、跑对照实验，最后写一份报告：假设成立了吗、证据有多强。需要 GPU 时，它会用 yunpao 把任务提交到你在「服务器」页登录的服务器。',
-    time: '取决于实验规模', start: '开始做实验', hint: '例如：用 NSEC 的空卡跑；每组实验重复 3 次' },
+  papers: { verb: {{web-js-papers}}, what: {{web-js-papers-description}},
+    time: {{web-js-papers-time}}, start: {{web-js-start-papers}}, hint: {{web-js-papers-hint}} },
+  ideas: { verb: {{web-js-develop}}, what: {{web-js-ideas-description}},
+    time: {{web-js-ideas-time}}, start: {{web-js-start-ideas}}, hint: {{web-js-ideas-hint}} },
+  experiments: { verb: {{web-js-experiments}}, what: {{web-js-experiments-description}},
+    time: {{web-js-experiments-time}}, start: {{web-js-start-experiments}}, hint: {{web-js-experiments-hint}} },
 };
-const RS_STATUS = { running: ['st-run', '运行中'], done: ['st-ok', '完成'], failed: ['st-fail', '失败'],
-  stopped: ['st-stop', '已停止'], interrupted: ['st-stop', '中断'], incomplete: ['st-stop', '结果未完成'] };
+const RS_STATUS = { running: ['st-run', {{web-js-running}}], done: ['st-ok', {{web-js-complete}}], failed: ['st-fail', {{web-js-failed}}],
+  stopped: ['st-stop', {{web-js-stopped}}], interrupted: ['st-stop', {{web-js-interrupted}}], incomplete: ['st-stop', {{web-js-incomplete}}] };
 const RS_EXAMPLES = [
-  '小样本文本分类里，简单的数据增强（同义词替换、随机删除）是否稳定有效',
-  'LoRA 微调时，rank 和学习率怎么搭配，能在显存最少的情况下不掉点',
-  '用合成数据预训练，能不能提升小数据集上的图像分类效果',
+  {{web-js-example-text}},
+  {{web-js-example-lora}},
+  {{web-js-example-images}},
 ];
-const RS_LIMITS = ['只用 CPU，所有实验 10 分钟内', '一张 24G 显卡，一天内出结果', '只用公开数据集'];
+const RS_LIMITS = [{{web-js-limit-cpu}}, {{web-js-limit-gpu}}, {{web-js-limit-data}}];
 const rs = { slug: null, state: null, sig: '', agents: null, view: null, creating: false, run: null, after: 0, poll: null,
   ticks: 0, busy: false, openPaper: null, filter: '', pick: null, note: '', fb: {}, msg: null, lastTool: null,
   live: { run: null, msg: '', now: '', n: 0 }, fail: {} };
@@ -2863,14 +2916,14 @@ function rsStr(v) {
   return String(v);
 }
 const rsUrl = u => (typeof u === 'string' && /^https?:\/\//i.test(u)) ? u : null;
-const RS_KEYS = { authors: '作者', venue: '来源', method: '方法', methods: '方法', findings: '发现', limitations: '局限', datasets: '数据集',
-  models: '模型', metrics: '指标', evidence: '证据位置', identifiers: '标识', read_coverage: '阅读范围', acquisition: '获取', version_used: '版本',
-  description: '说明', basis: '依据', section: '章节', pdf_pages: '页码', table_or_figure: '图表', text_anchor: '原文锚点', reason: '原因',
-  completed: '已完成', not_completed: '未完成', query: '检索', search_scope: '范围', handoff: '交接', focus: '重点' };
+const RS_KEYS = { authors: {{web-js-paper-authors}}, venue: {{web-js-paper-venue}}, method: {{web-js-paper-method}}, methods: {{web-js-paper-method}}, findings: {{web-js-paper-findings}}, limitations: {{web-js-paper-limitations}}, datasets: {{web-js-paper-datasets}},
+  models: {{web-js-paper-models}}, metrics: {{web-js-paper-metrics}}, evidence: {{web-js-paper-evidence}}, identifiers: {{web-js-paper-identifiers}}, read_coverage: {{web-js-paper-coverage}}, acquisition: {{web-js-paper-acquisition}}, version_used: {{web-js-paper-version}},
+  description: {{web-js-paper-description}}, basis: {{web-js-paper-basis}}, section: {{web-js-paper-section}}, pdf_pages: {{web-js-paper-pages}}, table_or_figure: {{web-js-paper-figures}}, text_anchor: {{web-js-paper-anchor}}, reason: {{web-js-paper-reason}},
+  completed: {{web-js-paper-completed}}, not_completed: {{web-js-paper-not-completed}}, query: {{web-js-paper-query}}, search_scope: {{web-js-paper-search-scope}}, handoff: {{web-js-paper-handoff}}, focus: {{web-js-paper-focus}} };
 function basisTag(b) {
   const s = String(b ?? '').toLowerCase();
-  if (/stated|explicit|原文/.test(s)) return '<span class="rs-tag stated">原文指出</span> ';
-  if (/infer|推测|speculat/.test(s)) return '<span class="rs-tag inferred">推测</span> ';
+  if (/stated|explicit|原文/.test(s)) return '<span class="rs-tag stated">{{web-paper-stated}}</span> ';
+  if (/infer|推测|speculat/.test(s)) return '<span class="rs-tag inferred">{{web-paper-inferred}}</span> ';
   return '';
 }
 // Markdown for agent documents (reports, surveys, messages): md() plus headings, pipe tables
@@ -2894,7 +2947,7 @@ function mdTable(rows, caption) {
 }
 function mdDoc(text) {
   const lines = String(text ?? '').replace(/[\u0000-\u0002]/g, '').split('\n');
-  let out = '', buf = [], inCode = false, heading = '数据表';
+  let out = '', buf = [], inCode = false, heading = {{web-js-data-table}};
   const flush = () => { if (buf.length) { out += md(buf.join('\n')); buf = []; } };
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
@@ -2964,16 +3017,16 @@ async function loadAgentsInfo() {
 async function loadTopics() {
   const r = await fetch('/api/research/topics').then(r => r.json()).catch(() => null);
   const box = document.getElementById('rs-topics');
-  if (!r) { box.innerHTML = '<div class="empty-row">读取失败</div>'; return; }
+  if (!r) { box.innerHTML = '<div class="empty-row">{{web-topics-error}}</div>'; return; }
   rs.root = r.root;
   if (!r.topics.length) {
-    box.innerHTML = '<div class="empty-row">还没有研究</div>';
+    box.innerHTML = '<div class="empty-row">{{web-no-topics}}</div>';
     if (!rs.slug && !rs.creating) newTopicForm();
     return;
   }
   box.innerHTML = r.topics.map(t => {
     const st = RS_STATUS[t.last_outcome === 'incomplete' ? 'incomplete' : t.last_status];
-    const meta = t.last_stage ? `${stageLabel(t.last_stage)} · ${st ? st[1] : ''}` : '还没开始';
+    const meta = t.last_stage ? `${stageLabel(t.last_stage)} · ${st ? st[1] : ''}` : {{web-js-not-started}};
     return `<div class="rs-topic${t.slug === rs.slug && !rs.creating ? ' on' : ''}" data-slug="${esc(t.slug)}" onclick="openTopic(this.dataset.slug)">
       <span class="t">${esc(t.topic)}</span><span class="m">${esc(meta)}</span></div>`;
   }).join('');
@@ -2996,7 +3049,7 @@ async function refreshState(pickRun) {
   if (!slug) return;
   const r = await fetch(`/api/research/state?slug=${enc(slug)}`).then(r => r.json()).catch(() => null);
   if (slug !== rs.slug || rs.creating) return;
-  if (!r || !r.ok) { rs.msg = { kind: 'err', text: r?.message || '后台连不上，请在终端重新运行 yunpao ui' }; renderTopic(true); return; }
+  if (!r || !r.ok) { rs.msg = { kind: 'err', text: r?.message || {{web-js-en-research-offline}} }; renderTopic(true); return; }
   const wasRunning = rs.state?.running;
   rs.state = r;
   const runs = r.topic.runs || [];
@@ -3065,20 +3118,23 @@ function renderTopic(force) {
       st.key === view ? 'view' : '', f.reachable[st.key] ? 'go' : ''].filter(Boolean).join(' ');
     const mark = f.done[st.key] && st.key !== 'report' ? '✓' : i + 1;
     const line = i < RS_STEPS.length - 1 ? `<span class="line${f.done[st.key] ? ' done' : ''}"></span>` : '';
-    return `<button class="${cls}" ${st.key === view ? 'aria-current="step"' : ''} ${f.reachable[st.key] ? `data-k="${st.key}" onclick="goStep(this.dataset.k)"` : 'disabled'}><span class="c">${mark}</span><span class="l">${st.label}</span></button>${line}`;
+    return `<button class="${cls}" ${st.key === view ? 'aria-current="step"' : ''} ${f.reachable[st.key] ? `data-k="${st.key}" onclick="goStep(this.dataset.k)"` : 'disabled'}><span class="c">${mark}</span><span class="l">${esc(st.label)}</span></button>${line}`;
   }).join('');
 
   const page = { question: pageQuestion, papers: pageStage, ideas: pageStage, experiments: pageStage, report: pageReport }[view](view, s, f);
   main.innerHTML = `
-    <div class="rs-head"><div class="rs-title">${esc(t.topic)}</div>
-      <div class="rs-menu-wrap"><button class="btn" onclick="toggleMenu(event)">更多 ▾</button>
+    <div class="rs-head">
+      <div class="rs-heading">
+        <div class="rs-title">${esc(t.topic)}</div>
+        <div class="rs-topic-path">{{web-topic-folder}} <code>${esc(s.dir)}</code></div>
+      </div>
+      <div class="rs-menu-wrap"><button class="btn" onclick="toggleMenu(event)">{{web-more}} ▾</button>
         <div class="rs-menu" id="rs-menu" hidden>
-          <button onclick="openRuns()">运行记录（${(t.runs || []).length} 次）</button>
-          <button onclick="openFeed()">查看最近一次的详细过程</button>
-          <button onclick="openAgents()">每一步由哪个智能体来做</button>
-          <div class="path">文件在 ${esc(s.dir)}</div>
+          <button onclick="openRuns()">${esc(localText({{web-js-run-history-count}}, (t.runs || []).length))}</button>
+          <button onclick="openFeed()">{{web-latest-run-details}}</button>
+          <button onclick="openAgents()">{{web-agents-by-stage}}</button>
         </div></div></div>
-    <nav class="rs-stepper" aria-label="研究步骤">${stepper}</nav>
+    <nav class="rs-stepper" aria-label="{{web-research-steps}}">${stepper}</nav>
     ${rs.msg ? `<div class="callout ${rs.msg.kind}" style="max-width:760px">${esc(rs.msg.text)}</div>` : ''}
     <div class="rs-stage">${page}</div>`;
   if (view === 'papers') filterPapers(rs.filter);
@@ -3100,14 +3156,14 @@ document.addEventListener('click', e => { const m = document.getElementById('rs-
 function agentSelect(stage) {
   const info = rs.agents;
   if (!info) return '';
-  return `<select data-stage="${stage}" onchange="saveStageAgent(this.dataset.stage, this.value)" aria-label="由哪个智能体来做">${info.agents.map(a =>
-    `<option value="${esc(a.name)}" ${a.name === info.stages[stage] ? 'selected' : ''}>${esc(a.name)}${a.installed ? '' : '（没装）'}</option>`).join('')}</select>`;
+  return `<select data-stage="${stage}" onchange="saveStageAgent(this.dataset.stage, this.value)" aria-label="{{web-choose-agent-aria}}">${info.agents.map(a =>
+    `<option value="${esc(a.name)}" ${a.name === info.stages[stage] ? 'selected' : ''}>${esc(a.name)}${a.installed ? '' : {{web-js-agent-not-installed}}}</option>`).join('')}</select>`;
 }
 async function saveStageAgent(stage, agent) {
   const r = await postJSON('/api/research/agents', { stages: { [stage]: agent } });
   await loadAgentsInfo();
   const a = rs.agents?.agents.find(x => x.name === agent);
-  rs.msg = !r.ok ? { kind: 'err', text: r.message } : a && !a.installed ? { kind: 'warn', text: `这台电脑上没找到 ${agent}，要先安装并登录才能用。` } : null;
+  rs.msg = !r.ok ? { kind: 'err', text: r.message } : a && !a.installed ? { kind: 'warn', text: localText({{web-js-agent-unavailable}}, agent) } : null;
   renderTopic(true);
 }
 
@@ -3115,17 +3171,17 @@ async function saveStageAgent(stage, agent) {
 function pageQuestion(view, s, f) {
   const t = s.topic;
   return `<div class="rs-card">
-      <div class="rs-qa"><b>研究问题</b><span>${esc(t.topic)}</span>
-        <b>限制</b><span>${esc(t.constraints || '没有写')}</span>
-        <b>开始于</b><span>${esc(t.created_at)}</span></div>
+      <div class="rs-qa"><b>{{web-question}}</b><span>${esc(t.topic)}</span>
+        <b>{{web-constraints}}</b><span>${esc(t.constraints || {{web-js-not-specified}})}</span>
+        <b>{{web-research-started}}</b><span>${esc(t.created_at)}</span></div>
     </div>
     <div class="rs-card">
-      <div style="font-size:13px;font-weight:600">每一步由哪个智能体来做</div>
-      ${RS_STAGES.map(st => `<div class="row"><span style="width:70px">${st.label}</span>${agentSelect(st.key)}</div>`).join('')}
-      <div style="font-size:11px;color:var(--muted)">智能体是装在你电脑上的 AI 命令行工具，用它们自己的账号和额度。每一步可以用不同的，比如 gemini 想 idea、codex 写代码做实验。</div>
+      <div style="font-size:13px;font-weight:600">{{web-agents-by-stage}}</div>
+      ${RS_STAGES.map(st => `<div class="row"><span style="width:70px">${esc(st.label)}</span>${agentSelect(st.key)}</div>`).join('')}
+      <div style="font-size:11px;color:var(--muted)">{{web-stage-agent-hint}}</div>
     </div>
     <div class="rs-actions"><div class="row"><span class="sp"></span>
-      <button class="btn btn-primary btn-lg" data-k="${f.current === 'question' ? 'papers' : f.current}" onclick="goStep(this.dataset.k)">${f.done.papers ? '回到当前进度 →' : '下一步：找论文 →'}</button></div></div>`;
+      <button class="btn btn-primary btn-lg" data-k="${f.current === 'question' ? 'papers' : f.current}" onclick="goStep(this.dataset.k)">${f.done.papers ? {{web-js-research-resume}} : {{web-js-research-next-papers}}}</button></div></div>`;
 }
 
 // ── Steps 2–4: one page per stage ──
@@ -3134,7 +3190,7 @@ function pageStage(stage, s, f) {
   const last = f.last(stage);
   const running = f.running?.stage === stage;
   const hasResult = { papers: !!a.papers, ideas: !!(a.candidates || a.idea), experiments: a.experiments.length > 0 }[stage];
-  const intro = `<div class="rs-intro"><b>${info.verb === '做实验' ? '让智能体做实验' : info.verb === '找论文' ? '让智能体找论文' : '让智能体想 idea'}</b>${esc(info.what)}</div>`;
+  const intro = `<div class="rs-intro"><b>${esc(info.verb)}</b>${esc(info.what)}</div>`;
   let body = '';
   if (running) body += progressCard(stage, f.running);
   else if (last && last.status !== 'done') body += failCard(stage, last, hasResult);
@@ -3147,34 +3203,34 @@ function pageStage(stage, s, f) {
 }
 function resultOf(stage, s, f) {
   const a = s.artifacts, t = s.topic;
-  if (stage === 'papers') return `<div class="rs-intro"><b>找到了 ${rsArr(a.papers?.papers).length} 篇论文</b>看看有没有覆盖你关心的方向。点一行看这篇的方法、发现和局限；表格下面是智能体总结的「研究空白」，下一步会根据它们想 idea。</div>` + renderPapers(a);
+  if (stage === 'papers') return `<div class="rs-intro"><b>${esc(localText({{web-js-paper-results-count}}, rsArr(a.papers?.papers).length))}</b>{{web-paper-results-hint}}</div>` + renderPapers(a);
   if (stage === 'ideas') return renderIdeas(a, t, f);
   return renderExperimentRun(a);
 }
 
 function startCard(stage, f) {
   const info = RS_INFO[stage], busy = !!f.running || !!rs.pendingStage;
-  const blocked = stage === 'experiments' && !f.planOk ? '你选的 idea 还没有写进方案，先在「选 idea」里点「按它修改方案」。' : '';
+  const blocked = stage === 'experiments' && !f.planOk ? {{web-js-experiment-needs-plan}} : '';
   return `<div class="rs-card">
-      <div class="row">由 ${agentSelect(stage)} 来做 <span style="color:var(--muted)">· ${esc(info.time)}，会用这个智能体的额度</span></div>
-      <label for="rs-fb-${stage}">本次运行的要求（可选）</label>
-      <textarea id="rs-fb-${stage}" rows="2" placeholder="有具体要求吗？（可选）${esc(info.hint)}" oninput="rs.fb['${stage}']=this.value">${esc(rs.fb[stage] || '')}</textarea>
+      <div class="row">{{web-stage-run-agent}} ${agentSelect(stage)} <span style="color:var(--muted)">· ${esc(info.time)} · {{web-stage-quota}}</span></div>
+      <label for="rs-fb-${stage}">{{web-add-instructions}}</label>
+      <textarea id="rs-fb-${stage}" rows="2" placeholder="${esc(info.hint)}" oninput="rs.fb['${stage}']=this.value">${esc(rs.fb[stage] || '')}</textarea>
       ${blocked ? `<div class="callout warn">${esc(blocked)}</div>` : ''}
       <div class="row"><span style="flex:1"></span>
         <button class="btn btn-primary btn-lg" ${busy || blocked ? 'disabled' : ''} onclick="startStage('${stage}')">${esc(info.start)} →</button></div>
-      ${f.running ? `<div style="font-size:11px;color:var(--muted)">「${esc(stageLabel(f.running.stage))}」还在进行，结束后才能开始这一步。</div>`
-        : rs.pendingStage ? '<div style="font-size:11px;color:var(--muted)">正在启动…</div>' : ''}
+      ${f.running ? `<div style="font-size:11px;color:var(--muted)">${esc(localText({{web-js-stage-busy}}, stageLabel(f.running.stage)))}</div>`
+        : rs.pendingStage ? '<div style="font-size:11px;color:var(--muted)">{{web-stage-starting}}</div>' : ''}
     </div>`;
 }
 
 function progressCard(stage, run) {
   return `<div class="rs-card rs-progress" id="rs-progress" data-run="${esc(run.id)}">
-      <div class="top"><span class="rs-spin"></span><b>${esc(run.agent)} 正在${esc(RS_INFO[stage].verb)}…</b><span class="el" id="rs-elapsed"></span></div>
-      <div class="now" id="rs-now">准备中…</div>
+      <div class="top"><span class="rs-spin"></span><b>${esc(run.agent)} · ${esc(RS_INFO[stage].verb)}…</b><span class="el" id="rs-elapsed"></span></div>
+      <div class="now" id="rs-now">{{web-agent-preparing}}</div>
       <div class="say" id="rs-say"></div>
-      <div class="row"><span style="font-size:11px;color:var(--muted)">可以离开这个页面，回来再看；但别关掉终端里的 yunpao ui。</span><span style="flex:1"></span>
-        <button class="btn" onclick="openFeed()">查看详细过程</button>
-        <button class="btn log-btn danger" onclick="stopStage()">■ 停止</button></div>
+      <div class="row"><span style="font-size:11px;color:var(--muted)">{{web-stage-keep-running}}</span><span style="flex:1"></span>
+        <button class="btn" onclick="openFeed()">{{web-view-run-details}}</button>
+        <button class="btn log-btn danger" onclick="stopStage()">■ {{web-stop}}</button></div>
     </div>`;
 }
 function updateLive() {
@@ -3184,45 +3240,45 @@ function updateLive() {
   const live = rs.live.run === card.dataset.run ? rs.live : { msg: '', now: '', n: 0 };
   const quiet = rs.quietSince && Date.now() - rs.quietSince > 30000;
   document.getElementById('rs-now').textContent = quiet
-    ? `正在思考或一次写一个长文件…（已 ${Math.round((Date.now() - rs.quietSince) / 60000) || '<1'} 分钟没有新动作）`
-    : live.now ? `第 ${live.n} 个动作：${live.now}` : '准备中…';
+    ? localText({{web-js-agent-idle}}, Math.round((Date.now() - rs.quietSince) / 60000) || '<1')
+    : live.now ? localText({{web-js-agent-action}}, live.n, live.now) : {{web-js-agent-preparing}};
   const say = document.getElementById('rs-say');
   if (say.dataset.v !== live.msg) { say.dataset.v = live.msg; say.innerHTML = live.msg ? mdDoc(live.msg) : ''; say.scrollTop = say.scrollHeight; }
   if (run) {
     const secs = Math.max(0, Math.floor((Date.now() - new Date(run.started_at.replace(' ', 'T')).getTime()) / 1000));
-    document.getElementById('rs-elapsed').textContent = `已 ${Math.floor(secs / 60)} 分 ${secs % 60} 秒`;
+    document.getElementById('rs-elapsed').textContent = localText({{web-js-agent-elapsed}}, Math.floor(secs / 60), secs % 60);
   }
 }
 setInterval(updateLive, 1000);
 
 // A failed or stopped run, explained in plain words.
 function failCard(stage, run, hasResult) {
-  const why = { stopped: '你停止了这一步。', interrupted: 'yunpao ui 在运行中被关掉了，这一步没有做完。' }[run.status];
+  const why = { stopped: {{web-js-stage-stopped}}, interrupted: {{web-js-stage-interrupted}} }[run.status];
   const known = rs.fail[run.id];
   if (!why && known === undefined) {
     rs.fail[run.id] = null;
     fetch(`/api/research/events?slug=${enc(rs.slug)}&run=${enc(run.id)}&after=0`).then(r => r.json()).then(r => {
       const errs = (r.events || []).filter(e => e.kind === 'error').map(e => `${e.title}\n${e.text}`).join('\n');
-      rs.fail[run.id] = errs || (run.missing?.length ? '缺少：' + run.missing.join('、') : '');
+      rs.fail[run.id] = errs || (run.missing?.length ? localText({{web-js-en-missing-evidence-list}}, run.missing.join(', ')) : '');
       renderTopic(true);
     }).catch(() => {});
   }
   const raw = known || '';
   const plain = why
-    || (/usage limit|rate limit|quota|insufficient|额度|credits/i.test(raw) ? '智能体的额度用完了。等额度恢复后再点「重试」，或者换一个智能体。'
-    : /not logged|login|auth|unauthori/i.test(raw) ? '智能体还没登录。先在终端里运行一次它（比如 codex）并登录，再点「重试」。'
-    : /找不到命令|not found/i.test(raw) ? '这台电脑上没有装这个智能体。换一个，或者先安装。'
-    : run.missing?.length ? '智能体结束了，但该写的结果文件没写全，可能中途出错了。'
-    : '智能体中途出错退出了。');
-  const prev = hasResult ? '下面保留了已有产物，可能来自之前的运行或本次未完成的执行。' : '';
+    || (/usage limit|rate limit|quota|insufficient|额度|credits/i.test(raw) ? {{web-js-en-agent-quota-exhausted}}
+    : /not logged|login|auth|unauthori/i.test(raw) ? {{web-js-en-agent-login-required}}
+    : /找不到命令|not found/i.test(raw) ? {{web-js-en-agent-install-required}}
+    : run.missing?.length ? {{web-js-en-agent-missing-results}}
+    : {{web-js-en-agent-run-error}});
+  const prev = hasResult ? {{web-js-agent-previous-results}} : '';
   return `<div class="rs-card err">
-      <div class="row"><span class="st st-fail">${esc((RS_STATUS[run.status] || [, run.status])[1])}</span><b>${esc(run.started_at.slice(5, 16))} 这次没有完成</b></div>
+      <div class="row"><span class="st st-fail">${esc((RS_STATUS[run.status] || [, run.status])[1])}</span><b>${esc(run.started_at.slice(5, 16))} {{web-stage-not-finished}}</b></div>
       <div style="font-size:13px">${esc(plain)} ${esc(prev)}</div>
-      ${raw ? `<details><summary class="rs-more">原始错误信息</summary><pre class="rs-json" style="max-height:160px">${esc(raw)}</pre></details>` : ''}
+      ${raw ? `<details><summary class="rs-more">{{web-raw-error}}</summary><pre class="rs-json" style="max-height:160px">${esc(raw)}</pre></details>` : ''}
       <div class="row"><span style="flex:1"></span>
         ${run.stage === 'experiments' ? archiveButton(run.id, run.status) : ''}
-        <button class="btn" data-run="${esc(run.id)}" onclick="selectRun(this.dataset.run);openFeed()">查看详细过程</button>
-        <button class="btn btn-primary" ${rs.state?.running ? 'disabled' : ''} data-run="${esc(run.id)}" onclick="retryStage(this.dataset.run)">重试</button></div>
+        <button class="btn" data-run="${esc(run.id)}" onclick="selectRun(this.dataset.run);openFeed()">{{web-view-run-details}}</button>
+        <button class="btn btn-primary" ${rs.state?.running ? 'disabled' : ''} data-run="${esc(run.id)}" onclick="retryStage(this.dataset.run)">{{web-retry-run}}</button></div>
     </div>`;
 }
 
@@ -3238,28 +3294,28 @@ function actionsOf(stage, s, f) {
   const redo = (label, ph) => `
       <div class="rs-redo" id="rs-redo-${stage}" hidden>
         <textarea id="rs-fb-${stage}" rows="2" placeholder="${esc(ph)}" oninput="rs.fb['${stage}']=this.value">${esc(rs.fb[stage] || '')}</textarea>
-        <div class="row"><span style="flex:1"></span><span style="font-size:11px;color:var(--muted)">由 ${agentSelect(stage)} 重新做</span>
+        <div class="row"><span style="flex:1"></span><span style="font-size:11px;color:var(--muted)">{{web-redo-with-agent}} ${agentSelect(stage)}</span>
           <button class="btn" ${busy ? 'disabled' : ''} onclick="startStage('${stage}')">${label}</button></div>
       </div>`;
   const toggle = (txt) => `<button class="btn-link" onclick="const r=document.getElementById('rs-redo-${stage}');r.hidden=!r.hidden;if(!r.hidden)r.querySelector('textarea').focus()">${txt}</button>`;
-  if (stage === 'papers') return `<div class="rs-actions">${redo('补充 / 重新找', '哪里不满意？例如：再找 3 篇 2024 年以后的；漏了 XX 方向')}
-      <div class="row">${toggle('不满意？告诉它怎么改')}<span class="sp"></span>
-        <button class="btn btn-primary btn-lg" ${f.reachable.ideas && !busy ? '' : 'disabled'} onclick="goStep('ideas')">满意，下一步：选 idea →</button></div></div>`;
-  if (stage === 'experiments') return `<div class="rs-actions">${redo('再做一轮', '这一轮想改什么？例如：多跑几个随机种子；换一个数据集')}
-      <div class="row">${toggle('想调整后再做一轮？')}<span class="sp"></span>
-        <button class="btn btn-primary btn-lg" ${f.reachable.report ? '' : 'disabled'} onclick="goStep('report')">查看报告与结论 →</button></div></div>`;
+  if (stage === 'papers') return `<div class="rs-actions">${redo({{web-js-redo-papers}}, {{web-js-redo-papers-hint}})}
+      <div class="row">${toggle({{web-js-redo-papers-toggle}})}<span class="sp"></span>
+        <button class="btn btn-primary btn-lg" ${f.reachable.ideas && !busy ? '' : 'disabled'} onclick="goStep('ideas')">{{web-next-ideas}}</button></div></div>`;
+  if (stage === 'experiments') return `<div class="rs-actions">${redo({{web-js-redo-experiment}}, {{web-js-redo-experiment-hint}})}
+      <div class="row">${toggle({{web-js-redo-experiment-toggle}})}<span class="sp"></span>
+        <button class="btn btn-primary btn-lg" ${f.reachable.report ? '' : 'disabled'} onclick="goStep('report')">{{web-next-report}}</button></div></div>`;
   // ideas: choose one candidate (or revise the plan for it)
   const a = s.artifacts, cands = rsArr(a.candidates?.candidates), current = a.idea?.candidate_id;
   const pick = rsPickedIdea(a, s.topic);
   const needsRefine = pick && pick !== current;
-  const name = pick ? `「${pick}」` : '';
+  const name = pick ?? '';
   const canChoose = !busy && f.done.papers && f.ready('ideas');
   const primary = !cands.length ? '' : needsRefine
-    ? `<button class="btn btn-primary btn-lg" ${canChoose ? '' : 'disabled'} data-id="${esc(pick)}" onclick="chooseIdea(this.dataset.id, true)">按${esc(name)}修改方案</button>`
-    : `<button class="btn btn-primary btn-lg" ${canChoose ? '' : 'disabled'} data-id="${esc(pick ?? '')}" onclick="chooseIdea(this.dataset.id, false)">就用${esc(name)}，下一步：做实验 →</button>`;
-  return `<div class="rs-actions">${redo('重新想', '都不满意？说说为什么，例如：太难实现；和 XX 论文太像')}
-      ${cands.length ? `<textarea class="rs-note" id="rs-note" rows="1" placeholder="对选中的 idea 有意见吗？（可选）写了的话，智能体会先按意见修改方案" oninput="rs.note=this.value;rsNoteChanged()">${esc(rs.note)}</textarea>` : ''}
-      <div class="row">${toggle('都不满意？让它重新想')}<span class="sp"></span>${primary}</div></div>`;
+    ? `<button class="btn btn-primary btn-lg" ${canChoose ? '' : 'disabled'} data-id="${esc(pick)}" onclick="chooseIdea(this.dataset.id, true)">${esc(localText({{web-js-idea-revise-choice}}, name))}</button>`
+    : `<button class="btn btn-primary btn-lg" ${canChoose ? '' : 'disabled'} data-id="${esc(pick ?? '')}" onclick="chooseIdea(this.dataset.id, false)">${esc(localText({{web-js-idea-use-choice}}, name))}</button>`;
+  return `<div class="rs-actions">${redo({{web-js-redo-ideas}}, {{web-js-redo-ideas-hint}})}
+      ${cands.length ? `<textarea class="rs-note" id="rs-note" rows="1" placeholder="{{web-idea-feedback-placeholder}}" oninput="rs.note=this.value;rsNoteChanged()">${esc(rs.note)}</textarea>` : ''}
+      <div class="row">${toggle({{web-js-redo-ideas-toggle}})}<span class="sp"></span>${primary}</div></div>`;
 }
 function rsNoteChanged() {
   // A note turns "use it" into "revise it"; update the button text without re-rendering the page.
@@ -3267,7 +3323,7 @@ function rsNoteChanged() {
   if (!btn || !rs.state) return;
   const a = rs.state.artifacts, pick = btn.dataset.id;
   const refine = pick !== a.idea?.candidate_id || rs.note.trim();
-  btn.textContent = refine ? `按「${pick}」${rs.note.trim() ? '和你的意见' : ''}修改方案` : `就用「${pick}」，下一步：做实验 →`;
+  btn.textContent = refine ? localText(rs.note.trim() ? {{web-js-idea-revise-feedback}} : {{web-js-idea-revise-choice}}, pick) : localText({{web-js-idea-use-choice}}, pick);
   btn.setAttribute('onclick', `chooseIdea(this.dataset.id, ${pick !== a.idea?.candidate_id})`);
 }
 function rsPickedIdea(a, t) {
@@ -3277,61 +3333,74 @@ function rsPickedIdea(a, t) {
 
 function archiveButton(run, status) {
   if (status === 'running') return '';
-  return `<button type="button" class="btn" data-run="${esc(run)}" onclick="event.stopPropagation();researchLibrary.capture(this.dataset.run)">归档实验</button>`;
+  return `<button type="button" class="btn" data-run="${esc(run)}" onclick="event.stopPropagation();researchLibrary.capture(this.dataset.run)">{{web-archive-run}}</button>`;
 }
 function experimentNotice(e) {
-  const statuses = { complete: ['st-ok', '实验完成'], incomplete: ['st-stop', '实验未完成'],
-    failed: ['st-fail', '运行失败'], running: ['st-run', '运行中'], stopped: ['st-stop', '已停止'],
-    interrupted: ['st-stop', '已中断'], unverified: ['st-stop', '完成状态未核对'] };
+  const statuses = { complete: ['st-ok', {{web-js-experiment-complete}}], incomplete: ['st-stop', {{web-js-experiment-incomplete}}],
+    failed: ['st-fail', {{web-js-experiment-failed}}], running: ['st-run', {{web-js-running}}], stopped: ['st-stop', {{web-js-stopped}}],
+    interrupted: ['st-stop', {{web-js-experiment-interrupted}}], unverified: ['st-stop', {{web-js-experiment-unverified}}] };
   const [cls, label] = statuses[e.status] || statuses.unverified;
-  const plan = e.matches_idea === false ? '这份结果对应旧方案；当前方案需要重新实验。'
-    : e.matches_idea == null ? '缺少可核对的方案快照，不能确认这份结果对应当前方案。' : '已核对：结果对应当前方案。';
-  const detail = e.status === 'incomplete' ? '请查看报告中的失败项和恢复位置。' : '';
-  return `<div class="rs-outcome"><span class="st ${cls}">${label}</span><span>${esc(plan)} ${detail}</span></div>`;
+  const plan = e.matches_idea === false ? {{web-js-experiment-old-plan}}
+    : e.matches_idea == null ? {{web-js-experiment-missing-plan}} : {{web-js-experiment-matched-plan}};
+  const detail = e.status === 'incomplete' ? {{web-js-experiment-incomplete-hint}} : '';
+  const match = e.matches_idea == null ? "unverified" : e.matches_idea ? "current" : "earlier";
+  return `<div class="rs-outcome" data-status="${esc(e.status)}" data-plan="${match}"><span class="st ${cls}">${esc(label)}</span><span>${esc(plan)} ${esc(detail)}</span></div>`;
 }
 
 // ── Step 5: conclusions ──
 function pageReport(view, s, f) {
   const exps = s.artifacts.experiments.filter(e => e.report);
-  if (!exps.length) return '<div class="empty-row">还没有实验报告。</div>';
+  if (!exps.length) return '<div class="empty-row">{{web-experiment-no-reports}}</div>';
   const [latest, ...older] = exps;
-  return `<div class="rs-intro"><b>结论</b>这是智能体根据实验结果写的报告：哪些假设成立、证据有多强、还有什么没验证。</div>
+  return `<div class="rs-intro"><b>{{web-experiment-conclusion}}</b>{{web-experiment-conclusion-hint}}</div>
     ${experimentNotice(latest)}${archiveButton(latest.id, latest.status)}
     <div class="rs-box rs-md" style="max-width:980px">${mdDoc(latest.report)}</div>
-    ${older.length ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">更早的实验（${older.length}）</summary>${older.map(e => `<div class="rs-sub" style="margin-top:10px">实验 ${esc(e.id)}</div>${experimentNotice(e)}${archiveButton(e.id, e.status)}<div class="rs-md">${mdDoc(e.report)}</div>`).join('')}</details>` : ''}
-    <div class="rs-actions"><div class="row"><span style="font-size:12px;color:var(--muted)">接下来可以：</span><span class="sp"></span>
-      <button class="btn" onclick="goStep('experiments');setTimeout(()=>{const r=document.getElementById('rs-redo-experiments');if(r){r.hidden=false;r.querySelector('textarea').focus()}},50)">调整后再做一轮实验</button>
-      <button class="btn btn-primary btn-lg" onclick="goStep('ideas');setTimeout(()=>{const r=document.getElementById('rs-redo-ideas');if(r){r.hidden=false;document.getElementById('rs-fb-ideas').value=rs.fb.ideas='根据最新的实验报告改进 idea';}},50)">根据结论改进 idea →</button></div></div>`;
+    ${older.length ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">${esc(localText({{web-js-experiment-earlier}}, older.length))}</summary>${older.map(e => `<div class="rs-sub" style="margin-top:10px">${esc(localText({{web-js-experiment-run-label}}, e.id))}</div>${experimentNotice(e)}${archiveButton(e.id, e.status)}<div class="rs-md">${mdDoc(e.report)}</div>`).join('')}</details>` : ''}
+    <div class="rs-actions"><div class="row"><span style="font-size:12px;color:var(--muted)">{{web-experiment-next}}</span><span class="sp"></span>
+      <button class="btn" onclick="goStep('experiments');setTimeout(()=>{const r=document.getElementById('rs-redo-experiments');if(r){r.hidden=false;r.querySelector('textarea').focus()}},50)">{{web-experiment-redo}}</button>
+      <button class="btn btn-primary btn-lg" onclick="refineIdeaFromReport()">{{web-idea-improve}}</button></div></div>`;
 }
 
 // ── Ideas ──
+// Open idea refinement with the report as context.
+function refineIdeaFromReport() {
+  goStep('ideas');
+  const card = document.getElementById('rs-redo-ideas');
+  if (!card) return;
+  card.hidden = false;
+  const feedback = document.getElementById('rs-fb-ideas');
+  feedback.value = rs.fb.ideas = {{web-js-idea-improve-prompt}};
+  feedback.focus();
+}
+
 function renderIdeas(a, t, f) {
   const cands = rsArr(a.candidates?.candidates), idea = a.idea;
   const current = idea?.candidate_id;
   const pick = rsPickedIdea(a, t);
   const cards = cands.map((c, index) => {
     const id = rsStr(c.id), closest = rsArr(c.closest_work).map(rsStr).join(', ');
-    const rows = [['假设', c.hypothesis], ['和已有工作的区别', c.difference], ['最接近的论文', closest], ['成本', c.cost], ['风险', c.risks]]
+    const rows = [[{{web-js-idea-hypothesis}}, c.hypothesis], [{{web-js-idea-difference}}, c.difference], [{{web-js-idea-closest}}, closest], [{{web-js-idea-cost}}, c.cost], [{{web-js-idea-risk}}, c.risks]]
       .filter(([, v]) => rsVal(v)).map(([k, v]) => `<div><span class="lb">${k}</span><br>${rsVal(v)}</div>`).join('');
+    const badges = `${c.recommended ? '<span class="rs-tag rec">{{web-idea-recommended}}</span>' : ''}${id === current ? '<span class="rs-tag sel">{{web-idea-current}}</span>' : ''}`;
     return `<label for="rs-candidate-${index}" class="rs-cand${id === pick ? ' on' : ''}" data-id="${esc(id)}">
-      <span class="hd"><input id="rs-candidate-${index}" type="radio" name="rs-cand" aria-labelledby="rs-candidate-title-${index}" value="${esc(id)}" ${id === pick ? 'checked' : ''} onchange="rs.pick=this.value;renderTopic(true)"><span id="rs-candidate-title-${index}" class="tt">${esc(rsStr(c.title) || id)}</span>
-        ${c.recommended ? '<span class="rs-tag rec">智能体推荐</span>' : ''}${id === current ? '<span class="rs-tag sel">当前方案</span>' : ''}</span>
-      <span>${rsVal(c.summary)}</span><details onclick="event.stopPropagation()"><summary class="rs-more">详细比较</summary>${rows}</details></label>`;
+      <span class="hd"><input id="rs-candidate-${index}" type="radio" name="rs-cand" aria-labelledby="rs-candidate-title-${index}" value="${esc(id)}" ${id === pick ? 'checked' : ''} onchange="rs.pick=this.value;renderTopic(true)"><span id="rs-candidate-title-${index}" class="tt">${esc(rsStr(c.title) || id)}</span></span>
+      ${badges ? `<span class="tags">${badges}</span>` : ''}
+      <span>${rsVal(c.summary)}</span><details onclick="event.stopPropagation()"><summary class="rs-more">{{web-idea-compare}}</summary>${rows}</details></label>`;
   }).join('');
   const plan = idea ? (() => {
-    const kv = [['研究问题', idea.question], ['假设', idea.hypothesis], ['方法', idea.method], ['预期贡献', idea.expected_contribution],
-      ['相关工作', idea.related_work], ['风险', idea.risks]].filter(([, v]) => rsVal(v)).map(([k, v]) => `<b>${k}</b><span>${rsVal(v)}</span>`).join('');
+    const kv = [[{{web-js-question}}, idea.question], [{{web-js-idea-hypothesis}}, idea.hypothesis], [{{web-js-paper-method}}, idea.method], [{{web-js-idea-contribution}}, idea.expected_contribution],
+      [{{web-js-idea-related}}, idea.related_work], [{{web-js-idea-risk}}, idea.risks]].filter(([, v]) => rsVal(v)).map(([k, v]) => `<b>${k}</b><span>${rsVal(v)}</span>`).join('');
     const ep = idea.experiment_plan;
-    return `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">当前方案的完整内容（基于「${esc(current ?? '?')}」）</summary>
+    return `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">${esc(localText({{web-js-idea-current-details}}, current ?? '?'))}</summary>
       <div class="rs-kv" style="margin-top:8px">${kv}</div>
-      ${ep ? `<h3 style="margin-top:10px">实验计划</h3>${typeof ep === 'string' ? `<div class="rs-md">${md(ep)}</div>` : rsVal(ep)}` : ''}</details>`;
+      ${ep ? `<h3 style="margin-top:10px">{{web-experiment-plan}}</h3>${typeof ep === 'string' ? `<div class="rs-md">${md(ep)}</div>` : rsVal(ep)}` : ''}</details>`;
   })() : '';
   return `<div style="display:flex;flex-direction:column;gap:12px">
-    ${cands.length ? `<div style="font-size:13px;font-weight:600">选一个 idea</div><fieldset class="rs-cands"><legend class="sr-only">候选 idea</legend>${cards}</fieldset>`
-      : '<div class="callout warn">智能体没有给出候选列表，只有一个方案。可以点下面「让它重新想」补上。</div>'}
-    ${t.selected ? `<div class="rs-sub">你之前选了「${esc(t.selected.candidate)}」${t.selected.note ? `，意见：${esc(t.selected.note)}` : ''}</div>` : ''}
+    ${cands.length ? `<div style="font-size:13px;font-weight:600">{{web-idea-pick}}</div><fieldset class="rs-cands"><legend class="sr-only">{{web-idea-candidates}}</legend>${cards}</fieldset>`
+      : '<div class="callout warn">{{web-idea-no-candidates}}</div>'}
+    ${t.selected ? `<div class="rs-sub">${esc(localText({{web-js-idea-previous-pick}}, t.selected.candidate))}${t.selected.note ? `${esc(localText({{web-js-idea-previous-note}}, t.selected.note))}` : ''}</div>` : ''}
     ${plan}
-    ${a.ideas_md ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">智能体的候选比较笔记</summary><div class="rs-md" style="margin-top:8px">${mdDoc(a.ideas_md)}</div></details>` : ''}
+    ${a.ideas_md ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">{{web-idea-compare-notes}}</summary><div class="rs-md" style="margin-top:8px">${mdDoc(a.ideas_md)}</div></details>` : ''}
   </div>`;
 }
 async function chooseIdea(id, needsRefine) {
@@ -3354,15 +3423,15 @@ function renderExperimentRun(a) {
   const [e, ...older] = a.experiments;
   if (!e) return '';
   const complete = e.status === 'complete' && e.matches_idea === true;
-  return `<div class="rs-intro"><b>${complete ? '实验已完成' : '实验记录与已有结果'}</b>代码、日志和原始结果保存在研究目录里。「看结论」可查看完整报告，包括未完成的部分。</div>
+  return `<div class="rs-intro"><b>${complete ? {{web-js-experiment-has-finished}} : {{web-js-experiment-run-results}}}</b>{{web-experiment-output-hint}}</div>
     <div class="rs-card" style="max-width:980px">
-      <div class="row"><b>实验 ${esc(e.id)}</b>${archiveButton(e.id, e.status)}</div>${experimentNotice(e)}
-      ${e.report ? `<div class="rs-md" style="max-height:260px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)">${mdDoc(e.report.split('\n').slice(0, 14).join('\n'))}</div>` : '<div class="rs-sub">还没有报告</div>'}
-      ${e.metrics ? `<details><summary class="rs-more">指标 metrics.json</summary><pre class="rs-json">${esc(JSON.stringify(e.metrics, null, 2))}</pre></details>` : ''}
-      ${e.plan ? `<details><summary class="rs-more">冻结的实验计划</summary><pre class="rs-json">${esc(JSON.stringify(e.plan, null, 2))}</pre></details>` : ''}
-      <div class="rs-sub">文件：${esc(e.files.join('  '))}</div>
+      <div class="row"><b>${esc(localText({{web-js-experiment-run-label}}, e.id))}</b>${archiveButton(e.id, e.status)}</div>${experimentNotice(e)}
+      ${e.report ? `<div class="rs-md" style="max-height:260px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)">${mdDoc(e.report.split('\n').slice(0, 14).join('\n'))}</div>` : '<div class="rs-sub">{{web-experiment-no-report}}</div>'}
+      ${e.metrics ? `<details><summary class="rs-more">{{web-experiment-metrics}}</summary><pre class="rs-json">${esc(JSON.stringify(e.metrics, null, 2))}</pre></details>` : ''}
+      ${e.plan ? `<details><summary class="rs-more">{{web-experiment-frozen-plan}}</summary><pre class="rs-json">${esc(JSON.stringify(e.plan, null, 2))}</pre></details>` : ''}
+      <div class="rs-sub">{{web-experiment-files}}${esc(e.files.join('  '))}</div>
     </div>
-    ${older.length ? `<div class="rs-sub">之前还做过 ${older.length} 次实验，在「看结论」里能看到它们的报告。</div>` : ''}`;
+    ${older.length ? `<div class="rs-sub">${esc(localText({{web-js-experiment-older-report}}, older.length))}</div>` : ''}`;
 }
 
 async function startStage(stage, refine = false, feedbackOverride) {
@@ -3374,9 +3443,9 @@ async function startStage(stage, refine = false, feedbackOverride) {
     renderTopic(true);
     const feedback = feedbackOverride ?? (refine ? '' : (rs.fb[stage] ?? ''));
     rs.msg = null;
-    r = await postJSON('/api/research/start', { slug: rs.slug, stage, feedback, refine }).catch(e => ({ ok: false, message: '后台连不上：' + e.message }));
+    r = await postJSON('/api/research/start', { slug: rs.slug, stage, feedback, refine }).catch(e => ({ ok: false, message: localText({{web-js-en-research-request-failed}}, e.message) }));
   } catch (e) {
-    r = { ok: false, message: '页面出错：' + e.message };
+    r = { ok: false, message: localText({{web-js-en-research-page-error}}, e.message) };
   } finally {
     rs.pendingStage = null;
   }
@@ -3419,30 +3488,30 @@ function newTopicForm() {
   const main = document.getElementById('rs-main');
   const info = rs.agents;
   const installed = info ? info.agents.filter(a => a.installed && !a.custom).map(a => a.name) : [];
-  const line = info ? `<div class="rs-agentline">你的电脑上：${['codex', 'claude', 'gemini', 'pi'].map(n => {
+  const line = info ? `<div class="rs-agentline">{{web-installed-agents}}${['codex', 'claude', 'gemini', 'pi'].map(n => {
       const a = info.agents.find(x => x.name === n);
       return a?.installed ? `<span class="ok">✓ ${n}</span>` : `<span class="no">✗ ${n}</span>`;
-    }).join('')}<span>· 默认每一步都用 <b>${esc(info.stages.papers)}</b></span><button class="btn-link" onclick="openAgents()">换</button></div>` : '';
-  const none = info && !installed.length ? `<div class="callout warn">没找到任何智能体。先安装一个并登录，例如 <code>npm i -g @openai/codex</code> 然后运行 <code>codex</code> 登录。</div>` : '';
+    }).join('')}<span>{{web-default-agent}} <b>${esc(info.stages.papers)}</b></span><button class="btn-link" onclick="openAgents()">{{web-change-agent}}</button></div>` : '';
+  const none = info && !installed.length ? `<div class="callout warn">{{web-no-agents}}</div>` : '';
   main.innerHTML = `<div class="rs-welcome">
-      <h1>你想研究什么？</h1>
-      <div class="lead">yunpao 会让你电脑上的 AI 智能体帮你 <b>找论文 → 想 idea → 做实验</b>，每一步做完都会停下来，等你看过、确认了再继续。</div>
+      <h1>{{web-welcome}}</h1>
+      <div class="lead">{{web-welcome-lead}}</div>
       <div class="rs-howto">
-        <div><b>① 找论文</b>检索并阅读相关论文，找出还没人解决的问题</div>
-        <div><b>② 选 idea</b>提出几个候选 idea，你来挑，也可以提意见让它改</div>
-        <div><b>③ 做实验</b>写代码、跑实验，最后写报告告诉你结论</div>
+        <div><b>① {{web-papers}}</b>{{web-step-papers}}</div>
+        <div><b>② {{web-ideas}}</b>{{web-step-ideas}}</div>
+        <div><b>③ {{web-experiments}}</b>{{web-step-experiments}}</div>
       </div>
-      <label for="rs-topic-in">用一句话描述你的研究问题</label>
-      <textarea id="rs-topic-in" rows="3" placeholder="例如：小样本文本分类里，简单的数据增强是否稳定有效"></textarea>
+      <label for="rs-topic-in">{{web-describe-question}}</label>
+      <textarea id="rs-topic-in" rows="3" placeholder="{{web-question-example}}"></textarea>
       <div class="rs-chips">${RS_EXAMPLES.map((e, i) => `<button data-i="${i}" onclick="document.getElementById('rs-topic-in').value=RS_EXAMPLES[this.dataset.i]">${esc(e)}</button>`).join('')}</div>
-      <label for="rs-cons-in">有什么限制吗？（可选）</label>
-      <input id="rs-cons-in" placeholder="算力、时间、数据，例如：只有一张 24G 显卡，3 天内出结果">
+      <label for="rs-cons-in">{{web-constraints-optional}}</label>
+      <input id="rs-cons-in" placeholder="{{web-constraints-example}}">
       <div class="rs-chips">${RS_LIMITS.map((e, i) => `<button data-i="${i}" onclick="const c=document.getElementById('rs-cons-in');c.value=c.value?c.value+'；'+RS_LIMITS[this.dataset.i]:RS_LIMITS[this.dataset.i]">${esc(e)}</button>`).join('')}</div>
       ${line}${none}
       <div class="callout" id="rs-new-status" hidden></div>
       <div class="row" style="display:flex;align-items:center;gap:10px">
-        <span style="font-size:11px;color:var(--muted)">点了就会开始第一步「找论文」，通常 5–15 分钟。</span><span style="flex:1"></span>
-        <button class="btn btn-primary btn-lg" onclick="createTopic()">开始：找论文 →</button></div>
+        <span style="font-size:11px;color:var(--muted)">{{web-first-step}}</span><span style="flex:1"></span>
+        <button class="btn btn-primary btn-lg" onclick="createTopic()">{{web-start-papers}} →</button></div>
     </div>`;
   document.getElementById('rs-topic-in').focus();
 }
@@ -3462,9 +3531,9 @@ function closeNewTopic() {}
 // ── Papers ──
 function readTag(v) {
   const s = String(v ?? '').toLowerCase();
-  if (/full|全文/.test(s)) return '<span class="rs-tag full">全文</span>';
-  if (/abs|摘要/.test(s)) return '<span class="rs-tag abs">仅摘要</span>';
-  return `<span class="rs-tag none">${esc(s && s !== 'unread' ? s : '未读')}</span>`;
+  if (/full|全文/.test(s)) return '<span class="rs-tag full">{{web-paper-full}}</span>';
+  if (/abs|摘要/.test(s)) return '<span class="rs-tag abs">{{web-paper-abstract}}</span>';
+  return `<span class="rs-tag none">${esc(s && s !== 'unread' ? s : {{web-js-paper-unread}})}</span>`;
 }
 function paperUrl(p) {
   const u = rsUrl(rsPick(p, 'url', 'link', 'pdf_url', 'source_url'));
@@ -3476,18 +3545,18 @@ function paperUrl(p) {
 }
 function renderPapers(a) {
   const P = a.papers;
-  if (!P) return `<div class="empty-row">还没有论文清单。点上面「收集论文」的开始，完成后论文会列在这里。${a.survey ? '' : ''}</div>`;
+  if (!P) return `<div class="empty-row">{{web-paper-catalog-empty}}${a.survey ? '' : ''}</div>`;
   const papers = rsArr(P.papers), gaps = rsArr(P.gaps);
-  const authors = p => { const au = rsPick(p, 'authors', 'author'); const l = Array.isArray(au) ? au.map(rsStr) : au ? [rsStr(au)] : []; return l.length > 3 ? l.slice(0, 3).join(', ') + ' 等' : l.join(', '); };
+  const authors = p => { const au = rsPick(p, 'authors', 'author'); const l = Array.isArray(au) ? au.map(rsStr) : au ? [rsStr(au)] : []; return l.length > 3 ? l.slice(0, 3).join(', ') + {{web-js-paper-et-al}} : l.join(', '); };
   const rows = papers.map((p, i) => {
-    const id = rsStr(rsPick(p, 'id') ?? i + 1), url = paperUrl(p), title = rsStr(rsPick(p, 'title', 'name')) || '(无标题)';
+    const id = rsStr(rsPick(p, 'id') ?? i + 1), url = paperUrl(p), title = rsStr(rsPick(p, 'title', 'name')) || {{web-js-paper-untitled}};
     const open = rs.openPaper === id;
     // Everything not already in the row, preferred fields first; evidence folded away.
     const skip = new Set(['id', 'title', 'name', 'year', 'url', 'read_scope', 'unknown_fields']);
     const order = ['authors', 'venue', 'method', 'findings', 'limitations', 'datasets', 'models', 'metrics'];
     const fields = [...order.filter(k => k in p), ...Object.keys(p).filter(k => !order.includes(k))].filter(k => !skip.has(k) && rsVal(p[k]));
     const kv = fields.map(k => /^evidence|acquisition|read_coverage|identifiers/.test(k)
-      ? `<b>${esc(RS_KEYS[k] ?? k)}</b><details><summary class="rs-more">展开</summary>${rsVal(p[k])}</details>`
+      ? `<b>${esc(RS_KEYS[k] ?? k)}</b><details><summary class="rs-more">{{web-expand-details}}</summary>${rsVal(p[k])}</details>`
       : `<b>${esc(RS_KEYS[k] ?? k)}</b><span>${rsVal(p[k])}</span>`).join('');
     const search = (title + ' ' + authors(p) + ' ' + rsStr(rsPick(p, 'method'))).toLowerCase();
     return `<tr class="p" data-s="${esc(search)}" data-id="${esc(id)}" onclick="togglePaper(this.dataset.id)">
@@ -3496,20 +3565,20 @@ function renderPapers(a) {
         <td>${esc(rsStr(rsPick(p, 'year')))}</td>
         <td>${esc(rsStr(rsPick(p, 'venue', 'source')))}</td>
         <td>${readTag(rsPick(p, 'read_scope', 'reading_scope', 'read'))}</td></tr>
-      <tr class="d" data-for="${esc(id)}" ${open ? '' : 'hidden'}><td></td><td colspan="4"><div class="rs-kv">${kv || '<span>没有更多信息</span>'}</div></td></tr>`;
+      <tr class="d" data-for="${esc(id)}" ${open ? '' : 'hidden'}><td></td><td colspan="4"><div class="rs-kv">${kv || '<span>{{web-no-details}}</span>'}</div></td></tr>`;
   }).join('');
   const gapList = gaps.map(g => `<div class="rs-gap">${typeof g === 'object' && g && !g.description && g.gap ? rsVal({ ...g, description: g.gap }) : rsVal(g)}</div>`).join('');
-  const status = P.status ? `<span class="st ${P.status === 'complete' ? 'st-ok' : 'st-stop'}">${esc(P.status === 'complete' ? '完整' : P.status === 'incomplete' ? '未完成' : P.status)}</span>` : '';
+  const status = P.status ? `<span class="st ${P.status === 'complete' ? 'st-ok' : 'st-stop'}">${esc(P.status === 'complete' ? {{web-js-paper-catalog-complete}} : P.status === 'incomplete' ? {{web-js-paper-not-completed}} : P.status)}</span>` : '';
   const counts = { full: 0, abs: 0 };
   papers.forEach(p => { const s = String(rsPick(p, 'read_scope') ?? ''); if (/full|全文/i.test(s)) counts.full++; else if (/abs|摘要/i.test(s)) counts.abs++; });
   return `<div style="display:flex;flex-direction:column;gap:12px">
-    <div class="rs-bar">${status}<span style="font-size:11px;color:var(--muted)">${papers.length} 篇 · 读了全文 ${counts.full} · 只读摘要 ${counts.abs}</span>
-      <span class="sp"><label for="rs-filter">筛选论文 </label><input type="search" id="rs-filter" placeholder="按标题、作者、方法筛选" value="${esc(rs.filter)}" oninput="filterPapers(this.value)"></span></div>
+    <div class="rs-bar">${status}<span style="font-size:11px;color:var(--muted)">${esc(localText({{web-js-paper-counts}}, papers.length, counts.full, counts.abs))}</span>
+      <span class="sp"><label for="rs-filter">{{web-paper-filter-label}}</label><input type="search" id="rs-filter" placeholder="{{web-paper-filter-placeholder}}" value="${esc(rs.filter)}" oninput="filterPapers(this.value)"></span></div>
     ${P.status_detail?.reason ? `<div class="rs-sub">${esc(rsStr(P.status_detail.reason))}</div>` : ''}
-    ${P.query || P.search_scope ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">检索式、范围和交接说明</summary><div style="margin-top:8px">${rsVal({ query: P.query, search_scope: P.search_scope, status_detail: P.status_detail, handoff: P.handoff })}</div></details>` : ''}
-    <table class="rs-papers"><thead><tr><th>ID</th><th>论文</th><th>年份</th><th>来源</th><th>阅读</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="empty-row">papers.json 里没有论文</td></tr>'}</tbody></table>
-    ${gaps.length ? `<div class="rs-box"><h3>研究空白（${gaps.length}）</h3><div class="rs-gaps">${gapList}</div></div>` : ''}
-    ${a.survey ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">综述 survey.md</summary><div class="rs-md" style="margin-top:8px">${mdDoc(a.survey)}</div></details>` : ''}
+    ${P.query || P.search_scope ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">{{web-paper-search-details}}</summary><div style="margin-top:8px">${rsVal({ query: P.query, search_scope: P.search_scope, status_detail: P.status_detail, handoff: P.handoff })}</div></details>` : ''}
+    <table class="rs-papers"><thead><tr><th>ID</th><th>{{web-paper-table-title}}</th><th>{{web-paper-year}}</th><th>{{web-paper-table-venue}}</th><th>{{web-paper-table-read}}</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="empty-row">{{web-paper-catalog-no-entries}}</td></tr>'}</tbody></table>
+    ${gaps.length ? `<div class="rs-box"><h3>${esc(localText({{web-js-paper-research-gaps}}, gaps.length))}</h3><div class="rs-gaps">${gapList}</div></div>` : ''}
+    ${a.survey ? `<details class="rs-box"><summary style="cursor:pointer;font-weight:600">{{web-paper-survey-file}}</summary><div class="rs-md" style="margin-top:8px">${mdDoc(a.survey)}</div></details>` : ''}
   </div>`;
 }
 function togglePaper(id) {
@@ -3530,18 +3599,18 @@ function fmtUsage(u) {
   if (!u || typeof u !== 'object') return '';
   const i = u.input_tokens ?? u.input, o = u.output_tokens ?? u.output, c = u.total_cost_usd ?? u.cost?.total;
   const k = n => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : n;
-  return [i != null ? `入 ${k(i)}` : '', o != null ? `出 ${k(o)}` : '', typeof c === 'number' ? `$${c.toFixed(2)}` : ''].filter(Boolean).join(' · ');
+  return [i != null ? localText({{web-js-usage-input}}, k(i)) : '', o != null ? localText({{web-js-usage-output}}, k(o)) : '', typeof c === 'number' ? `$${c.toFixed(2)}` : ''].filter(Boolean).join(' · ');
 }
 function renderRuns(a, t) {
   const runs = [...(t.runs || [])].reverse();
-  if (!runs.length) return '<div class="empty-row">还没有运行过</div>';
-  return `<table class="rs-runs"><thead><tr><th>开始</th><th>阶段</th><th>智能体</th><th>状态</th><th>用量</th><th>意见</th></tr></thead><tbody>${runs.map(r => {
+  if (!runs.length) return '<div class="empty-row">{{web-run-list-empty}}</div>';
+  return `<table class="rs-runs"><thead><tr><th>{{web-run-list-start}}</th><th>{{web-run-list-stage}}</th><th>{{web-run-list-agent}}</th><th>{{web-status}}</th><th>{{web-run-list-usage}}</th><th>{{web-run-list-feedback}}</th></tr></thead><tbody>${runs.map(r => {
     const outcome = r.stage === 'experiments' && r.status === 'done' && a.experiments.find(e => e.id === r.id)?.status === 'incomplete' ? 'incomplete' : r.status;
     const b = RS_STATUS[outcome] || ['st-unk', outcome];
-    return `<tr class="${r.id === rs.run ? 'on' : ''}" data-run="${esc(r.id)}" onclick="selectRun(this.dataset.run);openFeed()" title="点击在右侧查看这次的详细过程"><td class="mono">${esc(r.started_at.slice(5, 16))}</td><td>${esc(stageLabel(r.stage))}</td>
+    return `<tr class="${r.id === rs.run ? 'on' : ''}" data-run="${esc(r.id)}" onclick="selectRun(this.dataset.run);openFeed()" title="{{web-run-list-open-details}}"><td class="mono">${esc(r.started_at.slice(5, 16))}</td><td>${esc(stageLabel(r.stage))}</td>
       <td class="mono">${esc(r.agent)}</td><td><span class="st ${b[0]}">${esc(b[1])}</span></td><td class="mono">${esc(fmtUsage(r.usage))}</td><td>${esc(r.feedback)} ${r.stage === 'experiments' ? archiveButton(r.id, r.status) : ''}</td></tr>`;
   }).join('')}</tbody></table>
-  <div class="rs-sub" style="margin-top:8px">点一行，在右侧查看那次的详细过程。每次运行的提示词、智能体原始输出和事件记录都存在研究目录的 .yunpao/ 里，方便对比不同智能体。</div>`;
+  <div class="rs-sub" style="margin-top:8px">{{web-run-list-data-hint}}</div>`;
 }
 
 // ── Activity feed ──
@@ -3598,35 +3667,35 @@ function appendEvents(evs) {
       el = document.createElement('div'); el.className = 'ev-msg'; el.innerHTML = mdDoc(e.text);
     } else if (e.kind === 'thinking') {
       el = document.createElement('details'); el.className = 'ev-think';
-      el.innerHTML = `<summary>${ts}思考</summary><div>${esc(e.text)}</div>`;
+      el.innerHTML = `<summary>${ts}{{web-run-feed-thinking}}</summary><div>${esc(e.text)}</div>`;
     } else if (e.kind === 'tool') {
       rs.live.n++;
-      rs.live.now = `${e.title || '操作'}：${String(e.text ?? '').split('\n')[0]}`;
+      rs.live.now = localText({{web-js-run-feed-action-detail}}, e.title || {{web-js-run-feed-action}}, String(e.text ?? '').split('\n')[0]);
       el = document.createElement('div'); el.className = 'ev-tool';
       const lines = String(e.text ?? '').split('\n');
       el.innerHTML = lines.length > 4
-        ? `${ts}<b>${esc(e.title || 'tool')}</b>${esc(lines.slice(0, 3).join('\n'))}<details class="ev-more"><summary>展开（共 ${lines.length} 行）</summary>${esc(lines.slice(3).join('\n'))}</details>`
+        ? `${ts}<b>${esc(e.title || 'tool')}</b>${esc(lines.slice(0, 3).join('\n'))}<details class="ev-more"><summary>${esc(localText({{web-js-run-feed-expand-lines}}, lines.length))}</summary>${esc(lines.slice(3).join('\n'))}</details>`
         : `${ts}<b>${esc(e.title || 'tool')}</b>${esc(e.text)}`;
       rs.lastTool = el;
     } else if (e.kind === 'tool_result') {
       const host = rs.lastTool && !rs.lastTool.dataset.done ? rs.lastTool : null;
       const d = document.createElement('details');
-      d.innerHTML = `<summary>${e.ok === false ? '失败 · ' : ''}输出 ${e.text ? `(${e.text.split('\n').length} 行)` : '(空)'}</summary><pre>${esc(e.text)}</pre>`;
+      d.innerHTML = `<summary>${e.ok === false ? {{web-js-run-feed-failed}} : ''}{{web-run-feed-output}} ${e.text ? localText({{web-js-run-feed-lines}}, e.text.split('\n').length) : {{web-js-run-feed-empty}}}</summary><pre>${esc(e.text)}</pre>`;
       if (host) { host.appendChild(d); host.dataset.done = '1'; if (e.ok === false) host.classList.add('bad'); }
       else { el = document.createElement('div'); el.className = 'ev-tool' + (e.ok === false ? ' bad' : ''); el.appendChild(d); }
     } else if (e.kind === 'error') {
       el = document.createElement('div'); el.className = 'ev-err';
-      el.innerHTML = `${ts}<b>${esc(e.title || '错误')}</b>\n${esc(e.text)}`;
+      el.innerHTML = `${ts}<b>${esc(e.title || {{web-js-en-run-feed-error}})}</b>\n${esc(e.text)}`;
     } else if (e.kind === 'usage') {
       const u = fmtUsage(e.data);
-      if (u) { el = document.createElement('div'); el.className = 'ev-status'; el.innerHTML = `${ts}用量：${esc(u)}`; }
+      if (u) { el = document.createElement('div'); el.className = 'ev-status'; el.innerHTML = `${ts}{{web-run-feed-usage}}${esc(u)}`; }
     } else {
       el = document.createElement('div'); el.className = 'ev-status';
       el.innerHTML = `${ts}${esc(e.title)}${e.title && e.text ? '：' : ''}${esc(e.text)}`;
     }
     if (el) box.appendChild(el);
   }
-  if (!box.children.length) box.innerHTML = '<div class="ev-status" data-ph>等待智能体输出…</div>';
+  if (!box.children.length) box.innerHTML = '<div class="ev-status" data-ph>{{web-run-feed-wait}}</div>';
   if (atBottom) box.scrollTop = box.scrollHeight;
   updateFeedHead();
   updateLive();
@@ -3639,12 +3708,12 @@ function showQuiet(secs) {
   if (!el) { el = document.createElement('div'); el.id = 'rs-quiet'; el.className = 'ev-status'; }
   const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
   box.appendChild(el);   // keep it last
-  el.textContent = `… 已 ${secs >= 120 ? Math.floor(secs / 60) + ' 分钟' : secs + ' 秒'}没有新输出，智能体可能在思考或一次写一个长文件`;
+  el.textContent = {{web-js-run-feed-idle}};
   if (atBottom) box.scrollTop = box.scrollHeight;
 }
 async function showPrompt() {
   const r = await fetch(`/api/research/prompt?slug=${enc(rs.slug)}&run=${enc(rs.run)}`).then(r => r.json()).catch(() => null);
-  document.getElementById('rs-prompt-text').textContent = r?.ok ? r.prompt : (r?.message || '读取失败');
+  document.getElementById('rs-prompt-text').textContent = r?.ok ? r.prompt : (r?.message || {{web-js-en-run-prompt-read-error}});
   document.getElementById('rs-prompt').hidden = false;
 }
 
@@ -3659,8 +3728,8 @@ async function openAgents() {
   document.getElementById('rs-agents-status').hidden = true;
   document.getElementById('rs-agents-path').textContent = info.path;
   document.getElementById('rs-agent-rows').innerHTML = RS_STAGES.map(st => `<div class="rs-agent-row">
-      <label for="rs-ag-${st.key}">${st.label}</label>
-      <select id="rs-ag-${st.key}">${info.agents.map(a => `<option value="${esc(a.name)}" ${a.name === info.stages[st.key] ? 'selected' : ''}>${esc(a.name)}${a.installed ? '' : '（没装）'}${a.custom ? ' · 自定义' : ''}</option>`).join('')}</select></div>`).join('');
+      <label for="rs-ag-${st.key}">${esc(st.label)}</label>
+      <select id="rs-ag-${st.key}">${info.agents.map(a => `<option value="${esc(a.name)}" ${a.name === info.stages[st.key] ? 'selected' : ''}>${esc(a.name)}${a.installed ? '' : {{web-js-agent-not-installed}}}${a.custom ? {{web-js-agent-custom}} : ''}</option>`).join('')}</select></div>`).join('');
 }
 function closeAgents() { document.getElementById('rs-agents').hidden = true; }
 async function saveAgents() {
@@ -3670,7 +3739,7 @@ async function saveAgents() {
   const st = document.getElementById('rs-agents-status');
   if (!r.ok) { st.className = 'callout err'; st.textContent = r.message; st.hidden = false; return; }
   await loadAgentsInfo();
-  if (missing.length) { st.className = 'callout warn'; st.textContent = `已保存。注意：${missing.join('、')} 在这台电脑上没找到，运行前要先安装并登录。`; st.hidden = false; }
+  if (missing.length) { st.className = 'callout warn'; st.textContent = localText({{web-js-agents-missing-saved}}, missing.join(', ')); st.hidden = false; }
   else closeAgents();
   if (rs.creating) newTopicForm(); else if (rs.state) renderTopic(true);
 }

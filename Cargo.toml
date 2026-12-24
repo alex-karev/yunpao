@@ -1,7 +1,7 @@
 [package]
 name = "yunpao"
-version = "0.1.2"
-description = "Remote Session and Task Manager"
+version = "0.2.0"
+description = "Automated research workspace"
 edition = "2024"
 license-file = "LICENSE"
 authors = ["Alex Karev <alexkarev@sjtu.edu.cn>"]
@@ -13,7 +13,7 @@ readme = "README.md"
 [dependencies]
 anyhow = "1.0.104"
 chrono = "0.4.45"
-clap = { version = "4.6.7", features = ["derive"] }
+clap = { version = "4.6.7", features = ["derive", "string"] }
 cliclack = "0.5.6"
 colored = "3.1.1"
 crossterm = "0.28"
@@ -22,6 +22,8 @@ derive = "1.0.0"
 dirs = "7.0.0"
 dotenvy = "0.15.7"
 edit = "0.1.5"
+fluent-bundle = "0.16"
+sys-locale = "0.3"
 log = { version = "0.4.34", features = ["std"]}
 ratatui = "0.28"
 reqwest = { version = "0.12", features = ["blocking", "json"] }
@@ -39,3 +41,21 @@ futures-util = "0.3"
 portable-pty = "0.8"
 ring = "0.17"
 tempfile = "3"
+tauri = { version = "2.13", default-features = false, features = ["wry", "x11"] }
+
+[build-dependencies]
+tauri-build = "2.8"
+
+[package.metadata.deb]
+depends = "$auto, openssh-client, rsync, xdg-utils"
+assets = [
+    ["target/release/yunpao", "usr/bin/yunpao", "755"],
+    ["assets/yunpao.desktop", "usr/share/applications/yunpao.desktop", "644"],
+    ["assets/logo.png", "usr/share/icons/hicolor/192x192/apps/yunpao.png", "644"],
+    ["README.md", "usr/share/doc/yunpao/README.md", "644"],
+    ["README.zh-CN.md", "usr/share/doc/yunpao/README.zh-CN.md", "644"],
+    ["README.ru.md", "usr/share/doc/yunpao/README.ru.md", "644"],
+]
+
+[profile.dev]
+debug = 0

@@ -1,4 +1,5 @@
 use crate::config::Server;
+use crate::i18n::Language;
 use crate::utils::{create_from_template, is_empty_map, load_toml};
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
@@ -6,6 +7,8 @@ use std::{collections::HashMap, path::PathBuf};
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct Global {
+    #[serde(default)]
+    pub language: Language,
     #[serde(default, skip_serializing_if = "is_empty_map")]
     pub env: HashMap<String, String>,
     #[serde(default, skip_serializing_if = "is_empty_map")]
@@ -43,6 +46,15 @@ impl Global {
             &path,
         )?;
         Ok(())
+    }
+
+    /// Read the CLI language without creating a config file for commands like --help.
+    pub fn read_language() -> Language {
+        Self::get_path()
+            .ok()
+            .and_then(|path| load_toml::<Self>(&path).ok())
+            .map(|config| config.language)
+            .unwrap_or_default()
     }
 
     /// Loads config or init new config

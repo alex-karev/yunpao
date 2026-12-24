@@ -75,7 +75,7 @@ async fn bridge(socket: WebSocket, server: Server, workdir: Option<String>, size
 
     let pty = match native_pty_system().openpty(size) {
         Ok(p) => p,
-        Err(e) => return drop(ws_tx.send(fail(format!("无法创建终端：{e}"))).await),
+        Err(e) => return drop(ws_tx.send(fail(format!("Could not create the terminal: {e}"))).await),
     };
     // Same connection options as the rest of the page, minus BatchMode: here a password
     // prompt is fine, the person can type it.
@@ -90,17 +90,17 @@ async fn bridge(socket: WebSocket, server: Server, workdir: Option<String>, size
     cmd.arg(dest);
     let remote = match &workdir {
         Some(dir) => format!(
-            "if cd {} 2>/dev/null; then echo \"📁 已进入项目代码目录：$PWD\"; else echo '项目代码还没传到这台服务器（提交一次任务就会上传），先待在主目录。'; fi; exec \"$SHELL\" -l",
+            "if cd {} 2>/dev/null; then echo \"Project directory: $PWD\"; else echo 'Project files have not been uploaded to this server. Staying in the home directory.'; fi; exec \"$SHELL\" -l",
             shlex::try_quote(dir).unwrap_or_default()
         ),
-        None => "echo '还没在这台服务器上提交过这个项目，先待在主目录。'; exec \"$SHELL\" -l".into(),
+        None => "echo 'No jobs have been submitted for this project on this server. Staying in the home directory.'; exec \"$SHELL\" -l".into(),
     };
     cmd.arg(remote);
     cmd.env("TERM", "xterm-256color");
 
     let mut child = match pty.slave.spawn_command(cmd) {
         Ok(c) => c,
-        Err(e) => return drop(ws_tx.send(fail(format!("无法启动 ssh：{e}"))).await),
+        Err(e) => return drop(ws_tx.send(fail(format!("Could not start SSH: {e}"))).await),
     };
     drop(pty.slave);
     let master = Arc::new(Mutex::new(pty.master));
@@ -135,7 +135,7 @@ async fn bridge(socket: WebSocket, server: Server, workdir: Option<String>, size
                 return;
             }
         }
-        let _ = ws_tx.send(Message::Text("\r\n\x1b[2m[连接已结束]\x1b[0m\r\n".into())).await;
+        let _ = ws_tx.send(Message::Text("\r\n\x1b[2m[Connection closed]\x1b[0m\r\n".into())).await;
         let _ = ws_tx.close().await;
     };
     let read_in = async {

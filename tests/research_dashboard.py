@@ -3,7 +3,7 @@
 Run with a Python environment containing Playwright and Chrome:
   python tests/research_dashboard.py --url http://localhost:8766 --output /tmp/yunpao-ui
 The dashboard must serve a topic with a completed experiment and its plan snapshot.
-The checks load the repository HTML against the live API, never start agents,
+The checks load the rendered dashboard, never start agents,
 and never alter research artifacts.
 """
 import argparse
@@ -27,7 +27,6 @@ async def main(args):
         baseline = await response.json()
         assert baseline["artifacts"]["experiments"][0]["status"] == "complete"
         assert baseline["artifacts"]["experiments"][0]["matches_idea"] is True
-        source = (Path(__file__).resolve().parents[1] / "src/gui/index.html").read_text()
         results = []
         for case in ["complete", "incomplete", "failed_after_success", "old_plan", "unknown_plan", "new_papers", "failed_ideas", "retry", "refine_retry", "start_card"]:
             state = copy.deepcopy(baseline)
@@ -65,7 +64,6 @@ async def main(args):
                 state["topic"]["selected"] = None
                 state["topic"]["runs"] = [r for r in runs if r["stage"] == "papers"]
             page = await context.new_page()
-            await page.route(args.url + "/", lambda route: route.fulfill(body=source, content_type="text/html"))
             errors, requests = [], []
             page.on("pageerror", lambda error: errors.append(str(error)))
             await page.route("**/api/research/state?*", lambda route: route.fulfill(json=state))
@@ -81,10 +79,11 @@ async def main(args):
             if case == "start_card":
                 # The start card's button must send exactly one start request (it once threw first).
                 await page.locator('.rs-stepper button[data-k="ideas"]').click()
-                await page.get_by_role("button", name="开始想 idea →").click()
+                start = page.locator("button[onclick=\"startStage('ideas')\"]")
+                await start.click()
                 await page.wait_for_function("rs.pendingStage === null")
                 assert len(requests) == 1 and requests[0]["stage"] == "ideas", (case, requests)
-                assert await page.get_by_role("button", name="开始想 idea →").is_enabled()
+                assert await start.is_enabled()
             else:
                 assert await page.locator('.rs-stepper button[data-k="report"]').is_enabled()
             if case == "start_card":
@@ -92,7 +91,7 @@ async def main(args):
             elif case in ["retry", "refine_retry"]:
                 stage = "ideas" if case == "refine_retry" else "experiments"
                 await page.locator(f'.rs-stepper button[data-k="{stage}"]').click()
-                await page.get_by_role("button", name="重试", exact=True).click()
+                await page.locator("button[onclick^='retryStage(']").click()
                 await page.wait_for_function("rs.pendingStage === null")
                 assert len(requests) == 1, (case, requests)
                 assert requests[0]["feedback"] == feedback
@@ -100,13 +99,13 @@ async def main(args):
                 assert not await page.evaluate("!!window.injected")
             else:
                 await page.locator('.rs-stepper button[data-k="report"]').click()
-                text = await page.locator(".rs-outcome").first.inner_text()
+                outcome = page.locator(".rs-outcome").first
                 if case == "incomplete":
-                    assert "实验未完成" in text
+                    assert await outcome.get_attribute("data-status") == "incomplete"
                 if case == "old_plan":
-                    assert "旧方案" in text
+                    assert await outcome.get_attribute("data-plan") == "earlier"
                 if case == "unknown_plan":
-                    assert "缺少" in text
+                    assert await outcome.get_attribute("data-plan") == "unverified"
                 assert await page.locator('.rs-tbl[tabindex="0"]').count() > 0
                 assert await page.locator('.rs-tbl th:not([scope="col"])').count() == 0
                 assert await page.locator('.rs-tbl table:not(:has(caption))').count() == 0
@@ -118,7 +117,6 @@ async def main(args):
         for width, height in [(1280, 800), (768, 900), (390, 844)]:
             page = await context.new_page()
             await page.set_viewport_size({"width": width, "height": height})
-            await page.route(args.url + "/", lambda route: route.fulfill(body=source, content_type="text/html"))
             await page.goto(args.url + "/")
             await page.wait_for_function("rs.state !== null")
             await page.locator('.rs-stepper button[data-k="report"]').click()

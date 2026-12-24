@@ -87,19 +87,19 @@ fn valid_user(u: &str) -> bool {
 
 pub async fn api_login(State(app): State<Arc<AppState>>, Json(req): Json<LoginReq>) -> Json<LoginResp> {
     if req.password.len() > 1024 || req.password.contains('\n') {
-        return resp("invalid", "密码格式不对（太长或包含换行）");
+        return resp("invalid", "The password is too long or contains a newline.");
     }
     let existing = req.server_id.as_ref().and_then(|id| app.global().servers.get(id).cloned());
     let server = match (&req.server_id, existing) {
         (Some(_), Some(s)) => s,
-        (Some(_), None) => return resp("invalid", "找不到这台服务器"),
+        (Some(_), None) => return resp("invalid", "Server not found."),
         (None, _) => {
             let (host, user) = (req.host.trim(), req.user.trim());
             if !valid_host(host) {
-                return resp("invalid", "服务器地址只能是域名或 IP，比如 202.120.38.31");
+                return resp("invalid", "Enter a host name or IP address.");
             }
             if !valid_user(user) {
-                return resp("invalid", "用户名只能包含英文字母、数字、. _ -");
+                return resp("invalid", "Use only ASCII letters, digits, periods, underscores, and hyphens in the username.");
             }
             let port = req.port.unwrap_or(22).to_string();
             match Server::new(HostArgs::FromData { user, host, port: &port }, None) {
@@ -115,16 +115,16 @@ pub async fn api_login(State(app): State<Arc<AppState>>, Json(req): Json<LoginRe
     let alive = tokio::process::Command::new("ssh").args(&check).stdin(std::process::Stdio::null()).output().await
         .is_ok_and(|o| o.status.success());
     if alive && req.server_id.is_some() {
-        return Json(LoginResp { ok: true, code: "ok", server_id: server.id.clone(), message: "已经登录过了".into(), ..Default::default() });
+        return Json(LoginResp { ok: true, code: "ok", server_id: server.id.clone(), message: "Already logged in.".into(), ..Default::default() });
     }
 
     // Prompts the askpass helper refused end up in this file (in our 0700 socket dir).
     let out = crate::ssh::control_dir().and_then(|d| PromptFile::create(&d));
     let exe = std::env::current_exe().ok();
     let pw_file = crate::ssh::control_dir().and_then(|d| PromptFile::create(&d));
-    let (Some(out), Some(exe), Some(pw_file)) = (out, exe, pw_file) else { return resp("failed", "无法启动登录程序") };
+    let (Some(out), Some(exe), Some(pw_file)) = (out, exe, pw_file) else { return resp("failed", "Could not start the login process.") };
     if std::fs::write(&pw_file.0, &req.password).is_err() {
-        return resp("failed", "无法启动登录程序");
+        return resp("failed", "Could not start the login process.");
     }
 
     let mut args: Vec<String> = vec![
@@ -165,7 +165,7 @@ pub async fn api_login(State(app): State<Arc<AppState>>, Json(req): Json<LoginRe
     let output = match tokio::time::timeout(std::time::Duration::from_secs(40), output).await {
         Ok(Ok(o)) => o,
         Ok(Err(e)) => return resp("failed", e.to_string()),
-        Err(_) => return resp("unreachable", "登录超时。确认连着校园网或 VPN，再试一次。"),
+        Err(_) => return resp("unreachable", "Login timed out. Check your network or VPN and try again."),
     };
     drop(pw_file); // ssh -f has authenticated (or given up): the password file goes now
     let stderr = String::from_utf8_lossy(&output.stderr).to_string();
@@ -178,7 +178,7 @@ pub async fn api_login(State(app): State<Arc<AppState>>, Json(req): Json<LoginRe
         if req.server_id.is_none() {
             match save_server(server).await {
                 Ok(id) => server_id = id,
-                Err(e) => return resp("failed", format!("登录成功，但保存服务器失败：{e}")),
+                Err(e) => return resp("failed", format!("Logged in, but could not save the server: {e}")),
             }
         }
         return Json(LoginResp { ok: true, code: "ok", server_id, ..Default::default() });
@@ -186,30 +186,30 @@ pub async fn api_login(State(app): State<Arc<AppState>>, Json(req): Json<LoginRe
 
     if stderr.contains("REMOTE HOST IDENTIFICATION HAS CHANGED") {
         return resp("hostkey_changed",
-            "这台服务器的身份和上次记录的不一样。可能是服务器重装了，也可能有人在冒充它。先问一下管理员，确认没问题再处理（终端里会显示要删哪一行）。");
+            "The server's SSH host key has changed. Verify the new fingerprint with your administrator before reconnecting.");
     }
     if let Some(p) = prompts.split("\n---").find(|p| p.contains("yes/no")) {
         let fingerprint = p.lines().find(|l| l.contains("fingerprint")).unwrap_or("").trim().to_string();
         return Json(LoginResp {
             code: "hostkey",
-            message: "第一次连这台服务器，需要确认它的身份。".into(),
+            message: "This is the first connection to this server. Verify its identity before continuing.".into(),
             fingerprint,
             ..Default::default()
         });
     }
     if !prompts.trim().is_empty() {
-        return resp("2fa", format!("这台服务器除了密码还要别的验证（{}），网页登录暂不支持，请在终端里登录一次。",
+        return resp("2fa", format!("This server requires an additional authentication step ({}). Log in from a terminal.",
             prompts.split("\n---").next().unwrap_or("").trim()));
     }
     if stderr.contains("Permission denied") {
         return if asked_password {
-            resp("bad_password", "用户名或密码不对。")
+            resp("bad_password", "Incorrect username or password.")
         } else {
-            resp("no_password", "这台服务器不允许用密码登录，只能用密钥。请找管理员要登录方式，或在终端里配置密钥。")
+            resp("no_password", "This server does not accept password login. Configure an SSH key or contact your administrator.")
         };
     }
     if ["timed out", "No route", "Could not resolve", "Connection refused", "Network is unreachable"].iter().any(|k| stderr.contains(k)) {
-        return resp("unreachable", format!("连不上服务器：{}。校内服务器要连校园网或 VPN；也检查一下地址和端口。", last_line(&stderr)));
+        return resp("unreachable", format!("Cannot connect to the server: {}. Check the host, port, network, or VPN.", last_line(&stderr)));
     }
     resp("failed", last_line(&stderr))
 }
@@ -237,7 +237,7 @@ impl Drop for PromptFile {
 }
 
 fn last_line(s: &str) -> String {
-    s.lines().filter(|l| !l.trim().is_empty() && !l.starts_with("**")).last().unwrap_or("登录失败").trim().to_string()
+    s.lines().filter(|l| !l.trim().is_empty() && !l.starts_with("**")).last().unwrap_or("Login failed.").trim().to_string()
 }
 
 /// Adds a newly logged-in server (unless the same user@host:port is already there).

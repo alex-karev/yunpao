@@ -63,7 +63,7 @@ pub(super) async fn api_agents_save(Json(req): Json<AgentsReq>) -> Json<Value> {
             return err(format!("unknown stage {stage}"));
         }
         if !known.contains_key(&agent) {
-            return err(format!("没有名为 {agent} 的智能体"));
+            return err(format!("Unknown agent: {agent}"));
         }
         config.stages.insert(stage, agent);
     }

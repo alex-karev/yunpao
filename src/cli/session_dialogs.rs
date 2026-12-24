@@ -1,5 +1,6 @@
 use anyhow::Result;
 use cliclack::{input, select};
+use yunpao::i18n::tr;
 use yunpao::storage::{ProjectState, Session};
 
 /// Select session dialog
@@ -10,7 +11,7 @@ pub fn select_session_dialog<'a>(
     let id = if let Some(v) = query {
         v
     } else {
-        let mut session_dialog = select("Choose session");
+        let mut session_dialog = select(tr("choose-session"));
         for session in state.list_sessions() {
             session_dialog = session_dialog.item(
                 session.id.clone(),
@@ -33,9 +34,9 @@ pub fn new_session_name_dialog(
     non_interactive: bool,
 ) -> Result<Option<String>> {
     let name = if !non_interactive && name.is_none() {
-        let new_name: String = input("Enter new session name")
+        let new_name: String = input(tr("enter-session"))
             .default_input("")
-            .placeholder("Default: current datetime")
+            .placeholder(&tr("default-session-name"))
             .interact()?;
         if !new_name.is_empty() {
             Some(new_name)

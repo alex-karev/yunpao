@@ -91,14 +91,14 @@ pub async fn api_enqueue(State(app): State<Arc<AppState>>, Json(req): Json<JobRe
         return fail(m);
     }
     let config = app.global();
-    let Some(server) = config.servers.get(&req.server_id).cloned() else { return fail("找不到这台服务器") };
+    let Some(server) = config.servers.get(&req.server_id).cloned() else { return fail("Server not found.") };
     if req.wait_gpus == 0 || req.wait_gpus > 16 {
-        return fail("要等的显卡数量不对");
+        return fail("Invalid number of GPUs requested.");
     }
     let id = {
         let mut q = QUEUE.lock().unwrap();
         if q.iter().any(|i| i.name == req.name.trim() && matches!(i.state, "waiting" | "starting")) {
-            return fail("已经有一个同名任务在排队了");
+            return fail("A job with that name is already queued.");
         }
         let id = q.iter().map(|i| i.id).max().unwrap_or(0) + 1;
         q.push(QueueItem {
@@ -146,9 +146,9 @@ pub async fn api_enqueue(State(app): State<Arc<AppState>>, Json(req): Json<JobRe
                     }
                     let taken = reserved(&req.server_id);
                     let free = gpus.iter().filter(|g| g.util_gpu < 10 && g.mem_used < 1024 && !taken.contains(&g.index)).count();
-                    update(id, |i| i.message = format!("现在空闲 {free} 张，还差 {} 张", i.want as usize - free.min(i.want as usize)));
+                    update(id, |i| i.message = format!("Idle GPUs: {free}. Still needed: {}.", i.want as usize - free.min(i.want as usize)));
                 }
-                Err(e) => update(id, |i| i.message = format!("暂时连不上服务器（{e}），稍后重试")),
+                Err(e) => update(id, |i| i.message = format!("Cannot reach the server ({e}). Retrying shortly.")),
             }
             tokio::time::sleep(POLL).await;
         }
@@ -169,7 +169,7 @@ pub struct CancelReq {
 pub async fn api_cancel(State(app): State<Arc<AppState>>, Json(req): Json<CancelReq>) -> Json<EnqueueResp> {
     let mut q = QUEUE.lock().unwrap();
     match q.iter().position(|i| i.id == req.id) {
-        Some(p) if q[p].state == "starting" => Json(EnqueueResp { ok: false, message: "已经在提交了，来不及取消".into() }),
+        Some(p) if q[p].state == "starting" => Json(EnqueueResp { ok: false, message: "The job is already being submitted and cannot be cancelled.".into() }),
         Some(p) => {
             let it = q.remove(p);
             // A cancelled wait never reaches submit(), so record it here.
@@ -178,7 +178,7 @@ pub async fn api_cancel(State(app): State<Arc<AppState>>, Json(req): Json<Cancel
                     server_id: it.server_id, command: it.command, name: it.name, gpus: Vec::new(),
                     python_env: it.python_env, wait_gpus: it.want,
                 };
-                record_not_run(&app, &job, &it.server_label, "cancelled", &format!("排队等 {} 张空卡时取消了", it.want));
+                record_not_run(&app, &job, &it.server_label, "cancelled", &format!("Cancelled while waiting for {} idle GPUs.", it.want));
             }
             Json(EnqueueResp { ok: true, message: String::new() })
         }

@@ -2,16 +2,14 @@ use anyhow::{Result, ensure};
 use cliclack::{confirm, input, log, select};
 use std::path::PathBuf;
 use yunpao::config::{Global, HostArgs, Server};
+use yunpao::i18n::{tr, tr_with};
 
 /// Displays identities from ~/.ssh and offers to pick one
 pub fn identity_dialog() -> anyhow::Result<Option<PathBuf>> {
-    let mut ssh_dir = dirs::home_dir().ok_or_else(|| anyhow::anyhow!("No home dir"))?;
+    let mut ssh_dir = dirs::home_dir().ok_or_else(|| anyhow::anyhow!("{}", tr("no-home")))?;
     ssh_dir.push(".ssh");
     if !ssh_dir.exists() {
-        log::error(format!(
-            "'{}' does no exists! Skipping identity dialog.",
-            &ssh_dir.to_str().unwrap()
-        ))?;
+        log::error(tr_with("no-ssh-dir", &[("path", &ssh_dir.to_string_lossy())]))?;
         return Ok(None);
     }
     let files: Vec<PathBuf> = std::fs::read_dir(ssh_dir)?
@@ -33,10 +31,10 @@ pub fn identity_dialog() -> anyhow::Result<Option<PathBuf>> {
         })
         .collect();
     if files.len() == 0 {
-        log::error("No identities found. Skipping identity dialog")?;
+        log::error(tr("no-identities"))?;
         return Ok(None);
     }
-    let mut identity_dialog = select("Choose the identity to use");
+    let mut identity_dialog = select(tr("choose-identity"));
     for file in files.iter() {
         let basename = file.file_name().unwrap().to_str().unwrap();
         identity_dialog = identity_dialog.item(file, basename, "");
@@ -56,10 +54,10 @@ pub fn new_server_dialog(
     // Parse host
     ensure!(
         !(non_interactive && host.is_none()),
-        "Host should be specified in non-interactive mode."
+        "{}", tr("host-required")
     );
     let host = host.unwrap_or_else(|| {
-        input("Hostname")
+        input(tr("hostname"))
             .placeholder("example.com, root@example.com, ssh root@example.com -p 22, etc.")
             .interact()
             .unwrap()
@@ -71,7 +69,7 @@ pub fn new_server_dialog(
         let key = parts.next();
         let val = parts.next();
         if key.is_none() || val.is_none() {
-            log::error(format!("Invalid env format: {}", item))?;
+            log::error(tr_with("invalid-env", &[("item", item)]))?;
             Ok(None)
         } else {
             Ok(Some((key.unwrap().to_string(), val.unwrap().to_string())))
@@ -86,20 +84,20 @@ pub fn new_server_dialog(
     if server.identity.is_none() {
         if non_interactive {
             log::error(
-                "Identity file is not specified, it will be handled automatically by your ssh config",
+                tr("identity-from-config"),
             )?;
         } else {
             server.identity = Some(
                 identity_dialog()?
-                    .expect("No SSH identity selected")
+                    .ok_or_else(|| anyhow::anyhow!("{}", tr("no-identity-selected")))?
                     .to_string_lossy()
                     .to_string(),
             );
         }
     }
     // Add aliases
-    if !non_interactive && confirm("Would you like to add an alias for this server?").interact()? {
-        let new_alias = input("Enter alias").placeholder("myserver").interact()?;
+    if !non_interactive && confirm(tr("add-alias")).interact()? {
+        let new_alias = input(tr("enter-alias")).placeholder("myserver").interact()?;
         alias.push(new_alias);
     }
     for item in alias.iter() {
@@ -107,9 +105,9 @@ pub fn new_server_dialog(
     }
     // Add env
     while !non_interactive
-        && confirm("Would you like to add a server-specific environment variable?").interact()?
+        && confirm(tr("add-env")).interact()?
     {
-        let new_env: String = input("Enter env").placeholder("FOO=BAR").interact()?;
+        let new_env: String = input(tr("enter-env")).placeholder("FOO=BAR").interact()?;
         if let Some((key, val)) = parse_env(&new_env)? {
             server.env.insert(key, val);
         }
@@ -120,7 +118,7 @@ pub fn new_server_dialog(
 /// Select server name dialog
 pub fn select_server_dialog<'a>(config: &'a Global, query: Option<String>) -> Result<&'a Server> {
     let server_query = if query.is_none() {
-        let mut server_dialog = select("Choose server");
+        let mut server_dialog = select(tr("choose-server"));
         for (key, value) in config.servers.iter() {
             server_dialog = server_dialog.item(
                 key,

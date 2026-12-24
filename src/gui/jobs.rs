@@ -112,11 +112,11 @@ pub async fn api_submit(State(app): State<Arc<AppState>>, Json(req): Json<JobReq
 
 pub(super) fn invalid_job(req: &JobReq) -> Option<&'static str> {
     if !is_safe_token(req.name.trim()) {
-        Some("任务名只能用英文字母、数字、-、_、.")
+        Some("Use only ASCII letters, digits, hyphens, underscores, and periods in the job name.")
     } else if req.command.trim().is_empty() {
-        Some("请填写要运行的命令")
+        Some("Enter a command to run.")
     } else if req.python_env.as_deref().is_some_and(|p| !safe_env_path(p)) {
-        Some("Python 环境路径不合法")
+        Some("Invalid Python environment path.")
     } else {
         None
     }
@@ -226,7 +226,7 @@ fn submit_inner(app: &AppState, req: &JobReq, name: &str, command: &str, emit: &
         if out.status.code() == Some(255) {
             let err = String::from_utf8_lossy(&out.stderr);
             let reason = err.lines().filter(|l| !l.trim().is_empty() && !l.starts_with("**")).last().unwrap_or("ssh failed");
-            bail!("连不上服务器 {}：{}", super::server_label(srv), reason.trim());
+            bail!("Cannot connect to server {}: {}", super::server_label(srv), reason.trim());
         }
     }
     let mut project = Project::load().context("Could not read yunpao.toml")?;
@@ -253,7 +253,7 @@ fn submit_inner(app: &AppState, req: &JobReq, name: &str, command: &str, emit: &
     {
         return Ok(JobResp {
             code: "running".into(),
-            message: format!("「{name}」还在运行（PID {pid}）"),
+            message: format!("Job {name} is still running (PID {pid})."),
             ..Default::default()
         });
     }
@@ -448,7 +448,7 @@ echo "SYS|$(python3 --version 2>&1 | head -1)""#;
     for line in out.lines() {
         let p: Vec<&str> = line.split('|').collect();
         match p.as_slice() {
-            ["SYS", version] => envs.insert(0, PyEnv { path: None, name: "系统自带 Python".into(), kind: "system".into(), version: version.trim().into() }),
+            ["SYS", version] => envs.insert(0, PyEnv { path: None, name: "System Python".into(), kind: "system".into(), version: version.trim().into() }),
             ["ENV", path, kind, version] if safe_env_path(path) => {
                 let base = path.rsplit('/').next().unwrap_or(path);
                 let name = if *kind == "conda" && !path.contains("/envs/") { "base".to_string() } else { base.to_string() };
@@ -919,7 +919,7 @@ async fn stop(app: &AppState, req: &StopReq) -> Result<String> {
     );
     let (_, out) = ssh_exec(server, &script).await.map_err(|e| anyhow::anyhow!(e))?;
     if out.contains("stuck") {
-        bail!("进程没能停下来（可能卡在显卡调用里）。等一会再点一次「停止」，还不行就请管理员处理；它还在占着卡。");
+        bail!("The process did not stop and may still be using the GPU. Wait and try again. If it persists, contact your administrator.");
     }
     // Re-read under the lock: a submit may have saved the state while ssh was running.
     crate::storage::ProjectState::update(&app.project_id, |state| {
@@ -930,7 +930,7 @@ async fn stop(app: &AppState, req: &StopReq) -> Result<String> {
         }
         Ok(())
     })?;
-    Ok(if out.contains("killed") { "已强制停止（程序没响应正常的停止信号）".into() } else if out.contains("stopped") { "已停止".into() } else { "已从列表移除".into() })
+    Ok(if out.contains("killed") { "Force-stopped the process because it did not respond to the stop signal.".into() } else if out.contains("stopped") { "Stopped.".into() } else { "Removed from the list.".into() })
 }
 
 // ── AI diagnosis ─────────────────────────────────────────────────────────────
@@ -1040,7 +1040,7 @@ async fn diagnose(
     let head = parts.next().unwrap_or("");
     let tail = parts.next().unwrap_or("").trim().to_string();
     let exit_code = parts.next().and_then(|s| s.trim().parse().ok());
-    ensure!(!tail.is_empty(), "服务器上找不到这个任务的日志");
+    ensure!(!tail.is_empty(), "No logs found for this job on the server.");
     let command = head
         .lines()
         .find_map(|l| l.strip_prefix("[yunpao] Command: "))
@@ -1189,12 +1189,12 @@ pub async fn api_pull(State(app): State<Arc<AppState>>, Json(req): Json<PullReq>
 
 async fn pull(app: &AppState, req: &PullReq) -> Result<Vec<String>> {
     ensure!(is_safe_token(&req.session_id), "Invalid session");
-    ensure!(!req.paths.is_empty(), "没有选择文件");
+    ensure!(!req.paths.is_empty(), "No files selected.");
     if let Some(why) = crate::ssh::too_broad_project_dir(&app.project_dir) {
         bail!("{why}");
     }
-    ensure!(req.paths.len() <= 500, "一次最多取回 500 个文件");
-    ensure!(req.paths.iter().all(|p| safe_rel(p)), "文件路径不合法");
+    ensure!(req.paths.len() <= 500, "Select at most 500 files per download.");
+    ensure!(req.paths.iter().all(|p| safe_rel(p)), "Invalid file path.");
     let config = app.global();
     let state = crate::storage::ProjectState::load(&app.project_id)?;
     let session = state.list_sessions().find(|s| s.id == req.session_id).context("Session not found")?;
@@ -1220,7 +1220,7 @@ async fn pull(app: &AppState, req: &PullReq) -> Result<Vec<String>> {
     let _ = std::fs::remove_file(&list);
     let out = out.context("Could not run rsync")?;
     if !out.status.success() {
-        bail!("rsync 失败：{}", String::from_utf8_lossy(&out.stderr).trim());
+        bail!("rsync failed: {}", String::from_utf8_lossy(&out.stderr).trim());
     }
     let _ = append_record("pulls", &app.project_id, PullRecord {
         time: chrono::Local::now().timestamp(),
