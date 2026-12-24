@@ -1,0 +1,142 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  check-tag:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    outputs:
+      on-main: ${{ steps.check.outputs.on-main }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check that the tagged commit is on main
+        id: check
+        shell: bash
+        run: |
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          if git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo 'on-main=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'on-main=false' >> "$GITHUB_OUTPUT"
+            echo 'The tagged commit is not on main. Skipping release.'
+          fi
+
+  build:
+    needs: check-tag
+    if: needs.check-tag.outputs.on-main == 'true'
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+          - runner: macos-15
+            target: aarch64-apple-darwin
+          - runner: windows-2022
+            target: x86_64-pc-windows-msvc
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux desktop build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev
+      - name: Build tagged source
+        shell: bash
+        run: |
+          rustup update stable
+          rustup target add --toolchain stable "$TARGET"
+          cargo +stable build --release --locked --target "$TARGET"
+      - name: Package Unix binary
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          binary="target/$TARGET/release/yunpao"
+          "$binary" --version
+          mkdir -p dist stage
+          cp "$binary" LICENSE README.md README.zh-CN.md README.ru.md stage/
+          tar -czf "dist/yunpao-$TARGET.tar.gz" -C stage yunpao LICENSE README.md README.zh-CN.md README.ru.md
+      - name: Package Windows binary
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $binary = "target/$env:TARGET/release/yunpao.exe"
+          & $binary --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path dist
+          Compress-Archive -Path $binary, LICENSE, README.md, README.zh-CN.md, README.ru.md -DestinationPath "dist/yunpao-$env:TARGET.zip"
+      - name: Build Debian package
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          cargo +stable install cargo-deb --version 3.7.0 --locked
+          cargo +stable deb --no-build --no-strip --target "$TARGET" --output dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yunpao-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error
+
+  arch-package:
+    needs: check-tag
+    if: needs.check-tag.outputs.on-main == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Arch package with makepkg
+        shell: bash
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
+          mkdir -p arch-build dist
+          cp PKGBUILD arch-build/
+          git archive --format=tar.gz --prefix="yunpao-$version/" --output="arch-build/yunpao-$version.tar.gz" HEAD
+          docker run --rm \
+            -e "YUNPAO_PKGVER=$version" \
+            -v "$PWD/arch-build:/input:ro" -v "$PWD/dist:/dist" \
+            archlinux:base-devel bash -euc '
+              pacman -Syu --noconfirm --needed rust pkgconf openssh rsync openssl xdg-utils webkit2gtk-4.1
+              useradd --create-home builder
+              cp /input/* /home/builder/
+              chown builder:builder /home/builder/*
+              cd /home/builder
+              runuser -u builder -- makepkg
+              for package in ./*.pkg.tar.zst; do install -m644 "$package" /dist/; done
+            '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yunpao-arch-x86_64
+          path: dist/*.pkg.tar.zst
+          if-no-files-found: error
+
+  publish:
+    needs: [build, arch-package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create --verify-tag --generate-notes -- "$GITHUB_REF_NAME" dist/*

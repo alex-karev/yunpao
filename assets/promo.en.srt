@@ -1,0 +1,68 @@
+1
+00:00:01,580 --> 00:00:03,540
+Start with any research question.
+
+2
+00:00:04,412 --> 00:00:09,847
+YunPao turns it into a complete, traceable
+project, from literature review to experiment.
+
+3
+00:00:10,287 --> 00:00:16,294
+YunPao searches for relevant papers, builds a
+source-linked catalog, and compares methods,
+
+4
+00:00:16,295 --> 00:00:18,197
+findings, and open questions.
+
+5
+00:00:18,367 --> 00:00:23,081
+Next, YunPao proposes candidate
+ideas and compares them side by side.
+
+6
+00:00:23,607 --> 00:00:28,778
+YunPao implements the selected plan and
+runs the proof of concept automatically,
+
+7
+00:00:28,779 --> 00:00:30,527
+locally or on a remote server.
+
+8
+00:00:30,947 --> 00:00:34,802
+Then the report shows what the
+evidence supports, what it does not,
+
+9
+00:00:34,803 --> 00:00:37,446
+and which hypotheses still need testing.
+
+10
+00:00:37,837 --> 00:00:43,769
+YunPao archives finished experiments with one
+click, freezing the plan, report, metrics,
+
+11
+00:00:43,770 --> 00:00:46,101
+logs, and file checksums together.
+
+12
+00:00:46,317 --> 00:00:51,832
+Beyond automated research, Servers puts
+every machine in one control center.
+
+13
+00:00:51,833 --> 00:00:58,372
+Connect over SSH, monitor GPU workload, browse
+sessions, and open an interactive terminal.
+
+14
+00:01:01,897 --> 00:01:04,226
+Follow live logs, check exit status,
+
+15
+00:01:04,227 --> 00:01:09,140
+and fetch generated artifacts back to
+your project folder with one click.

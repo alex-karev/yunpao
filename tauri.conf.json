@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "YunPao",
+  "identifier": "io.github.alex-karev.yunpao",
+  "app": {
+    "windows": [],
+    "security": {
+      "capabilities": []
+    }
+  },
+  "bundle": {
+    "icon": ["assets/logo.png", "assets/logo.ico"]
+  }
+}

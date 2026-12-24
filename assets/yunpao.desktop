@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=YunPao
+Name[zh_CN]=云跑
+Comment=Automated research workspace
+Comment[zh_CN]=自动化科研工作台
+Comment[ru]=Рабочая среда для автоматизации исследований
+Exec=yunpao
+Icon=yunpao
+Terminal=false
+Categories=Development;
+Keywords=SSH;rsync;remote;

@@ -1,0 +1,173 @@
+1
+00:00:00,350 --> 00:00:02,465
+Start with any research question.
+
+2
+00:00:02,465 --> 00:00:08,082
+YunPao turns it into a complete, traceable
+project, from literature review to experiment.
+
+3
+00:00:08,082 --> 00:00:13,479
+Add your own constraints, then open the agent
+menu to choose the best tool for each stage.
+
+4
+00:00:13,479 --> 00:00:18,804
+Codex, Claude Code, Gemini, and Pi are
+supported, so every step can use the right agent.
+
+5
+00:00:18,804 --> 00:00:23,034
+Launch the workflow with a single
+click, and keep your prompts, logs,
+
+6
+00:00:23,034 --> 00:00:25,514
+and outputs organized in one workspace.
+
+7
+00:00:26,714 --> 00:00:32,722
+YunPao searches for relevant papers, builds a
+source-linked catalog, and compares methods,
+
+8
+00:00:32,722 --> 00:00:34,699
+findings, and open questions.
+
+9
+00:00:34,699 --> 00:00:37,893
+Review each paper at a glance, filter the catalog,
+
+10
+00:00:37,893 --> 00:00:41,467
+and spot the gaps that should shape the next experiment.
+
+11
+00:00:41,467 --> 00:00:46,334
+Every run keeps its prompt, logs, and
+outputs together for easy inspection.
+
+12
+00:00:47,534 --> 00:00:52,228
+Next, YunPao proposes candidate
+ideas and compares them side by side.
+
+13
+00:00:52,228 --> 00:00:54,455
+Pick the one that fits your goals,
+
+14
+00:00:54,455 --> 00:00:59,786
+or write your own direction in the feedback
+box and let the agent revise the plan.
+
+15
+00:00:59,786 --> 00:01:04,479
+When you are ready, select an idea
+and move straight into experiments.
+
+16
+00:01:05,679 --> 00:01:10,851
+YunPao implements the selected plan and
+runs the proof of concept automatically,
+
+17
+00:01:10,851 --> 00:01:12,725
+locally or on a remote server.
+
+18
+00:01:12,725 --> 00:01:17,223
+It compares models, scales the
+experiment, and records metrics, logs,
+
+19
+00:01:17,223 --> 00:01:18,947
+and limitations as it goes.
+
+20
+00:01:18,947 --> 00:01:23,145
+Then the report shows what the
+evidence supports, what it does not,
+
+21
+00:01:23,145 --> 00:01:25,768
+and which hypotheses still need testing.
+
+22
+00:01:25,768 --> 00:01:30,191
+Every result stays linked to the
+plan, code, and logs that produced it.
+
+23
+00:01:31,391 --> 00:01:37,324
+YunPao archives finished experiments with one
+click, freezing the plan, report, metrics,
+
+24
+00:01:37,324 --> 00:01:39,635
+logs, and file checksums together.
+
+25
+00:01:39,635 --> 00:01:45,568
+Review the archived evidence, verify every
+file, and save the key lesson to personal notes.
+
+26
+00:01:45,568 --> 00:01:51,501
+Those notes stay reusable across projects and
+can be brought back as feedback for new ideas.
+
+27
+00:01:52,701 --> 00:01:58,217
+Beyond automated research, Servers puts
+every machine in one control center.
+
+28
+00:01:58,217 --> 00:02:04,736
+Connect over SSH, monitor GPU workload, browse
+sessions, and open an interactive terminal.
+
+29
+00:02:04,736 --> 00:02:08,831
+You can also submit jobs manually from the same workspace.
+
+30
+00:02:10,031 --> 00:02:15,271
+For one-off tasks outside the research
+workflow, you can submit a job manually.
+
+31
+00:02:15,271 --> 00:02:21,215
+Choose a server and environment, enter a
+command, and YunPao checks files, dependencies,
+
+32
+00:02:21,215 --> 00:02:23,326
+and GPU settings before launch.
+
+33
+00:02:23,326 --> 00:02:26,376
+Then it uploads the project and starts the job.
+
+34
+00:02:27,576 --> 00:02:30,970
+The same panel keeps a complete manual job history.
+
+35
+00:02:30,970 --> 00:02:33,416
+Follow live logs, check exit status,
+
+36
+00:02:33,416 --> 00:02:38,309
+and fetch generated artifacts back to
+your project folder with one click.
+
+37
+00:02:39,509 --> 00:02:42,942
+From literature and experiment to archive and notes,
+
+38
+00:02:42,942 --> 00:02:48,281
+YunPao automates the workflow and keeps
+every step connected for review and reuse.
