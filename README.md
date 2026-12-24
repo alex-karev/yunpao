@@ -26,7 +26,7 @@ YunPao is an open-source workspace for AI-assisted research and remote jobs. Rev
 
 ## Install
 
-Download YunPao from [GitHub Releases](https://github.com/alex-karev/yunpao/releases). Windows x64, macOS (Apple Silicon and Intel), and Linux x64 builds are available. Extract the archive and launch the executable. On Linux you can also install a package:
+Download YunPao from [GitHub Releases](https://github.com/alex-karev/yunpao/releases). Windows x64, Intel macOS, and Linux x64 builds are available. Extract the archive and launch the executable. On Linux you can also install a package:
 
 ```sh
 # Debian or Ubuntu

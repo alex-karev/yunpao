@@ -26,7 +26,7 @@ YunPao помогает вести исследования с ИИ-агента
 
 ## Установка
 
-Скачайте YunPao из [GitHub Releases](https://github.com/alex-karev/yunpao/releases). Доступны сборки для Windows x64, macOS (Apple Silicon и Intel) и Linux x64. Распакуйте архив и запустите программу. На Linux также можно установить пакет:
+Скачайте YunPao из [GitHub Releases](https://github.com/alex-karev/yunpao/releases). Доступны сборки для Windows x64, macOS на Intel и Linux x64. Распакуйте архив и запустите программу. На Linux также можно установить пакет:
 
 ```sh
 # Debian или Ubuntu

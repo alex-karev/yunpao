@@ -26,7 +26,7 @@
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/alex-karev/yunpao/releases) 下载 Windows x64、macOS（Apple 芯片或 Intel）或 Linux x64 版本。解压后运行程序。Linux 也可以直接安装软件包：
+从 [GitHub Releases](https://github.com/alex-karev/yunpao/releases) 下载 Windows x64、Intel macOS 或 Linux x64 版本。解压后运行程序。Linux 也可以直接安装软件包：
 
 ```sh
 # Debian 或 Ubuntu
