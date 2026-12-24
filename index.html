@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10111c">
+  <meta name="description" content="YunPao is an open-source workspace for AI-assisted research. Review papers, run experiments locally or over SSH, and keep the evidence together.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="YunPao | From question to evidence">
+  <meta property="og:description" content="Review papers, run experiments, and keep the evidence. An open-source workspace for research and remote jobs.">
+  <meta property="og:url" content="https://alex-karev.github.io/yunpao/">
+  <meta property="og:image" content="https://alex-karev.github.io/yunpao/assets/social.jpg">
+  <meta property="og:image:alt" content="YunPao logo and research dashboard">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://alex-karev.github.io/yunpao/">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <title>YunPao | From question to evidence</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="M9 5.5 19 12 9 18.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="icon-papers" viewBox="0 0 24 24"><path d="M8 3h5l5 5v12H8zM13 3v5h5M11 12h4m-4 4h4M5 7v14"/></symbol>
+    <symbol id="icon-ideas" viewBox="0 0 24 24"><path d="M7 5v14m0-8h4a6 6 0 0 0 6-6"/><circle cx="7" cy="5" r="2" fill="var(--icon-bg)"/><circle cx="7" cy="19" r="2" fill="var(--icon-bg)"/><circle cx="17" cy="5" r="2" fill="var(--icon-bg)"/></symbol>
+    <symbol id="icon-experiment" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6L5 18a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></symbol>
+    <symbol id="icon-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="wrap site-nav">
+      <a href="#top" class="brand"><img src="assets/logo.svg" width="32" height="32" alt="">YunPao</a>
+      <nav aria-label="Main navigation">
+        <a href="#workflow">Workflow</a>
+        <a href="#servers">Remote jobs</a>
+        <a href="#videos">Videos</a>
+      </nav>
+      <a class="button nav-github" href="https://github.com/alex-karev/yunpao">GitHub <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <svg class="hero-traces" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true">
+        <defs><linearGradient id="trace" x1="110" y1="700" x2="1300" y2="375" gradientUnits="userSpaceOnUse"><stop stop-color="#7262e3" stop-opacity="0"/><stop offset=".56" stop-color="#9992ff" stop-opacity=".55"/><stop offset="1" stop-color="#f18fce" stop-opacity=".7"/></linearGradient></defs>
+        <path d="M-80 646c265-95 367 53 599 30s342-276 671-226c106 16 205 33 305-34M-70 665c269-99 400 21 624-9 230-31 326-201 586-185 134 9 231 72 354 27M0 683c257-97 408 0 613-44 208-44 303-188 521-182 111 3 228 85 347 68M-30 623c264-24 409 91 641 41 218-47 296-213 505-194 124 11 209 92 363 64M100 704c229-75 380-33 563-76 189-45 292-157 483-141 115 10 219 66 344 62" stroke="url(#trace)"/>
+        <circle cx="1162" cy="490" r="3" fill="#d49cfc"/><circle cx="560" cy="656" r="2.5" fill="#a496ff"/><circle cx="1320" cy="488" r="2" fill="#e4acfa"/>
+      </svg>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="signal" aria-hidden="true"></span> Open-source research workspace</p>
+          <h1 id="hero-title">From question <span>to evidence.</span></h1>
+          <p class="lede">Review papers, choose what to test, and run experiments locally or over SSH. YunPao keeps the plans, results, and logs together, so you can see how you got there.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/alex-karev/yunpao/releases">Download YunPao <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+            <a class="button secondary" href="https://youtu.be/lm2Wx0mM9AU"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg> Watch trailer</a>
+          </div>
+          <p class="platforms">Linux x64 <span>·</span> Windows x64 <span>·</span> Intel macOS</p>
+        </div>
+        <figure class="showcase">
+          <div class="app-frame">
+            <div class="frame-bar"><span class="frame-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>YunPao / Research</span><span class="frame-live" aria-hidden="true">●</span></div>
+            <img src="assets/research.webp" width="1440" height="900" fetchpriority="high" alt="The YunPao research dashboard compares three candidate ideas and marks the one selected for an experiment.">
+          </div>
+          <figcaption><span>01 / RESEARCH WORKSPACE</span><span>Live product capture</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="agent-band">
+      <div class="wrap agent-content">
+        <p>Works with your local agent CLIs</p>
+        <ul aria-label="Supported AI agents" role="list"><li>Codex</li><li>Claude Code</li><li>Gemini CLI</li><li>Pi</li></ul>
+      </div>
+    </div>
+
+    <section class="wrap section" id="workflow" aria-labelledby="workflow-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 / Research workflow</p><h2 id="workflow-title">Stay in charge of the experiment.</h2></div>
+        <p>Choose an agent for each stage. Review its work, give feedback, and decide when to move on.</p>
+      </div>
+      <ol class="stage-grid" role="list">
+        <li class="stage-card">
+          <div class="stage-top"><span class="icon-box"><svg class="icon" aria-hidden="true"><use href="#icon-papers"/></svg></span><span>01 / PAPERS</span></div>
+          <h3>Review the literature</h3>
+          <p>Collect papers with source links, compare methods, and find gaps worth investigating.</p>
+        </li>
+        <li class="stage-card">
+          <div class="stage-top"><span class="icon-box"><svg class="icon" aria-hidden="true"><use href="#icon-ideas"/></svg></span><span>02 / IDEAS</span></div>
+          <h3>Choose what to test</h3>
+          <p>Compare candidate ideas side by side. Pick a hypothesis and refine the plan before the run.</p>
+        </li>
+        <li class="stage-card">
+          <div class="stage-top"><span class="icon-box"><svg class="icon" aria-hidden="true"><use href="#icon-experiment"/></svg></span><span>03 / EXPERIMENTS</span></div>
+          <h3>Run it and keep the evidence</h3>
+          <p>Review the report, metrics, and logs. Archive the run with file checksums and save lessons for the next project.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="server-section" id="servers" aria-labelledby="server-title">
+      <div class="wrap server-grid">
+        <div>
+          <p class="eyebrow">02 / Remote execution</p>
+          <h2 id="server-title">Run jobs on your own servers.</h2>
+          <p class="section-lede">Connect to Linux hosts over SSH. Run experiments or one-off commands in the background, even when you disconnect.</p>
+          <ul class="checks" role="list">
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg> Sync project files and queue jobs</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg> Monitor NVIDIA GPUs and follow live logs</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg> Download only the artifacts you need</li>
+          </ul>
+        </div>
+        <figure class="server-figure app-frame">
+          <div class="frame-bar"><span class="frame-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>YunPao / Servers</span><svg class="icon" aria-hidden="true"><use href="#icon-terminal"/></svg></div>
+          <img src="assets/servers.webp" width="1120" height="700" loading="lazy" decoding="async" alt="The YunPao Servers dashboard shows a completed Python job and its output log.">
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section" id="videos" aria-labelledby="videos-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">03 / Product videos</p><h2 id="videos-title">See YunPao in action.</h2></div>
+        <p>Get the short overview, or follow a real experiment from the first question to the archived results.</p>
+      </div>
+      <div class="video-grid">
+        <a class="video-card" href="https://youtu.be/lm2Wx0mM9AU" aria-label="Watch the YunPao product trailer on YouTube">
+          <div class="video-poster">
+            <img src="assets/trailer.webp" width="960" height="540" loading="lazy" decoding="async" alt="">
+            <span class="play-button" aria-hidden="true"><svg class="icon"><use href="#icon-play"/></svg></span>
+          </div>
+          <div class="video-info"><div><p class="eyebrow">Trailer</p><h3>Meet YunPao</h3></div><svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></div>
+        </a>
+        <a class="video-card" href="https://youtu.be/m2B703dqHmw" aria-label="Watch the full YunPao walkthrough on YouTube">
+          <div class="video-poster">
+            <img src="assets/walkthrough.webp" width="960" height="600" loading="lazy" decoding="async" alt="">
+            <span class="play-button" aria-hidden="true"><svg class="icon"><use href="#icon-play"/></svg></span>
+          </div>
+          <div class="video-info"><div><p class="eyebrow">Full walkthrough</p><h3>From papers to an archived experiment</h3></div><svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="wrap cta-wrap" id="download" aria-labelledby="download-title">
+      <div class="cta">
+        <div><p class="eyebrow">Free and open source</p><h2 id="download-title">What will you test next?</h2><p>Get the app, then bring your own agents and compute.</p></div>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/alex-karev/yunpao/releases">Download YunPao <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+          <a class="button secondary" href="https://github.com/alex-karev/yunpao#readme">Read the setup guide <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-content">
+      <a class="brand" href="#top"><img src="assets/logo.svg" width="27" height="27" alt="">YunPao</a>
+      <p>Open source under <a href="https://github.com/alex-karev/yunpao/blob/main/LICENSE">GPL-3.0</a></p>
+      <nav aria-label="Footer navigation"><a href="https://github.com/alex-karev/yunpao">GitHub</a><a href="https://github.com/alex-karev/yunpao/issues">Issues</a><a href="#top">Back to top</a></nav>
+    </div>
+  </footer>
+</body>
+</html>
