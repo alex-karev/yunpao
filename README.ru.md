@@ -10,7 +10,7 @@
 
 YunPao помогает вести исследования с ИИ-агентами и управлять удалёнными задачами. Собирайте статьи, формулируйте проверяемые гипотезы, запускайте эксперименты локально или по SSH и храните результаты вместе с исходными материалами. У проекта открытый исходный код.
 
-[Скачать YunPao][releases] · [Сообщить об ошибке](https://github.com/alex-karev/yunpao/issues/new?labels=bug) · [Предложить функцию](https://github.com/alex-karev/yunpao/issues/new?labels=enhancement)
+[Сайт (на английском)](https://alex-karev.github.io/yunpao/) · [Скачать YunPao][releases] · [Сообщить об ошибке](https://github.com/alex-karev/yunpao/issues/new?labels=bug) · [Предложить функцию](https://github.com/alex-karev/yunpao/issues/new?labels=enhancement)
 
 ![Демонстрация панели YunPao с английскими субтитрами](assets/ui-demo.en.gif)
 

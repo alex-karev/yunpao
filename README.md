@@ -10,7 +10,7 @@ English | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
 
 YunPao is an open-source workspace for AI-assisted research and remote jobs. Review papers, develop testable ideas, run experiments locally or over SSH, and keep the evidence together.
 
-[Download YunPao][releases] · [Report a bug](https://github.com/alex-karev/yunpao/issues/new?labels=bug) · [Request a feature](https://github.com/alex-karev/yunpao/issues/new?labels=enhancement)
+[Website](https://alex-karev.github.io/yunpao/) · [Download YunPao][releases] · [Report a bug](https://github.com/alex-karev/yunpao/issues/new?labels=bug) · [Request a feature](https://github.com/alex-karev/yunpao/issues/new?labels=enhancement)
 
 ![YunPao dashboard demo with English subtitles](assets/ui-demo.en.gif)
 

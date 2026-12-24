@@ -10,7 +10,7 @@
 
 云跑是一个面向 AI 辅助科研和远程任务的开源工作台。你可以查阅论文、提出可验证的研究想法，在本机或通过 SSH 运行实验，并集中保存实验依据。
 
-[下载云跑][releases] · [报告错误](https://github.com/alex-karev/yunpao/issues/new?labels=bug) · [建议新功能](https://github.com/alex-karev/yunpao/issues/new?labels=enhancement)
+[官方网站（英文）](https://alex-karev.github.io/yunpao/) · [下载云跑][releases] · [报告错误](https://github.com/alex-karev/yunpao/issues/new?labels=bug) · [建议新功能](https://github.com/alex-karev/yunpao/issues/new?labels=enhancement)
 
 ![云跑工作台演示（中文字幕）](assets/ui-demo.zh.gif)
 
