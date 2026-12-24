@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
 
 YunPao is an automated research workspace for reviewing papers, developing testable ideas, running experiments, and archiving evidence. Drive the workflow from your browser with local AI agents. Review their outputs at each stage, choose which idea to test, and send feedback before a rerun.
 
-[Watch the YunPao dashboard demo](assets/ui-demo.en.mp4) · [English subtitles (.srt)](assets/ui-demo.en.srt)
+![YunPao dashboard demo with English subtitles](assets/ui-demo.en.gif)
 
 ## Install
 
