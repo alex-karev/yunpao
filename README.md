@@ -1,10 +1,28 @@
-# YunPao
+<p align="center">
+  <a href="https://github.com/alex-karev/yunpao"><img src="assets/logo.png" alt="YunPao logo" width="100" height="100"></a>
+</p>
+
+<h1 align="center">YunPao</h1>
+
+[![Release][release-badge]][releases] [![Contributors][contributors-badge]][contributors] [![Forks][forks-badge]][forks] [![Stars][stars-badge]][stars] [![Issues][issues-badge]][issues] [![License][license-badge]](LICENSE)
 
 English | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
 
-YunPao is an automated research workspace for reviewing papers, developing testable ideas, running experiments, and archiving evidence. Drive the workflow from your browser with local AI agents. Review their outputs at each stage, choose which idea to test, and send feedback before a rerun.
+YunPao is an open-source workspace for AI-assisted research and remote jobs. Review papers, develop testable ideas, run experiments locally or over SSH, and keep the evidence together.
+
+[Download YunPao][releases] · [Report a bug](https://github.com/alex-karev/yunpao/issues/new?labels=bug) · [Request a feature](https://github.com/alex-karev/yunpao/issues/new?labels=enhancement)
 
 ![YunPao dashboard demo with English subtitles](assets/ui-demo.en.gif)
+
+## Features
+
+- **Guided research workflow.** Collect papers with source links, compare methods and ideas, select an experiment plan, and review each stage before moving on.
+- **Choose an agent for each stage.** Use locally installed Codex, Claude Code, Gemini CLI, or Pi with its own account and quota. Send feedback before a rerun.
+- **Traceable experiments.** Keep reports, plans, metrics, and logs by run. Archive results with file checksums and save lessons as reusable personal notes.
+- **Background jobs over SSH.** Sync project files, run tasks that survive disconnects, reconnect to live logs, and download just the artifacts you need.
+- **Server and session dashboard.** Manage multiple Linux servers and project sessions, monitor NVIDIA GPUs, queue jobs, and open SSH terminals.
+- **Desktop, browser, and terminal.** Use the desktop app or local web dashboard in English, Simplified Chinese, or Russian. Use the Rust CLI or TUI from a terminal, or manage sessions and jobs from the [VS Code extension](vscode-extension/).
+- **Scriptable configuration.** Define repeatable actions, environment settings, and artifact paths per project, then invoke them from scripts or agents.
 
 ## Install
 
@@ -44,4 +62,16 @@ YunPao follows the system language by default and falls back to English. Open **
 
 ## License
 
-[GPL-3.0](LICENSE) · [Report an issue](https://github.com/alex-karev/yunpao/issues)
+[GPL-3.0](LICENSE) · [Report an issue][issues]
+
+[release-badge]: https://img.shields.io/github/v/release/alex-karev/yunpao?style=for-the-badge
+[contributors-badge]: https://img.shields.io/github/contributors/alex-karev/yunpao?style=for-the-badge
+[forks-badge]: https://img.shields.io/github/forks/alex-karev/yunpao?style=for-the-badge
+[stars-badge]: https://img.shields.io/github/stars/alex-karev/yunpao?style=for-the-badge
+[issues-badge]: https://img.shields.io/github/issues/alex-karev/yunpao?style=for-the-badge
+[license-badge]: https://img.shields.io/github/license/alex-karev/yunpao?style=for-the-badge
+[releases]: https://github.com/alex-karev/yunpao/releases
+[contributors]: https://github.com/alex-karev/yunpao/graphs/contributors
+[forks]: https://github.com/alex-karev/yunpao/network/members
+[stars]: https://github.com/alex-karev/yunpao/stargazers
+[issues]: https://github.com/alex-karev/yunpao/issues

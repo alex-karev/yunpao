@@ -1,10 +1,28 @@
-# YunPao 云跑
+<p align="center">
+  <a href="https://github.com/alex-karev/yunpao"><img src="assets/logo.png" alt="云跑标志" width="100" height="100"></a>
+</p>
+
+<h1 align="center">云跑 YunPao</h1>
+
+[![发布版本][release-badge]][releases] [![贡献者][contributors-badge]][contributors] [![派生仓库][forks-badge]][forks] [![星标][stars-badge]][stars] [![问题][issues-badge]][issues] [![许可证][license-badge]](LICENSE)
 
 [English](README.md) | 简体中文 | [Русский](README.ru.md)
 
-云跑是一个自动化科研工作台，可用于查阅论文、提出可验证的研究想法、运行实验和归档证据。你可以在浏览器中调用本机安装的 AI 智能体，在每个阶段审阅产出，选择要验证的想法，并在重新运行前提供反馈。
+云跑是一个面向 AI 辅助科研和远程任务的开源工作台。你可以查阅论文、提出可验证的研究想法，在本机或通过 SSH 运行实验，并集中保存实验依据。
+
+[下载云跑][releases] · [报告错误](https://github.com/alex-karev/yunpao/issues/new?labels=bug) · [建议新功能](https://github.com/alex-karev/yunpao/issues/new?labels=enhancement)
 
 ![云跑工作台演示（中文字幕）](assets/ui-demo.zh.gif)
+
+## 功能
+
+- **分阶段开展研究。** 收集带来源链接的论文，对比研究方法与想法，选定实验方案，审阅每个阶段的产出后再继续。
+- **按阶段选择智能体。** 调用本机安装的 Codex、Claude Code、Gemini CLI 或 Pi，各自使用已有账户和额度。重新运行前可以补充反馈。
+- **实验结果可追溯。** 按运行记录保存报告、方案、指标和日志，归档时记录文件校验和，并把经验存为可复用的个人笔记。
+- **SSH 后台任务。** 同步项目文件，断开连接后任务仍会运行。随时重新连接查看实时日志，只下载需要的产物。
+- **服务器与会话管理。** 管理多台 Linux 服务器和项目会话，监控 NVIDIA GPU，安排任务队列，并打开 SSH 终端。
+- **桌面端、浏览器和终端。** 桌面应用和本地网页支持简体中文、英语及俄语。也可使用 Rust CLI 和终端界面，或通过 [VS Code 扩展](vscode-extension/)管理会话和任务。
+- **脚本化配置。** 按项目设置可重复运行的操作、环境和产物路径，供脚本或智能体调用。
 
 ## 安装
 
@@ -44,4 +62,16 @@ Linux 软件包会将云跑添加到应用菜单。桌面窗口在 Linux 上使�
 
 ## 许可证
 
-[GPL-3.0](LICENSE) · [报告问题](https://github.com/alex-karev/yunpao/issues)
+[GPL-3.0](LICENSE) · [报告问题][issues]
+
+[release-badge]: https://img.shields.io/github/v/release/alex-karev/yunpao?style=for-the-badge
+[contributors-badge]: https://img.shields.io/github/contributors/alex-karev/yunpao?style=for-the-badge
+[forks-badge]: https://img.shields.io/github/forks/alex-karev/yunpao?style=for-the-badge
+[stars-badge]: https://img.shields.io/github/stars/alex-karev/yunpao?style=for-the-badge
+[issues-badge]: https://img.shields.io/github/issues/alex-karev/yunpao?style=for-the-badge
+[license-badge]: https://img.shields.io/github/license/alex-karev/yunpao?style=for-the-badge
+[releases]: https://github.com/alex-karev/yunpao/releases
+[contributors]: https://github.com/alex-karev/yunpao/graphs/contributors
+[forks]: https://github.com/alex-karev/yunpao/network/members
+[stars]: https://github.com/alex-karev/yunpao/stargazers
+[issues]: https://github.com/alex-karev/yunpao/issues

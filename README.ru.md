@@ -1,10 +1,28 @@
-# YunPao
+<p align="center">
+  <a href="https://github.com/alex-karev/yunpao"><img src="assets/logo.png" alt="Логотип YunPao" width="100" height="100"></a>
+</p>
+
+<h1 align="center">YunPao</h1>
+
+[![Версия][release-badge]][releases] [![Участники][contributors-badge]][contributors] [![Форки][forks-badge]][forks] [![Звёзды][stars-badge]][stars] [![Задачи][issues-badge]][issues] [![Лицензия][license-badge]](LICENSE)
 
 [English](README.md) | [简体中文](README.zh-CN.md) | Русский
 
-YunPao автоматизирует исследовательскую работу: поиск и обзор статей, разработку проверяемых идей, запуск экспериментов и архивацию материалов. Управляйте локальными ИИ-агентами из браузера. Проверяйте результаты каждого этапа, выбирайте гипотезу для эксперимента и оставляйте замечания перед повторным запуском.
+YunPao помогает вести исследования с ИИ-агентами и управлять удалёнными задачами. Собирайте статьи, формулируйте проверяемые гипотезы, запускайте эксперименты локально или по SSH и храните результаты вместе с исходными материалами. У проекта открытый исходный код.
+
+[Скачать YunPao][releases] · [Сообщить об ошибке](https://github.com/alex-karev/yunpao/issues/new?labels=bug) · [Предложить функцию](https://github.com/alex-karev/yunpao/issues/new?labels=enhancement)
 
 ![Демонстрация панели YunPao с английскими субтитрами](assets/ui-demo.en.gif)
+
+## Возможности
+
+- **Исследование по этапам.** Собирайте статьи со ссылками на источники, сравнивайте методы и идеи, выбирайте план эксперимента и проверяйте результат каждого этапа.
+- **Выбор агента для каждого этапа.** Используйте установленные локально Codex, Claude Code, Gemini CLI или Pi. Каждый агент работает со своей учётной записью и квотой. Перед повторным запуском можно оставить замечания.
+- **Проверяемые результаты.** Храните отчёты, планы, метрики и журналы по запускам. Архивируйте их с контрольными суммами файлов и сохраняйте выводы в личных заметках для других проектов.
+- **Фоновые задачи по SSH.** Синхронизируйте файлы проекта, запускайте задачи, которые продолжают работать после отключения, и подключайтесь снова, чтобы просмотреть журналы и скачать нужные файлы.
+- **Управление серверами и сессиями.** Работайте с несколькими Linux-серверами и сессиями проектов, отслеживайте загрузку NVIDIA GPU, ставьте задачи в очередь и открывайте SSH-терминалы.
+- **Приложение, браузер и терминал.** Графический интерфейс доступен на русском, английском и упрощённом китайском. Из терминала можно работать через CLI на Rust или TUI, а из редактора управлять сессиями и задачами через [расширение VS Code](vscode-extension/).
+- **Автоматизация через скрипты.** Настраивайте команды, окружение и пути к результатам для каждого проекта и запускайте их из скриптов или с помощью агентов.
 
 ## Установка
 
@@ -44,4 +62,16 @@ sudo pacman -U ./yunpao-*.pkg.tar.zst
 
 ## Лицензия
 
-[GPL-3.0](LICENSE) · [Сообщить о проблеме](https://github.com/alex-karev/yunpao/issues)
+[GPL-3.0](LICENSE) · [Сообщить о проблеме][issues]
+
+[release-badge]: https://img.shields.io/github/v/release/alex-karev/yunpao?style=for-the-badge
+[contributors-badge]: https://img.shields.io/github/contributors/alex-karev/yunpao?style=for-the-badge
+[forks-badge]: https://img.shields.io/github/forks/alex-karev/yunpao?style=for-the-badge
+[stars-badge]: https://img.shields.io/github/stars/alex-karev/yunpao?style=for-the-badge
+[issues-badge]: https://img.shields.io/github/issues/alex-karev/yunpao?style=for-the-badge
+[license-badge]: https://img.shields.io/github/license/alex-karev/yunpao?style=for-the-badge
+[releases]: https://github.com/alex-karev/yunpao/releases
+[contributors]: https://github.com/alex-karev/yunpao/graphs/contributors
+[forks]: https://github.com/alex-karev/yunpao/network/members
+[stars]: https://github.com/alex-karev/yunpao/stargazers
+[issues]: https://github.com/alex-karev/yunpao/issues
